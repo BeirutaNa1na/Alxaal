@@ -6,6 +6,12 @@
 
 <p align="center"><i>"Have care! There's no telling what she'll conjure next—so stick to my heels if you want to live!"</i></p>
 
+<p align="center">
+  <a href="https://github.com/BeirutaNa1na/Alxaal/releases" title="Total downloads"><img src="https://raw.githubusercontent.com/BeirutaNa1na/Alxaal/badges/downloads.svg" alt=""></a>
+  <a href="https://github.com/BeirutaNa1na/Alxaal/releases/latest" title="Downloads of the latest version"><img src="https://raw.githubusercontent.com/BeirutaNa1na/Alxaal/badges/downloads-latest.svg" alt=""></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/BeirutaNa1na/Alxaal?label=License&style=for-the-badge" alt="License"></a>
+</p>
+
 A Dalamud plugin for FFXIV that marks where you have to stand in the Ultimates, for your strat and role.
 
 <p align="center"><img src="docs/images/mark.png" width="700" alt="In Dancing Mad: a gold reticle on the floor labelled Your place, with a dashed line leading to it"></p>
