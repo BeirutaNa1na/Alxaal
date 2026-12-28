@@ -1,0 +1,163 @@
+Phase,Name,Watch,OID,Arg,Time
+P1,Combat starts,CombatStart,,,0.0
+P1,Revolting Ruin III,CastStart,0x4C30,50179,10.1
+P1,Kefka teleports,Ability,0x4C30,50173,24.5
+P1,Graven Image,CastStart,0x4C30,48370,26.1
+P1,Mystery Magic,CastStart,0x4C30,47764,32.3
+P1,Pulse Wave,Ability,0x4C31,47785,34.9
+P1,Double-Trouble Trap,CastStart,0x4C30,47782,41.4
+P1,Wave Cannon,Ability,0x4C31,47784,42.3
+P1,Mystery Magic,CastStart,0x4C30,47764,48.5
+P1,Light of Judgment,CastStart,0x4C30,50722,57.6
+P1,Hyperdrive (1st hit),Ability,0x4C30,49739,65.8
+P1,Kefka teleports,Ability,0x4C30,50173,75.7
+P1,Graven Image,CastStart,0x4C30,48370,77.2
+P1,Blizzard III Blowout,CastStart,0x4C30,47765,82.3
+P1,Gravitas,Ability,0x4C31,47788,87.4
+P1,Vitrophyre,Ability,0x4C31,47792,91.4
+P1,Revolting Ruin III,CastStart,0x4C30,50179,92.2
+P1,Gravitas,Ability,0x4C31,47788,105.9
+P1,Vitrophyre,Ability,0x4C31,47792,109.9
+P1,Light of Judgment,CastStart,0x4C30,50722,127.4
+P1,Hyperdrive (1st hit),Ability,0x4C30,49739,135.5
+P1,Tele-Trouncing,CastStart,0x4C30,47801,146.6
+P1,Graven Image,CastStart,0x4C30,48370,160.7
+P1,Kefka cast (50516),CastStart,0x4C30,50516,165.8
+P1,Indulgent Will,Ability,0x4C31,47797,173.5
+P1,Kefka ability (50517),Ability,0x4C30,50517,177.8
+P1,Kefka teleports,Ability,0x4C30,50173,179.9
+P1,Mystery Magic,CastStart,0x4C30,47764,181.4
+P2,Kefka P1 disappears,Untargetable,0x4C30,,0.0
+P2,Kefka P2 appears,Targetable,0x4C32,,10.3
+P2,Ultimate Embrace,CastStart,0x4C32,49740,17.6
+P2,Ultimate Embrace,Ability,0x4C32,49740,22.5
+P2,Forsaken,CastStart,0x4C32,47804,30.8
+P2,Forsaken,Ability,0x4C32,47804,37.8
+P2,Trine,CastStart,0x4C32,47839,152.3
+P2,Trine,Ability,0x4C32,47839,155.3
+P2,Wings of Destruction,CastStart,0x4C32,50311,168.7
+P2,Wings of Destruction,Ability,0x4C32,50311,172.6
+P2,Ultimate Embrace,CastStart,0x4C32,49740,174.8
+P2,Ultimate Embrace,Ability,0x4C32,49740,179.8
+P3,Kefka P2 gone,Gone,0x4C32,,0.0
+P3,Aero III Assault,CastStart,0x4C30,50167,2.6
+P3,Aero III Assault,Ability,0x4C30,50167,5.5
+P3,Definition of Insanity,CastStart,0x4C30,47842,39.2
+P3,Definition of Insanity,Ability,0x4C30,47842,43.1
+P3,Exdeath + Chaos appear,Targetable,0x4C35,,46.2
+P3,The Decisive Battle (1st),CastStart,0x4C35,49891|49890,46.3
+P3,the Decisive Battle,Ability,0x4C35,49891,49.3
+P3,Kefka cast (50516),CastStart,0x4C30,50516,50.6
+P3,Kefka cast (50516),Ability,0x4C30,50516,53.6
+P3,Bowels of Agony,CastStart,0x4C34,47858,63.8
+P3,Bowels of Agony,Ability,0x4C34,47858,68.8
+P3,Thunder III,CastStart,0x4C35,47890,80.9
+P3,Thunder III,Ability,0x4C35,47890,87.9
+P3,Thunder III,CastStart,0x4C35,47881,92.0
+P3,Thunder III,Ability,0x4C35,47881,97.0
+P3,Kefka ability (50517),Ability,0x4C30,50517,102.8
+P3,Trance,CastStart,0x4C30,49878,104.9
+P3,Trance,Ability,0x4C30,49878,108.8
+P3,Umbra Smash,CastStart,0x4C34,47872,125.2
+P3,Ultima Blaster,Ability,0x4BFB,47843,126.1
+P3,Umbra Smash,Ability,0x4C34,47872,130.2
+P3,Aetherlink,Ability,0x4C35,49893,138.5
+P3,Thunder III,CastStart,0x4C35,47881,150.6
+P3,Thunder III,Ability,0x4C35,47881,155.6
+P3,The Decisive Battle (2nd),CastStart,0x4C35,49891|49890,160.7
+P3,the Decisive Battle,Ability,0x4C35,49891,163.7
+P3,Thunder III,CastStart,0x4C35,47881,167.9
+P3,Max,CastStart,0x4C30,47845,169.8
+P3,Thunder III,Ability,0x4C35,47881,172.9
+P3,Max,Ability,0x4C30,47845,174.8
+P3,Earthquake,Ability,0x4C34,50545,177.9
+P3,Slap Happy,CastStart,0x4C30,47846|47847,188.4
+P3,Black Hole,CastStart,0x4C35,47867,194.1
+P3,Black Hole,Ability,0x4C35,47867,197.1
+P3,Nothingness,Ability,0x4C38,47868,204.2
+P3,Thunder III,CastStart,0x4C35,47881,209.5
+P3,Nothingness,Ability,0x4C38,47868,211.3
+P3,Thunder III,Ability,0x4C35,47881,214.5
+P3,Nothingness,Ability,0x4C38,47868,234.7
+P3,Nothingness,Ability,0x4C38,47868,239.8
+P3,Nothingness,Ability,0x4C38,47868,244.9
+P3,Thunder III,CastStart,0x4C35,47881,250.8
+P3,Thunder III,Ability,0x4C35,47881,255.7
+P3,Nothingness,Ability,0x4C38,47868,269.0
+P3,Nothingness,Ability,0x4C38,47868,274.1
+P3,Nothingness,Ability,0x4C38,47868,279.2
+P3,White Hole,CastStart,0x4C35,48486,285.4
+P3,White Hole,Ability,0x4C35,48486,290.3
+P3,Nothingness,Ability,0x4C38,47868,302.6
+P3,Nothingness,Ability,0x4C38,47868,309.7
+P3,Blizzard III,CastStart,0x4C35,47887,315.6
+P3,Blizzard III,Ability,0x4C35,47887,318.6
+P3,Knock Down,Ability,0x4C34,47874,324.1
+P3,Blizzard III,CastStart,0x4C35,47889,329.0
+P3,Blizzard III,Ability,0x4C35,47889,333.0
+P3,Big Bang,Ability,0x4C34,47877,334.2
+P4,Kefka P4 appears,Targetable,0x482B,,4.4
+P4,Kefka Says,CastStart,0x482B,49884,9.6
+P4,Kefka Says,Ability,0x482B,49884,14.6
+P4,Kefka teleports,Ability,0x482B,50173,17.7
+P4,Mystery Magic,CastStart,0x482B,47764,19.2
+P4,Mystery Magic,Ability,0x482B,47764,24.1
+P4,Grand Cross,Ability,0x4C36,47892,28.5
+P4,Mystery Magic,CastStart,0x482B,47764,34.1
+P4,Mystery Magic,Ability,0x482B,47764,39.1
+P4,Grand Cross,Ability,0x4C36,47892,43.5
+P4,Mystery Magic,CastStart,0x482B,47764,49.3
+P4,Mystery Magic,Ability,0x482B,47764,54.3
+P4,Kefka cast (50516),CastStart,0x482B,50516,57.4
+P4,Grand Cross,Ability,0x4C36,47892,58.5
+P4,Kefka cast (50516),Ability,0x482B,50516,60.4
+P4,Flood of Naught,CastStart,0x4C36,50066|50067|50081|50082,65.6
+P4,Kefka ability (50517),Ability,0x482B,50517,74.3
+P4,Mana Charge,CastStart,0x482B,47780,76.4
+P4,Mana Charge,Ability,0x482B,47780,79.4
+P4,Thrumming Thunder III,CastStart,0x482B,50654,82.6
+P4,Thrumming Thunder III,Ability,0x482B,50654,87.6
+P4,Ultima Upsurge,CastStart,0x482B,49738,92.8
+P4,Ultima Upsurge,Ability,0x482B,49738,97.8
+P4,Blizzard III Blowout,CastStart,0x482B,47765,100.6
+P4,Blizzard III Blowout,Ability,0x482B,47765,105.6
+P4,Mana Release,CastStart,0x482B,47781,111.8
+P4,Mana Release,Ability,0x482B,47781,118.8
+P4,Kefka teleports,Ability,0x482B,50173,130.2
+P4,Ultima Upsurge,CastStart,0x482B,49738,131.6
+P5,Kefka P4 gone,Gone,0x482B,,0.0
+P5,Kefka P5 appears,Targetable,0x4C37,,31.0
+P5,Ultima Repeater,CastStart,0x4C37,47936,34.1
+P5,Ultima Repeater,Ability,0x4C37,47936,38.1
+P5,Fell Forces (50770),Ability,0x4C37,50770,43.3
+P5,Fell Forces (50770),Ability,0x4C37,50770,46.4
+P5,Fell Forces (50770),Ability,0x4C37,50770,49.6
+P5,Flood,CastStart,0x4C37,49471,50.7
+P5,Flood,Ability,0x4C37,49471,55.7
+P5,Maddening Orchestra,CastStart,0x4C37,47952,63.8
+P5,Maddening Orchestra,Ability,0x4C37,47952,68.8
+P5,Maddening Orchestra,Ability,0x4C37,47953,72.0
+P5,Fell Forces (50770),Ability,0x4C37,50770,80.2
+P5,Fell Forces (50770),Ability,0x4C37,50770,83.3
+P5,Celestriad,CastStart,0x4C37,47938,85.5
+P5,Celestriad,Ability,0x4C37,47938,90.5
+P5,Ultima Repeater,CastStart,0x4C37,47936,116.0
+P5,Ultima Repeater,Ability,0x4C37,47936,120.0
+P5,Fell Forces (50770),Ability,0x4C37,50770,125.2
+P5,Fell Forces (50770),Ability,0x4C37,50770,128.3
+P5,Stray Apocalypse,CastStart,0x4C37,47931,130.6
+P5,Stray Apocalypse,Ability,0x4C37,47931,134.5
+P5,Stray Entropy,CastStart,0x4C37,47934,146.7
+P5,Stray Entropy,Ability,0x4C37,47934,151.7
+P5,Maddening Orchestra,CastStart,0x4C37,47952,155.9
+P5,Maddening Orchestra,Ability,0x4C37,47952,160.9
+P5,Maddening Orchestra,Ability,0x4C37,47953,164.1
+P5,Fell Forces (50770),Ability,0x4C37,50770,172.3
+P5,Fell Forces (50770),Ability,0x4C37,50770,175.4
+P5,Fell Forces (50770),Ability,0x4C37,50770,178.5
+P5,Forsaken,CastStart,0x4C37,47925,180.7
+P5,Forsaken,Ability,0x4C37,47925,190.6
+P5,Forsaken,Ability,0x4C37,47926,198.8
+P5,Forsaken,Ability,0x4C37,47926,207.0
+P5,Forsaken,Ability,0x4C37,47926,215.1
+P5,Forsaken Null,CastStart,0x4C37,47930,225.2

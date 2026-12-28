@@ -1,0 +1,36 @@
+[
+  {
+    "Author": "Beiruta",
+    "Name": "Alxaal",
+    "InternalName": "Alxaal",
+    "AssemblyVersion": "0.1.0.0",
+    "Description": "Pick your strat and role, and Alxaal shows where you have to stand, right on the floor: gold on the way, green once you are there, red while you look the wrong way or move when you mustn't. Every mechanic has a preview on a small map, with the debuffs you want to see. Works in the real fights and in AsuMech. It only draws: it never moves or presses anything for you.",
+    "ApplicableVersion": "any",
+    "RepoUrl": "https://github.com/BeirutaNa1na/Alxaal",
+    "Tags": [
+      "raid",
+      "ultimate",
+      "strats",
+      "positions",
+      "overlay"
+    ],
+    "CategoryTags": [
+      "UI"
+    ],
+    "DalamudApiLevel": 15,
+    "LoadRequiredState": 0,
+    "LoadSync": false,
+    "CanUnloadAsync": false,
+    "LoadPriority": 0,
+    "IconUrl": "https://raw.githubusercontent.com/BeirutaNa1na/Alxaal/main/Alxaal/images/icon.png",
+    "Punchline": "Follow Alxaal outside Echoes of Vana'diel. Marks your exact spot in the Ultimates.",
+    "AcceptsFeedback": true,
+    "IsHide": false,
+    "IsTestingExclusive": false,
+    "LastUpdate": 1798493274,
+    "DownloadCount": 0,
+    "DownloadLinkInstall": "https://github.com/BeirutaNa1na/Alxaal/releases/download/v0.1.0.0/Alxaal.zip",
+    "DownloadLinkUpdate": "https://github.com/BeirutaNa1na/Alxaal/releases/download/v0.1.0.0/Alxaal.zip",
+    "DownloadLinkTesting": "https://github.com/BeirutaNa1na/Alxaal/releases/download/v0.1.0.0/Alxaal.zip"
+  }
+]

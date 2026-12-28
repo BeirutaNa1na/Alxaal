@@ -1,0 +1,22 @@
+{
+  "Author": "Beiruta",
+  "Name": "Alxaal",
+  "InternalName": "Alxaal",
+  "Punchline": "Follow Alxaal outside Echoes of Vana'diel. Marks your exact spot in the Ultimates.",
+  "Description": "Pick your strat and role, and Alxaal shows where you have to stand, right on the floor: gold on the way, green once you are there, red while you look the wrong way or move when you mustn't. Every mechanic has a preview on a small map, with the debuffs you want to see. Works in the real fights and in AsuMech. It only draws: it never moves or presses anything for you.",
+  "ApplicableVersion": "any",
+  "RepoUrl": "https://github.com/BeirutaNa1na/Alxaal",
+  "IconUrl": "https://raw.githubusercontent.com/BeirutaNa1na/Alxaal/main/Alxaal/images/icon.png",
+  "DalamudApiLevel": 15,
+  "Tags": [
+    "raid",
+    "ultimate",
+    "strats",
+    "positions",
+    "overlay"
+  ],
+  "CategoryTags": [
+    "UI"
+  ],
+  "AcceptsFeedback": true
+}

@@ -1,0 +1,127 @@
+Phase,Name,Watch,OID,Arg,Time
+P1,Combat starts,CombatStart,0x3139,,0.0
+P1,Holiest of Holy,CastStart,0x3139,25300,6.1
+P1,Empty Dimension,CastStart,0x313A,25306,18.2
+P1,Heavensblaze,CastStart,0x313B,25309,23.2
+P1,Ser Adelphel disappears,Untargetable,0x3139,,38.5
+P1,Hyperdimensional Slash,CastStart,0x313A,25302,38.6
+P1,Ser Adelphel appears,Targetable,0x3139,,54.6
+P1,Faith Unmoving,CastStart,0x313A,25308,55.8
+P1,Holiest of Holy,CastStart,0x3139,25300,56.8
+P1,Ser Adelphel disappears,Untargetable,0x3139,,67.4
+P1,Ser Adelphel appears,Targetable,0x3139,,70.8
+P1,Holiest Hallowing,CastStart,0x3139,25296,71.9
+P1,Heavensflame,CastStart,0x313B,25310,80.9
+P1,Faith Unmoving,CastStart,0x313A,25308,81.9
+P1,Holiest Hallowing,CastStart,0x3139,25296,90.1
+P1,Holiest of Holy,CastStart,0x3139,25300,98.1
+P1,Ser Charibert disappears,Untargetable,0x313B,,108.5
+P1,Ser Charibert appears,Targetable,0x313B,,109.1
+P1,Pure of Heart,CastStart,0x313B,25316,109.2
+P1,Ser Charibert disappears,Untargetable,0x313B,,146.7
+P2,Combat starts (checkpoint: wipes restart here),CombatStart,0x313C,,0.0
+P2,Ascalon's Mercy Concealed,CastStart,0x313C,25544,9.3
+P2,Strength of the Ward,CastStart,0x313C,25555,26.5
+P2,King Thordan disappears,Untargetable,0x313C,,33.6
+P2,Spiral Thrust,CastStart,0x315B,25556,37.2
+P2,Lightning Storm,CastStart,0x313C,25548,37.2
+P2,Ascalon's Mercy Concealed,CastStart,0x313C,25544,45.3
+P2,Dimensional Collapse,CastStart,0x313A,25563,50.3
+P2,The Dragon's Rage,CastStart,0x313C,25550,53.6
+P2,King Thordan appears,Targetable,0x313C,,64.7
+P2,Ancient Quaga,CastStart,0x313C,25542,64.8
+P2,Heavenly Heel,CastStart,0x313C,25543,76.9
+P2,Sanctity of the Ward,CastStart,0x313C,25569,95.1
+P2,King Thordan disappears,Untargetable,0x313C,,102.1
+P2,The Dragon's Gaze,CastStart,0x313C,25552,107.7
+P2,Heavens' Stake,CastStart,0x313B,28590,123.2
+P2,Faith Unmoving,CastStart,0x313A,25308,141.5
+P2,King Thordan appears,Targetable,0x313C,,152.8
+P3,Nidhogg appears,Targetable,0x313D,,0.0
+P3,Dive from Grace,CastStart,0x313D,26381,13.2
+P3,Gnash and Lash,CastStart,0x313D,26386|26387,20.4
+P3,Gnash and Lash,CastStart,0x313D,26386|26387,41.9
+P3,Drachenlance,CastStart,0x313D,26379,64.9
+P3,Drachenlance,CastStart,0x313D,26379,102.9
+P4,left eye appears,Targetable,0x3141,,0.0
+P4,right eye appears,Targetable,0x3142,,0.0
+P4,Hatebound,CastStart,,26814,12.7
+P4,Mirage Dive,CastStart,0x3142,26819,38.8
+P4,Steep in Rage,CastStart,0x3142,26813,61.8
+P5,Ser Charibert disappears,Untargetable,0x313B,,0.0
+P5,Spear of the Fury,CastStart,0x3130,25314,0.1
+P5,Ser Charibert appears,Targetable,0x313B,,0.5
+P5,Pure of Heart,CastStart,0x313B,25316,0.6
+P5,spear of the Fury appears,Targetable,0x2E22,,38.1
+P5,Ser Charibert disappears,Untargetable,0x313B,,38.2
+P5,Pierce,CastStart,0x2E22,26971,40.8
+P6,King Thordan appears,Targetable,0x3143,,0.0
+P6,Incarnation,CastStart,0x3143,27526,0.1
+P6,The Dragon's Eye,CastStart,0x3143,27527,7.2
+P6,Wrath of the Heavens,CastStart,0x3143,27529,24.9
+P6,King Thordan disappears,Untargetable,0x3143,,32.0
+P6,Twisting Dive,CastStart,0x3166,27531,34.8
+P6,Ascalon's Mercy Revealed,CastStart,0x3143,25546,43.0
+P6,Altar Flare,CastStart,0x313B,25572,47.1
+P6,Cauterize,CastStart,0x3156,27533,48.0
+P6,Empty Dimension,CastStart,0x313A,25306,49.2
+P6,King Thordan appears,Targetable,0x3143,,55.2
+P6,Ancient Quaga,CastStart,0x3143,25542,55.3
+P6,Heavenly Heel,CastStart,0x3143,25543,67.7
+P6,Death of the Heavens,CastStart,0x3143,27538,85.2
+P6,King Thordan disappears,Untargetable,0x3143,,92.3
+P6,Spear of the Fury,CastStart,0x3130,27539,100.3
+P6,Lightning Storm,CastStart,0x3143,25548,100.3
+P6,Twisting Dive,CastStart,0x3166,27531,100.3
+P6,Cauterize,CastStart,0x3156,27533,100.3
+P6,Heavensflame,CastStart,0x313B,25310,114.5
+P6,The Dragon's Gaze,CastStart,0x3143,25552,114.5
+P6,Faith Unmoving,CastStart,0x313A,25308,115.6
+P6,King Thordan appears,Targetable,0x3143,,136.7
+P6,Ancient Quaga,CastStart,0x3143,25542,138.9
+P6,Heavenly Heel,CastStart,0x3143,25543,151.1
+P6,King Thordan disappears,Untargetable,0x3143,,168.7
+P6,Nidhogg appears,Targetable,0x3144,,179.0
+P6,Hraesvelgr appears,Targetable,0x3145,,179.0
+P7,Great Wyrmsbreath,CastStart,0x3145,27956|27957,0.0
+P7,Dread Wyrmsbreath,CastStart,0x3144,27954|27955,0.0
+P7,Akh Afah,CastStart,,27969|27971,17.4
+P7,Nidhogg disappears,Untargetable,0x3144,,29.4
+P7,Nidhogg appears,Targetable,0x3144,,30.6
+P7,Hallowed Wings,CastStart,0x3145,27939|27940|27942|27943,31.3
+P7,Cauterize,CastStart,0x3144,27966,34.8
+P7,Nidhogg disappears,Untargetable,0x3144,,39.8
+P7,Nidhogg appears,Targetable,0x3144,,42.9
+P7,Wroth Flames,CastStart,0x3144,27973,51.4
+P7,Hraesvelgr disappears,Untargetable,0x3145,,54.4
+P7,Hraesvelgr appears,Targetable,0x3145,,55.5
+P7,Akh Morn,CastStart,0x3144,27974,56.7
+P7,Cauterize,CastStart,0x3145,27967,59.7
+P7,Hraesvelgr disappears,Untargetable,0x3145,,64.7
+P7,Hraesvelgr appears,Targetable,0x3145,,69.9
+P7,Hot Wing,CastStart,0x3144,27947|27949,71.1
+P7,Akh Afah,CastStart,,27969|27971,86.7
+P7,Hallowed Wings,CastStart,0x3145,27939|27940|27942|27943,99.3
+P7,Hot Wing,CastStart,0x3144,27947|27949,101.4
+P7,Great Wyrmsbreath,CastStart,0x3145,27956|27957,120.4
+P7,Dread Wyrmsbreath,CastStart,0x3144,27954|27955,120.4
+P7,Nidhogg disappears,Untargetable,0x3144,,132.5
+P7,Hraesvelgr disappears,Untargetable,0x3145,,132.5
+P7,Nidhogg appears,Targetable,0x3144,,133.7
+P7,Hraesvelgr appears,Targetable,0x3145,,133.7
+P7,Cauterize,CastStart,,27966|27967,135.0
+P7,Hraesvelgr disappears,Untargetable,0x3145,,140.0
+P7,Nidhogg disappears,Untargetable,0x3144,,140.0
+P7,Hraesvelgr appears,Targetable,0x3145,,147.1
+P7,Nidhogg appears,Targetable,0x3144,,147.1
+P7,left eye disappears,Untargetable,0x3141,,169.3
+P7,King Thordan disappears,Untargetable,0x3143,,173.1
+P7,Dragon-king Thordan appears,Targetable,0x3148,,206.9
+P8,Exaflare's Edge,CastStart,0x3148,28059,0.0
+P8,Akh Morn's Edge,CastStart,0x3148,28051,21.2
+P8,Gigaflare's Edge,CastStart,0x3148,28057,45.7
+P8,Exaflare's Edge,CastStart,0x3148,28059,78.9
+P8,Akh Morn's Edge,CastStart,0x3148,28051,100.1
+P8,Gigaflare's Edge,CastStart,0x3148,28057,125.7
+P8,Exaflare's Edge,CastStart,0x3148,28059,158.9
+P8,Akh Morn's Edge,CastStart,0x3148,28051,180.1

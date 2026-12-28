@@ -1,0 +1,96 @@
+Phase,Name,Watch,OID,Arg,Time
+P1,Combat starts,CombatStart,0x459B,,0.0
+P1,Cyclonic Break,CastStart,0x459B,40148|40144,7.9
+P1,Powder Mark Trail,CastStart,0x459B,40168,19.9
+P1,Utopian Sky,CastStart,0x459B,40154|40155,31.8
+P1,Fatebreaker disappears,Untargetable,0x459B,,35.7
+P1,Fatebreaker appears,Targetable,0x459B,,80.9
+P1,Burnished Glory,CastStart,0x459B,40170,82.2
+P1,Fall of Faith,CastStart,0x459B,40137|40140,93.7
+P1,Burnished Glory,CastStart,0x459B,40170,117.6
+P1,Powder Mark Trail,CastStart,0x459B,40168,126.1
+P1,Burnt Strike,CastStart,0x459B,40133|40129,136.3
+P2,Usurper of Frost appears,Targetable,0x459F,,0.0
+P2,Quadruple Slap,CastStart,0x459F,40191,6.2
+P2,Quadruple Slap,CastStart,0x459F,40192,12.9
+P2,Mirror Image,CastStart,0x459F,40180,21.9
+P2,Diamond Dust,CastStart,0x459F,40197,27.0
+P2,Usurper of Frost disappears,Untargetable,0x459F,,35.1
+P2,Usurper of Frost appears,Targetable,0x459F,,72.1
+P2,Hallowed Ray,CastStart,0x459F,40210,74.3
+P2,Mirror Mirror,CastStart,0x459F,40179,86.1
+P2,Scythe Kick,CastStart,0x459F,40203,97.2
+P2,Banish III,CastStart,0x459F,40220|40221,114.4
+P2,Light Rampant,CastStart,0x459F,40212,123.8
+P2,Usurper of Frost disappears,Untargetable,0x459F,,131.8
+P2,Banish III,CastStart,0x459F,40220|40221,152.8
+P2,Usurper of Frost appears,Targetable,0x459F,,160.8
+P2,The House of Light,CastStart,0x459F,40189,160.9
+P2,Absolute Zero,CastStart,0x459F,40224,175.2
+P2,Usurper of Frost disappears,Untargetable,0x459F,,185.2
+P2,Endless Ice Age,CastStart,0x45A5,40259,212.0
+P2,Sinbound Blizzard III,CastStart,0x45A4,40258,217.1
+P3,Oracle of Darkness appears,Targetable,0x45A7,,0.0
+P3,Hell's Judgment,CastStart,0x45A7,40265,0.1
+P3,Ultimate Relativity,CastStart,0x45A7,40266,8.4
+P3,Speed,CastStart,0x45A7,40293,22.5
+P3,Shell Crusher,CastStart,0x45A7,40286,63.2
+P3,Shockwave Pulsar,CastStart,0x45A7,40282,69.7
+P3,Black Halo,CastStart,0x45A7,40290,77.9
+P3,Dark Water III,CastStart,0x45A7,40270,95.4
+P3,Apocalypse,CastStart,0x45A7,40296,103.6
+P3,Spirit Taker,CastStart,0x45A7,40288,109.7
+P3,Dark Eruption,CastStart,0x45A7,40273,119.2
+P3,Darkest Dance,CastStart,0x45A7,40181,126.9
+P3,Shockwave Pulsar,CastStart,0x45A7,40282,139.4
+P3,Memory's End,CastStart,0x45A7,40300,148.0
+P3,Oracle of Darkness disappears,Untargetable,0x45A7,,161.6
+P4,Usurper of Frost appears,Targetable,0x45A9,,0.0
+P4,Materialization,CastStart,0x45A9,40246,5.2
+P4,Edge of Oblivion,CastStart,0x45B1,40174,19.4
+P4,Oracle of Darkness appears,Targetable,0x45AB,,25.4
+P4,Darklit Dragonsong,CastStart,,40301|40239,28.9
+P4,The Path of Light,CastStart,0x45A9,40187,37.0
+P4,Spirit Taker,CastStart,0x45AB,40288,45.1
+P4,Hallowed Wings,CastStart,0x45A9,40227|40228,48.1
+P4,Somber Dance,CastStart,0x45AB,40283,51.3
+P4,Edge of Oblivion,CastStart,0x45B1,40174,58.3
+P4,Akh Morn,CastStart,,40302|40247,65.8
+P4,Morn Afah,CastStart,,40304|40249,74.0
+P4,Crystallize Time,CastStart,,40298|40240,85.5
+P4,Edge of Oblivion,CastStart,0x45B1,40174,96.5
+P4,Usurper of Frost disappears,Untargetable,0x45A9,,98.6
+P4,Oracle of Darkness disappears,Untargetable,0x45AB,,99.6
+P4,Speed,CastStart,0x45AB,40293,99.7
+P4,Tidal Light,CastStart,0x45A9,40251,113.8
+P4,Tidal Light,CastStart,0x45A9,40251,120.2
+P4,Spirit Taker,CastStart,0x45AB,40288,129.6
+P4,Hallowed Wings,CastStart,0x45A9,40229,131.9
+P4,Usurper of Frost appears,Targetable,0x45A9,,148.1
+P4,Oracle of Darkness appears,Targetable,0x45AB,,148.1
+P4,Akh Morn,CastStart,,40302|40247,148.2
+P4,Edge of Oblivion,CastStart,0x45B1,40174,155.2
+P4,Morn Afah,CastStart,,40304|40249,156.4
+P4,Usurper of Frost disappears,Untargetable,0x45A9,,165.5
+P4,Oracle of Darkness disappears,Untargetable,0x45AB,,165.5
+P5,Pandora appears,Targetable,0x45AF,,0.0
+P5,Fulgent Blade,CastStart,0x45AF,40306,5.3
+P5,Akh Morn,CastStart,0x45AF,40310,30.2
+P5,Paradise Regained,CastStart,0x45AF,40319,42.4
+P5,Wings Dark and Light,CastStart,0x45AF,40313|40233,49.6
+P5,Polarizing Strikes,CastStart,0x45AF,40316,71.4
+P5,Polarizing Paths,CastStart,0x45AF,40234,80.0
+P5,Polarizing Paths,CastStart,0x45AF,40234,84.6
+P5,Polarizing Paths,CastStart,0x45AF,40234,89.3
+P5,Pandora's Box,CastStart,0x45AF,40326,100.2
+P5,Fulgent Blade,CastStart,0x45AF,40306,118.4
+P5,Akh Morn,CastStart,0x45AF,40310,143.2
+P5,Paradise Regained,CastStart,0x45AF,40319,159.6
+P5,Wings Dark and Light,CastStart,0x45AF,40313|40233,166.8
+P5,Polarizing Strikes,CastStart,0x45AF,40316,183.3
+P5,Polarizing Paths,CastStart,0x45AF,40234,191.9
+P5,Polarizing Paths,CastStart,0x45AF,40234,196.6
+P5,Polarizing Paths,CastStart,0x45AF,40234,201.2
+P5,Fulgent Blade,CastStart,0x45AF,40306,208.9
+P5,Akh Morn,CastStart,0x45AF,40310,233.8
+P5,Paradise Lost,CastStart,0x45AF,40327,250.3

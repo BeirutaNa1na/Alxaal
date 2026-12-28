@@ -1,0 +1,87 @@
+Phase,Name,Watch,OID,Arg,Time
+P1,Combat starts,CombatStart,0x2C47,,0.0
+P1,Cascade,CastStart,0x2C47,18470,15.0
+P1,Jagd Dolls appear,Targetable,0x2C4A,,34.2
+P1,Hand of Pain,CastStart,0x2C48,18477,39.5
+P1,Protean Wave,CastStart,0x2C47,18466,66.6
+P1,Hand of Pain,CastStart,0x2C48,18477,66.7
+P1,Hand of Pain,CastStart,0x2C48,18477,85.9
+P1,Cascade,CastStart,0x2C47,18470,87.5
+P1,Living Liquid gone (end of P1),Gone,0x2C47,,106.5
+P2,Hawk Blaster (Limit Cut),Ability,,18480,0.0
+P2,Alpha Sword (Limit Cut),Ability,0x2C4E,18484,7.4
+P2,Alpha Sword (Limit Cut),Ability,0x2C4E,18484,12.1
+P2,Alpha Sword (Limit Cut),Ability,0x2C4E,18484,16.7
+P2,Alpha Sword (Limit Cut),Ability,0x2C4E,18484,21.3
+P2,J Kick,Ability,0x2C4C,18516,26.0
+P3,Brute Justice appears,Targetable,0x2C4C,,0.0
+P3,Cruise Chaser appears,Targetable,0x2C4E,,0.0
+P3,Whirlwind,CastStart,0x2C4E,18882,5.1
+P3,Judgment Nisi,CastStart,0x2C4C,18494,8.2
+P3,Link-Up,CastStart,0x2C4C,18495,15.3
+P3,Optical Sight,CastStart,0x2C4E,18479,24.3
+P3,Photon,CastStart,0x2C4E,18486,30.4
+P3,Spin Crusher,CastStart,0x2C4E,19058,40.6
+P3,Missile Command,CastStart,0x2C4C,18509,52.5
+P3,Verdict,CastStart,0x2C4C,18491,75.6
+P3,Limit Cut,CastStart,0x2C4E,18483,82.7
+P3,Flarethrower,CastStart,0x2C4C,18501,82.8
+P3,Whirlwind,CastStart,0x2C4E,18882,94.9
+P3,Propeller Wind,CastStart,0x2C4E,18482,120.0
+P3,Gavel,CastStart,0x2C4C,18492,123.1
+P3,Photon,CastStart,0x2C4E,18486,135.3
+P3,Brute Justice disappears,Untargetable,0x2C4C,,141.2
+P3,Cruise Chaser disappears,Untargetable,0x2C4E,,142.6
+P4,Temporal Stasis,CastStart,0x2C53,18522,7.5
+P5,Alexander Prime appears,Targetable,0x2C53,,0.0
+P5,Chastening Heat,CastStart,0x2C53,19072,5.3
+P5,Inception Formation,CastStart,0x2C53,18543,22.8
+P5,Alexander Prime disappears (Inception),Untargetable,0x2C53,,29.9
+P5,Judgment Crystal,CastStart,0x2C53,18523,38.3
+P5,Inception,CastStart,0x2C53,18526,65.0
+P5,Super Jump,CastStart,0x2C4C,18505,83.3
+P5,Alexander Prime appears,Targetable,0x2C53,,89.5
+P5,Chastening Heat,CastStart,0x2C53,19072,94.7
+P5,Wormhole Formation,CastStart,0x2C53,18542,114.3
+P5,Alexander Prime disappears (Wormhole),Untargetable,0x2C53,,121.3
+P5,Limit Cut,CastStart,0x2C4E,19215,124.7
+P5,Link-Up,CastStart,0x2C4C,18495,126.7
+P5,Void of Repentance,CastStart,0x2C53,18534,129.8
+P5,Super Jump,CastStart,0x2C4C,18505,135.9
+P5,Sacrament,CastStart,0x2C53,18519,140.9
+P5,Missile Command,CastStart,0x2C4C,18509,152.5
+P5,Incinerating Heat,CastStart,0x2C53,19025,154.1
+P5,Alexander Prime appears,Targetable,0x2C53,,163.3
+P5,Mega Holy,CastStart,0x2C53,19075,168.0
+P5,Mega Holy,CastStart,0x2C53,19075,175.2
+P5,Summon Alexander,CastStart,0x2C53,19029,185.6
+P5,Alexander Prime disappears,Untargetable,0x2C53,,194.8
+P5,Cruise Chaser appears,Targetable,0x2C4E,,196.0
+P5,Eternal Darkness,CastStart,0x2C4E,18549,196.1
+P5,Brute Justice appears,Targetable,0x2C4C,,196.9
+P5,Alexander Prime disappears (end of P5),Untargetable,0x2C53,,239.3
+P6,Perfect Alexander appears,Targetable,0x2C55,,0.0
+P6,The Final Word,CastStart,0x2C55,18557,10.2
+P6,Ordained Motion / Stillness,CastStart,0x2C55,18558|18559,17.4
+P6,Ordained Motion / Stillness,CastStart,0x2C55,18558|18559,28.5
+P6,Optical Sight,CastStart,0x2C55,18570|18571,39.7
+P6,Optical Sight,CastStart,0x2C55,18570|18571,45.8
+P6,Fate Projection Alpha,CastStart,0x2C55,18555,58.7
+P6,Fate Calibration Alpha,CastStart,0x2C55,18556,66.9
+P6,Perfect Alexander disappears (Fate Calibration Alpha),Untargetable,0x2C55,,91.9
+P6,Perfect Alexander appears,Targetable,0x2C55,,106.1
+P6,Ordained Capital Punishment,CastStart,0x2C55,18578,111.4
+P6,Ordained Punishment,CastStart,0x2C55,18577,118.5
+P6,Fate Projection Beta,CastStart,0x2C55,19219,133.4
+P6,Fate Calibration Beta,CastStart,0x2C55,19220,141.6
+P6,Perfect Alexander disappears (Fate Calibration Beta),Untargetable,0x2C55,,179.6
+P6,Perfect Alexander appears,Targetable,0x2C55,,205.8
+P6,Ordained Capital Punishment,CastStart,0x2C55,18578,211.1
+P6,Ordained Punishment,CastStart,0x2C55,18577,218.3
+P6,Almighty Judgment,CastStart,0x2C55,18574,230.5
+P6,Irresistible Grace,CastStart,0x2C55,18580,244.6
+P6,Ordained Capital Punishment,CastStart,0x2C55,18578,256.8
+P6,Ordained Punishment,CastStart,0x2C55,18577,264.0
+P6,Almighty Judgment,CastStart,0x2C55,18574,272.9
+P6,Irresistible Grace,CastStart,0x2C55,18580,287.0
+P6,Temporal Interference,CastStart,0x2C55,18582,302.3

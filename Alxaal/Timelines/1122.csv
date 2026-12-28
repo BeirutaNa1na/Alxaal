@@ -1,0 +1,64 @@
+Phase,Name,Watch,OID,Arg,Time
+P1,Combat starts,CombatStart,0x3D5C,,0.0
+P1,Program Loop,CastStart,0x3D5C,31491,11.2
+P1,Blaster,CastStart,0x3D5C,31495,21.3
+P1,Pantokrator,CastStart,0x3D5C,31499,64.5
+P1,Omega disappears,Untargetable,0x3D5C,,120.2
+P2,Omega appears,Targetable,0x3D60,,0.0
+P2,Firewall,CastStart,0x3D60,31552|31553,1.2
+P2,Solar Ray,CastStart,0x3D60,32362|32363,7.3
+P2,Party Synergy,CastStart,0x3D60,31550|31551,25.7
+P2,Omega disappears,Untargetable,0x3D60,,31.8
+P2,Omega appears,Targetable,0x3D60,,60.3
+P2,Limitless Synergy,CastStart,0x3D60,31544|31545,75.8
+P2,Laser Shower,CastStart,0x3D60,31557,85.8
+P2,Optimized Bladedance,CastStart,0x3D62,31540,86.1
+P2,Optimized Sagittarius Arrow,CastStart,0x3D62,31539,86.2
+P2,Beyond Defense,CastStart,0x3D62,31527,100.2
+P2,Cosmo Memory,CastStart,0x3D62,31522,112.1
+P2,Omega disappears,Untargetable,0x3D60,,133.3
+P3,Omega appears,Targetable,0x3D65,,0.0
+P3,Hello World,CastStart,0x3D65,31573,4.1
+P3,Latent Defect,CastStart,0x3D65,31599,23.3
+P3,Latent Defect,CastStart,0x3D65,31599,44.4
+P3,Latent Defect,CastStart,0x3D65,31599,65.4
+P3,Latent Defect,CastStart,0x3D65,31599,86.5
+P3,Critical Error,CastStart,0x3D65,31588,109.6
+P3,Oversampled Wave Cannon,CastStart,0x3D65,31595|31596,129.1
+P3,Omega disappears,Untargetable,0x3D65,,143.9
+P4,Omega appears,Targetable,0x3D65,,0.0
+P4,Wave Cannon,CastStart,0x3D65,31617,9.3
+P4,Blue Screen,CastStart,0x3D65,31611,47.1
+P4,Omega disappears,Untargetable,0x3D65,,55.1
+P5,Omega-M appears,Targetable,0x3D68,,0.0
+P5,Solar Ray,CastStart,0x3D68,33196,3.1
+P5,Run: ****mi* (Delta Version),CastStart,0x3D68,31624,19.9
+P5,Omega-M disappears,Untargetable,0x3D68,,27.9
+P5,Beyond Defense,CastStart,0x3D68,31527,48.4
+P5,Hyper Pulse,CastStart,0x3D67,31600,53.5
+P5,Omega-M appears,Targetable,0x3D68,,76.4
+P5,Solar Ray,CastStart,0x3D68,33196,85.5
+P5,Run: ****mi* (Sigma Version),CastStart,0x3D68,32788,102.2
+P5,Omega-M disappears,Untargetable,0x3D68,,110.3
+P5,Omega-M appears,Targetable,0x3D68,,170.8
+P5,Solar Ray,CastStart,0x3D68,33197,174.9
+P5,Run: ****mi* (Omega Version),CastStart,0x3D68,32789,191.7
+P5,Omega-M disappears,Untargetable,0x3D68,,222.1
+P5,Omega-M appears,Targetable,0x3D68,,254.1
+P5,Solar Ray,CastStart,0x3D68,33197,258.3
+P5,Blind Faith,CastStart,0x3D68,31623,274.9
+P5,Omega-M disappears,Untargetable,0x3D68,,284.9
+P6,Alpha Omega appears,Targetable,0x3D6D,,0.0
+P6,Cosmo Memory,CastStart,0x3D6D,31649,7.2
+P6,Cosmo Arrow,CastStart,0x3D6D,31650,21.5
+P6,Cosmo Dive,CastStart,0x3D6D,31654,36.7
+P6,Unlimited Wave Cannon,CastStart,0x3D6D,31660,55.6
+P6,Wave Cannon,CastStart,0x3D6D,31657,78.8
+P6,Cosmo Arrow,CastStart,0x3D6D,31650,98.5
+P6,Wave Cannon,CastStart,0x3D6D,31657,112.6
+P6,Unlimited Wave Cannon,CastStart,0x3D6D,31660,132.3
+P6,Cosmo Dive,CastStart,0x3D6D,31654,150.5
+P6,Cosmo Meteor,CastStart,0x3D6D,31664,172.6
+P6,Magic Number,CastStart,0x3D6D,31670,208.0
+P6,Magic Number,CastStart,0x3D6D,31670,224.2
+P6,Run: ****mi*,CastStart,0x3D6D,31648,238.3
