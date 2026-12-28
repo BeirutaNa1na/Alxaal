@@ -1,4 +1,4 @@
-<p align="center"><img src="Alxaal/images/icon.png" width="160" alt="Alxaal with a very big smile"></p>
+<p align="center"><img src="Alxaal/images/icon.png" width="160" alt="Alxaal with a smirk"></p>
 
 <h1 align="center">Alxaal</h1>
 
