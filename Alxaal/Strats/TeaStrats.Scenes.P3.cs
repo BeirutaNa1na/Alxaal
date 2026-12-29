@@ -42,9 +42,7 @@ internal static partial class TeaStrats
 			foreach (var p in Everyone)
 			{
 				if (Debuff(p) != 1)
-				{
 					step.Give(p, Debuff(p) switch { 0 => HouseArrest, 2 => AggravatedAssault, _ => RestrainingOrder });
-				}
 			}
 
 			step.Draw(Marker(StratTone.Boss, Off(-7f * side, 0f), "BJ"), Marker(StratTone.Boss, Off(7f * side, 0f), "CC"));
@@ -67,9 +65,7 @@ internal static partial class TeaStrats
 
 		// Brute Justice burns the two closest to him, Cruise Chaser swings at the three closest.
 		foreach (var way in (float[])[0f, 180f])
-		{
 			frozen.Draw(Fan(StratTone.Danger, Off(-7f * side, way == 0f ? -2.6f : 2.8f), way, 80f, 16f), Fan(StratTone.Danger, Off(7f * side, way == 0f ? -2.6f : 2.8f), way, 80f, 16f));
-		}
 
 		frozen.Draw(Fan(StratTone.Danger, Off(14.4f * side, 0f), chaserEast ? 90f : 270f, 90f, 8f));
 		return new StratScene("P3 Temporal Stasis", [read, frozen])
@@ -100,9 +96,7 @@ internal static partial class TeaStrats
 			p => tied.Contains(p) ? Dot(Array.IndexOf(tied, p)) : Box(Array.IndexOf(crystals, p)));
 		var run = new StratStep("Yours is down: run to Alexander, away from the crystals", p => Near(Off(0f, 14.4f * flip), p));
 		foreach (var step in (StratStep[])[place, run])
-		{
 			step.Draw(Marker(StratTone.Boss, Off(0f, 19.4f * flip), "Alex"));
-		}
 
 		for (var i = 0; i < 4; i++)
 		{
@@ -118,14 +112,10 @@ internal static partial class TeaStrats
 			step.Layout("P3 Inception Initial Baits", (_, m) =>
 			{
 				foreach (var (x, z, turn) in ((float, float, float)[])[(12.76f, -8.66f, 180f), (-12.92f, -8.66f, 180.4f), (-18.12f, -21.5f, 99.8f), (18.06f, -21.54f, 260.4f)])
-				{
 					m.Add(Ring(0xFF0000, Facing(alexander, (north ? 180f : 0f) + turn, x, z), 1f, "Bait Orb") with { Thick = 5.6f, Fill = Filled });
-				}
 
 				foreach (var (x, z, turn) in ((float, float, float)[])[(3.94f, -28.46f, 177.2f), (-7.2f, -28.46f, 173.8f), (4f, -38.24f, 192.9f), (-6.9f, -38.34f, 162.6f)])
-				{
 					m.Add(Ring(0x0033FF, Facing(alexander, (north ? 180f : 0f) + turn, x, z), 1f, "AOE Explosion") with { Thick = 5.6f, Fill = 0.78f });
-				}
 			});
 		}
 
@@ -176,9 +166,7 @@ internal static partial class TeaStrats
 			: p == dps[3] ? At(party + 6f, 17.4f)
 			: At(party + (p == H1 ? -3f : 3f), 15.8f));
 		foreach (var step in (StratStep[])[wait, split])
-		{
 			step.Give(shared, SharedSentence).Give(far, RestrainingOrder).Give(farTank, RestrainingOrder).Give(dps[2], AggravatedAssault).Give(dps[3], AggravatedAssault);
-		}
 
 		wait.Draw(Arrow(StratTone.Object, Center, At(way, 17f)));
 		split.Draw(Marker(StratTone.Object, At(way, 18.6f), "Heart"),
@@ -219,9 +207,7 @@ internal static partial class TeaStrats
 		var swords = At($"Only three have no Vulnerability Up: {north} north, {south} south and the DPS who had Restraining Order west of Cruise Chaser", 6.8f, -0.6f);
 		var jump = At("After the third Alpha Sword step in, away from OT: Super Jump goes to the farthest one", 5f, 1f);
 		foreach (var step in (StratStep[])[swords, jump])
-		{
 			step.Draw(Marker(StratTone.Boss, Center, "CC"));
-		}
 
 		swords.Draw(Marker(StratTone.Boss, Off(-18.8f, 0f), "BJ"), Fan(StratTone.Cone, Center, 0f, 90f, 25f), Fan(StratTone.Cone, Center, 180f, 90f, 25f), Fan(StratTone.Cone, Center, 270f, 90f, 25f));
 		jump.AddOn(StratTone.Spread, OT, 10f);

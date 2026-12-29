@@ -69,8 +69,8 @@ In AsuMech you don't have to set anything: its party always has the same roles.
 | The Omega Protocol (Ultimate) | Yes | Yes |
 | Dragonsong's Reprise (Ultimate) | Yes | Yes |
 | The Epic of Alexander (Ultimate) | Yes | Yes |
-| The Weapon's Refrain (Ultimate) | Yes | No |
-| The Unending Coil of Bahamut (Ultimate) | Yes | No |
+| The Weapon's Refrain (Ultimate) | Yes | Yes |
+| The Unending Coil of Bahamut (Ultimate) | Yes | Yes |
 
 The marks also work in [AsuMech](https://github.com/Asunnya/AsuMech)'s practice runs, wherever in the fight a run starts.
 

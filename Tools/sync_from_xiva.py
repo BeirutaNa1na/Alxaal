@@ -25,6 +25,8 @@ FIGHTS = {
     1122: "Endwalker/Ultimate/TheOmegaProtocolUltimate",
     968: "Endwalker/Ultimate/DragonsongsRepriseUltimate",
     887: "Shadowbringers/Ultimate/TheEpicOfAlexanderUltimate",
+    777: "Stormblood/Ultimate/TheWeaponsRefrainUltimate",
+    733: "Stormblood/Ultimate/TheUnendingCoilOfBahamutUltimate",
 }
 
 # What moves the clock. FakeDeath: a scripted death, which the clock goes on through.
@@ -61,12 +63,36 @@ def once(text, old, new):
 def way():
     """Only the way to a mark, for the dashed line. The auto-walk stays in XIVA."""
     text = read(FIGHT / "StratWalk.cs")
-    start = text.index("\t/// <summary>The way to a mark:")
+    start = text.index("\t// The way to a mark:")
     touch = re.search(r"\t// This close to a thing on the floor touches it\.\n\tprivate const float Touch = [^\n]+\n", text)
     if not touch:
         sys.exit("StratWalk.cs: Touch isn't where it was.")
     return ("namespace XIVA.Engine.Helpers;\n\n/// <summary>The way from you to a mark, around what lies on the floor.</summary>\n"
             "internal static class StratWalk\n{\n" + touch[0] + "\n" + text[start:])
+
+
+def asumech():
+    """Only what the marks read from AsuMech: its enemies' looks, and its strat and role for the warning."""
+    text = read(XIVA / "XIVA/Integrations/AsuMechLink.cs")
+    every = re.search(r"\tprivate const long LookUpEvery = [^\n]+\n", text)
+    if not every:
+        sys.exit("AsuMechLink.cs: LookUpEvery isn't where it was.")
+    text = once(text, "\t// Lets go of AsuMech, so that it can be unloaded.\n\tpublic static void Forget() => (_setMoving, _lookedUpAt) = (null, 0);\n\n", "")
+    text = once(text, "\t// The same for its enemies, once the marks stop.\n", "\t// Lets go of AsuMech once the marks stop, so that it can be unloaded.\n")
+    return ("using ECommons.Logging;\nusing ECommons.Reflection;\n\nnamespace XIVA.Integrations;\n\n// Reads AsuMech's practice runs. Changes nothing there.\n"
+            "internal static class AsuMechLink\n{\n\t// AsuMech may be reloaded at any time: its object is looked up again this often.\n" + every[0] + "\n"
+            + text[text.index("\tprivate static object? _game;"):])
+
+
+def check_idle_steps(files):
+    """Engine/IdleSteps.cs names preview steps by their words: they have to be in XIVA still."""
+    names = re.findall(r'^\t\t"(.+)",$', read(ROOT / "Alxaal/Engine/IdleSteps.cs"), re.M)
+    if not names:
+        sys.exit("IdleSteps.cs: no names found.")
+    everything = "".join(text for name, text in files.items() if ".Scenes." in name)
+    for name in names:
+        if name not in everything:
+            sys.exit(f"IdleSteps.cs: no step in XIVA has these words any more: {name}")
 
 
 def timeline(territory, folder):
@@ -86,9 +112,11 @@ def main():
         sys.exit(f"No XIVA in {XIVA}")
 
     files = {p.name: read(p) for p in sorted(FIGHT.glob("*Strats*.cs"))}
-    for name in ("StratLive.cs", "StratScene.cs", "StratPicks.cs", "StratRoles.cs", "StratReader.cs"):
+    for name in ("StratLive.cs", "StratScene.cs", "StratPicks.cs", "StratRoles.cs", "StratReader.cs", "StratPath.cs", "PracticeStrat.cs"):
         files[name] = read(FIGHT / name)
     files["StratWay.cs"] = way()
+    files["AsuMechLink.cs"] = asumech()
+    files["PluginReflection.cs"] = read(XIVA / "XIVA/Integrations/PluginReflection.cs")
     for name in ("StratCueArt.cs", "StratCueTextures.cs"):
         files[name] = read(XIVA / "XIVA/UI/Overlays" / name)
     for name in ("PracticeClock.cs", "PracticeRows.cs"):
@@ -101,6 +129,7 @@ def main():
         if not any(f"Territory = {territory};" in text for text in files.values()):
             sys.exit(f"No strats for territory {territory} in XIVA.")
 
+    check_idle_steps(files)
     STRATS.mkdir(exist_ok=True)
     TIMELINES.mkdir(exist_ok=True)
     for old in [*STRATS.glob("*.cs"), *TIMELINES.glob("*.csv")]:

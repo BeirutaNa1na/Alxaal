@@ -25,21 +25,19 @@ internal static partial class TeaStrats
 	private static readonly Vector2 WestTornado = Off(-13.75f, 0f);
 	private static readonly Vector2 EastTornado = Off(13.75f, -8.25f);
 
-	/// <summary>Who passes Nisi to whom twice: the healer or tank next to a DPS, counterclockwise.</summary>
+	// Who passes Nisi to whom twice: the healer or tank next to a DPS, counterclockwise.
 	private static PartyPosition NisiPartner(PartyPosition p) => p switch { M1 => MT, M2 => H1, R1 => OT, R2 => H2, MT => M1, H1 => M2, OT => R1, _ => R2 };
 
 	private static void Bosses(StratStep step, float x, float z, float chaserX, float chaserZ) =>
 		step.Draw(Marker(StratTone.Boss, Off(x, z), "BJ"), Marker(StratTone.Boss, Off(chaserX, chaserZ), "CC"));
 
-	/// <summary>A letter for each one who has it, and Splatoon's under their feet. Has: -1 for none.</summary>
+	// A letter for each one who has it, and Splatoon's under their feet. Has: -1 for none.
 	private static void Decree(StratStep step, Func<PartyPosition, int> has)
 	{
 		foreach (var p in Everyone)
 		{
 			if (has(p) >= 0)
-			{
 				step.Give(p, Decrees[has(p)]);
-			}
 		}
 
 		step.Layout(NisiLetters, (_, m) =>
@@ -47,18 +45,16 @@ internal static partial class TeaStrats
 			foreach (var p in Everyone)
 			{
 				if (has(p) is >= 0 and var letter)
-				{
 					m.Add(Words(p, Letters[letter], size: 1.5f) with { Paper = LetterPapers[letter] });
-				}
 			}
 		});
 	}
 
-	/// <summary>The script's line to whoever you pass with.</summary>
+	// The script's line to whoever you pass with.
 	private static void PassTo(StratStep step, Func<PartyPosition, PartyPosition> partner) => step.Script(NisiScript, (me, m) =>
 		m.Add(Ring(0xFF0000, step.Spots[partner(me)], 0.35f, "Pass it.").Led() with { Fill = Filled }));
 
-	/// <summary>Compressed Water and Lightning, and Splatoon's rings in their last 4 seconds.</summary>
+	// Compressed Water and Lightning, and Splatoon's rings in their last 4 seconds.
 	private static void Links(StratStep step, PartyPosition water, PartyPosition lightning, bool now)
 	{
 		step.Give(water, CompressedWater, now ? 3 : 29).Give(lightning, CompressedLightning, now ? 3 : 29);
@@ -78,14 +74,12 @@ internal static partial class TeaStrats
 			foreach (var (p, color) in ((PartyPosition, uint)[])[(lightning, 0xBDC021u), (water, 0x21C0ADu)])
 			{
 				if (now && Vector2.Distance(step.Spots[me], step.Spots[p]) <= 8f)
-				{
 					m.Add(Ring(color, p, 7.39f) with { Fill = 0.39f });
-				}
 			}
 		});
 	}
 
-	/// <summary>Where everyone leaves their circle, clockwise from north, by where the Steam Chakrams come from: 0 to 135.</summary>
+	// Where everyone leaves their circle, clockwise from north, by where the Steam Chakrams come from: 0 to 135.
 	private static float BlasterWall(PartyPosition p, float from)
 	{
 		float[] walls = from switch
@@ -115,17 +109,13 @@ internal static partial class TeaStrats
 			step.Layout("P2/P3 Chakram Line AOE", (_, m) =>
 			{
 				foreach (var side in (float[])[0f, 180f])
-				{
 					m.Add(Strip(0xFF0000, At(from + side, 23f), At(from + side + 180f, 22f), 2.94f));
-				}
 			});
 		}
 
 		out1.Draw(Line(StratTone.Danger, At(from, 20f), At(from + 180f, 20f), 3f));
 		foreach (var p in Everyone)
-		{
 			back.Draw(Circle(StratTone.Danger, out1.Spots[p], 10f));
-		}
 
 		return new StratScene("P2 Hawk Blasters", [clock, out1, back]).Case("Chakrams", $"{Point(from)} and {Point(from + 180f).ToLowerInvariant()}");
 	}
@@ -168,9 +158,7 @@ internal static partial class TeaStrats
 		var setup = new StratStep("Water on the D marker with the other healer and the ranged, Lightning next to MT. OT takes Spin Crusher in the south", Spot);
 		var after = new StratStep("Each jumps to someone else who was hit: Lightning to MT, Water in the west", Spot);
 		foreach (var step in (StratStep[])[setup, after])
-		{
 			Bosses(step, 0.1f, -10.9f, -1.2f, 12.9f);
-		}
 
 		setup.Draw(Fan(StratTone.Cone, Off(-1.2f, 12.9f), 180f, 90f, 10f));
 		Links(setup, water, lightning, true);
@@ -190,7 +178,7 @@ internal static partial class TeaStrats
 	private static readonly float[] MissileSpots = [0f, -14.9f, -2.6f, 18f, -3f, -1.9f, 5.6f, -1.2f, 0.3f, -5.2f, -2.4f, -5.1f, 2.4f, 18f, 7.2f, -4.6f];
 	private static readonly float[] MineSpots = [0f, -14.9f, -2.8f, 12.4f, -3f, -1.9f, 5.6f, -1.2f, 0.3f, -5.2f, -2.4f, -5.1f, 3f, 12.6f, 7.2f, -4.6f];
 
-	/// <summary>Three in each circle. Swap: both circles are on one side, so M1 and R1 change places.</summary>
+	// Three in each circle. Swap: both circles are on one side, so M1 and R1 change places.
 	private static Vector2 EnumerationSpot(PartyPosition p, bool swap, PartyPosition ice) => p switch
 	{
 		MT => ice == MT ? Off(-11.5f, -11.7f) : Off(0f, -14.9f),
@@ -213,9 +201,7 @@ internal static partial class TeaStrats
 		var share = new StratStep(swap ? "Three in each circle, and M1 and R1 swap: both marks are on one side" : "Three in each circle: M1 M2 H1 west, R1 R2 H2 east", p => EnumerationSpot(p, swap, ice));
 		var pop = new StratStep("OT sets off both mines, one after the other; everyone else stays away until then", p => p == OT ? Off(3f, 12.6f) : p == MT ? Off(0f, -14.9f) : share.Spots[p]);
 		foreach (var step in (StratStep[])[bait, mines, share, pop])
-		{
 			Bosses(step, 0.1f, -10.9f, -2.8f, 9.2f);
-		}
 
 		foreach (var p in (PartyPosition[])[OT, R1])
 		{
@@ -226,14 +212,10 @@ internal static partial class TeaStrats
 		}
 
 		foreach (var p in marked)
-		{
 			share.AddOn(StratTone.Tower, p, 5f);
-		}
 
 		foreach (var step in (StratStep[])[bait, mines, share])
-		{
 			step.Draw(Circle(StratTone.Danger, WestTornado, 8f));
-		}
 
 		share.Draw(Circle(StratTone.Ice, share.Spots[ice], 10f) with { On = ice, When = StratWhen.After });
 		pop.Draw(Marker(StratTone.Ice, WestTornado, "G"));
@@ -279,7 +261,7 @@ internal static partial class TeaStrats
 			.Case("Compressed Water", $"{water}");
 	}
 
-	/// <summary>Who has which letter and who needs which: the four who hold one, and all eight for the Gavel.</summary>
+	// Who has which letter and who needs which: the four who hold one, and all eight for the Gavel.
 	private static (bool Supports, int[] Has, int[] Needs) FinalLetters(Random random)
 	{
 		var supports = random.Flip();
@@ -315,9 +297,7 @@ internal static partial class TeaStrats
 		{
 			Bosses(step, 0.1f, -10.9f, -5.9f, 10.9f);
 			foreach (var p in Everyone)
-			{
 				step.Give(p, Judgments[needs[(int)p]], 40);
-			}
 		}
 
 		PassTo(pass, Other);
@@ -370,16 +350,12 @@ internal static partial class TeaStrats
 		{
 			step.Draw(Marker(StratTone.Ice, WestTornado, "G"), Line(StratTone.Safe, WestTornado, Off(3f, 0f), 1.6f));
 			foreach (var p in Everyone)
-			{
 				step.Give(p, Judgments[needs[(int)p]], 15);
-			}
 
 			step.Layout("P2 BPOG Positions", (_, m) =>
 			{
 				foreach (var (letter, color) in ((int, uint)[])[(0, 0x0046FFu), (2, 0xEF00FFu), (1, 0xFF8800u), (3, 0x00FF1Bu)])
-				{
 					m.Add(Ring(color, Letter(letter), 0.35f, Letters[letter]) with { Thick = 5f, Fill = 0.78f });
-				}
 			});
 		}
 

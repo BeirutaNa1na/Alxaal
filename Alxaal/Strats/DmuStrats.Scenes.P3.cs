@@ -8,24 +8,24 @@ namespace Alxaal.Strats;
 
 internal static partial class DmuStrats
 {
-	#region P3 Opening and Bowels of Agony
+	// --- P3 Opening and Bowels of Agony
 
 	private const uint EntropyP3 = 1600;
 	private const uint FluidP3 = 1601;
 	private const uint Headwind = 1602;
 	private const uint Tailwind = 1603;
 
-	/// <summary>Who fights Exdeath, the others Chaos. The main tank mostly has Exdeath in EU and Chaos in NA.</summary>
+	// Who fights Exdeath, the others Chaos. The main tank mostly has Exdeath in EU and Chaos in NA.
 	private static bool AtExdeath(bool na, PartyPosition p) => p is H2 or R1 or R2 || p == (na ? OT : MT);
 
 	private static Vector2 AeroSpot(bool exdeath) => exdeath ? new(101.5f, 100f) : new(98.5f, 100.2f);
 
 	private static Vector2 AeroThrow(bool exdeath) => exdeath ? new(116.5f, 100f) : new(83.5f, 100.5f);
 
-	/// <summary>Closest to your own boss as they lock, while the tanks bring them to the middle.</summary>
+	// Closest to your own boss as they lock, while the tanks bring them to the middle.
 	private static Vector2 LockSpot(PartyPosition p, bool exdeath) => IsTank(p) ? new(exdeath ? 106f : 95f, 100f) : exdeath ? new(109f, 101f) : new(92f, 101f);
 
-	/// <summary>A tankbuster of Exdeath's on his outer side, away from the party in the middle.</summary>
+	// A tankbuster of Exdeath's on his outer side, away from the party in the middle.
 	private static Vector2 BusterSide(Vector2 exdeath)
 	{
 		var off = exdeath - Center;
@@ -46,9 +46,7 @@ internal static partial class DmuStrats
 			var step = new StratStep(title, spot);
 			step.Hold(p => Ex(p) ? "Fated Hero: only Exdeath" : "Epic Hero: only Chaos").Draw(ex, ch);
 			foreach (var p in Everyone)
-			{
 				step.Give(p, Ex(p) ? 4194u : 4192u);
-			}
 
 			return step.Layout("Dmad P3 Primary Target", (me, m) => m.Add(Ex(me)
 				? Words(ex.At, "Beta - Exdeath").Led() with { Color = 0x6400FF, Paper = 0x6400FF, Dim = 1f }
@@ -59,12 +57,12 @@ internal static partial class DmuStrats
 			.Guide("Lock", p => Ex(p) ? "Closest to Exdeath" : "Closest to Chaos");
 		var second = Locked("Bosses in the middle",
 			static p => Of(p, 95, 100, 106, 100, 99, 101, 101, 102, 96, 101, 95, 102, 105, 100, 107, 100),
-			Marker(StratTone.Boss, new(102f, 100f), "Exdeath"), Marker(StratTone.Boss, new(99f, 100f), "Chaos")).Rest();
+			Marker(StratTone.Boss, new(102f, 100f), "Exdeath"), Marker(StratTone.Boss, new(99f, 100f), "Chaos"));
 		var ex = new Vector2(108f, 93f);
 		var holder = na ? OT : MT;
 		var buster = Locked("Thunder III",
 			p => p == holder ? BusterSide(ex) : IsTank(p) ? new(104f, 100f) : Of(p, 0, 0, 0, 0, 99, 104, 101, 106, 96, 101, 95, 102, 104, 104, 106, 104),
-			Marker(StratTone.Boss, ex, "Exdeath"), Marker(StratTone.Boss, new(99f, 100f), "Chaos")).Rest(p => p != holder)
+			Marker(StratTone.Boss, ex, "Exdeath"), Marker(StratTone.Boss, new(99f, 100f), "Chaos"))
 			.Guide("Buster", p => p == holder ? "Tankbuster out here" : null);
 		buster.Has[holder] = "Tankbuster";
 		buster.AddOn(StratTone.Danger, holder, 4.5f);
@@ -76,10 +74,10 @@ internal static partial class DmuStrats
 	// How far from the middle Exdeath stands for Vacuum Wave, at the wind crystal.
 	private const float WaveDistance = 10.5f;
 
-	/// <summary>In the middle at Exdeath for the hit, else over at the wind crystal.</summary>
+	// In the middle at Exdeath for the hit, else over at the wind crystal.
 	private static Vector2 ThunderSpot(bool mine, float wind) => At(wind, mine ? 1f : 9.5f);
 
-	/// <summary>One ranged on the far side, everyone else at Exdeath. Wind: the way to the wind crystal.</summary>
+	// One ranged on the far side, everyone else at Exdeath. Wind: the way to the wind crystal.
 	private static Vector2 UmbraSpot(PartyPosition p, float wind, bool baits) => baits
 		? At(wind + 180f, 15.5f)
 		: At(wind, WaveDistance) + (At(wind + 180f + (((int)p % 4) * 20f) - 30f, 4f) - Center);
@@ -90,10 +88,8 @@ internal static partial class DmuStrats
 		return At(wind, WaveDistance) + (At(wind + 180f + angle, 4f) - Center);
 	}
 
-	/// <summary>
-	/// EU: a pair on each side, in all recorded pulls the tanks across from the wind crystal, the melee at it, the ranged clockwise
-	/// from it and the healers counterclockwise. NA: all eight in one spot across from it.
-	/// </summary>
+	// EU: a pair on each side, in all recorded pulls the tanks across from the wind crystal, the melee at it, the ranged clockwise from it and the healers counterclockwise. NA: all eight in one spot
+	// across from it.
 	private static Vector2 CycloneSpot(bool na, PartyPosition p, float wind) => na
 		? At(wind + 180f, 5.5f)
 		: IsTank(p) ? At(wind + 180f, 6f) : IsHealer(p) ? At(wind - 90f, 8f) : IsRanged(p) ? At(wind + 90f, 7f) : At(wind, 8f);
@@ -102,7 +98,7 @@ internal static partial class DmuStrats
 
 	private const float CrystalDistance = 14.1f;
 
-	/// <summary>Where the crystals hit nobody who shouldn't be. The ways to the three crystals, clockwise from north.</summary>
+	// Where the crystals hit nobody who shouldn't be. The ways to the three crystals, clockwise from north.
 	private static Vector2 BowelsSpot(bool na, bool fire, bool first, PartyPosition p, float fireWay, float waterWay, float windWay)
 	{
 		static Vector2 From(float at, float left, float front) => Facing(At(at, CrystalDistance), at + 180f, left, front);
@@ -121,7 +117,7 @@ internal static partial class DmuStrats
 		};
 	}
 
-	/// <summary>The closest spot out of the two quarters Chaos hits: front and back, or his sides. Facing: the way he looks.</summary>
+	// The closest spot out of the two quarters Chaos hits: front and back, or his sides. Facing: the way he looks.
 	private static Vector2 ImplosionSpot(Vector2 from, Vector2 chaos, float facing, bool front) => StratMap.Nearest(from, at =>
 	{
 		var off = MathF.Abs(MathF.IEEERemainder(Bearing(chaos, at) - facing - (front ? 0f : 90f), 180f));
@@ -150,8 +146,7 @@ internal static partial class DmuStrats
 
 		void Crystals(StratStep step) => step.Draw(Marker(StratTone.Fire, At(Fire, Away), "Fire"), Marker(StratTone.Ice, At(Water, Away), "Water"), Marker(StratTone.Object, At(wind, Away), "Wind"));
 
-		// General casts: the debuffs of the last 15 seconds with their time, the crystal that goes with them, and where your
-		// wind has to point.
+		// General casts: the debuffs of the last 15 seconds with their time, the crystal that goes with them, and where your wind has to point.
 		void Debuffs(StratStep step, int past)
 		{
 			var (fireLeft, waterLeft, windLeft) = ((fireFirst ? 18 : 45) - past, (fireFirst ? 45 : 18) - past, 65 - past);
@@ -160,9 +155,7 @@ internal static partial class DmuStrats
 				if (fireLeft is > 0 and <= 15)
 				{
 					foreach (var p in entropy)
-					{
 						m.Add(Ring(0xFFFD00, p, 5f, $"{fireLeft}.0") with { Fill = 0.2f });
-					}
 
 					m.Add(Ring(0xFF8200, At(Fire, Away), 4f) with { Thick = 4f });
 				}
@@ -170,26 +163,20 @@ internal static partial class DmuStrats
 				if (waterLeft is > 0 and <= 15)
 				{
 					foreach (var p in fluid)
-					{
 						m.Add(Band(0xFFFD00, p, 5f, 9f, $"{waterLeft}.0") with { Fill = 0.17f });
-					}
 
 					m.Add(Band(0x00F3FF, At(Water, Away), 3.5f, 4f) with { Fill = 0.5f });
 				}
 
 				if (windLeft is > 0 and <= 15)
-				{
 					m.Add(IsHead(me) ? Words(me, "↓↓ Face AWAY ↓↓", 0xFF0000) : Words(me, "↑↑Face TOWARDS ↑↑", 0x04FF00));
-				}
 			});
 			foreach (var p in Everyone)
 			{
 				var fire = entropy.Contains(p);
 				var left = (fire == fireFirst ? 18 : 45) - past;
 				if ((fire || fluid.Contains(p)) && left > 0)
-				{
 					step.Give(p, fire ? EntropyP3 : FluidP3, left);
-				}
 
 				step.Give(p, IsHead(p) ? Headwind : Tailwind, 65 - past);
 				step.Has[p] = $"{(fire ? "Entropy, " : fluid.Contains(p) ? "Dynamic Fluid, " : "")}{(IsHead(p) ? "Headwind" : "Tailwind")}";
@@ -217,24 +204,18 @@ internal static partial class DmuStrats
 			Crystals(step);
 			Cheese(step, fire);
 			if (first && !na)
-			{
 				_ = step.Aside(BowelsEU, IsHealer);
-			}
 
 			Debuffs(step, first ? 12 : 39);
 			foreach (var p in fire ? entropy : fluid)
-			{
 				step.Draw((fire ? Circle(StratTone.Fire, step.Spots[p], 5f) : Donut(StratTone.Ice, step.Spots[p], 4f, 10f)) with { On = p });
-			}
 
 			// The crystal hits the two closest to it with the other shape.
 			var crystal = At(fire ? Fire : Water, Away);
 			var order = (PartyPosition[])Everyone.Clone();
 			Array.Sort(order, (a, b) => Vector2.Distance(step.Spots[a], crystal).CompareTo(Vector2.Distance(step.Spots[b], crystal)));
 			foreach (var p in order[..2])
-			{
 				step.Tether(crystal, p, fire ? StratTone.Fire : StratTone.Ice);
-			}
 
 			return step;
 		}
@@ -266,7 +247,6 @@ internal static partial class DmuStrats
 		Crystals(thunder);
 		Debuffs(thunder, 28);
 		thunder.AddOn(StratTone.Danger, MT, 5f);
-		thunder.Rest(static p => !IsTank(p)).Guide("Thunder", static p => p == MT ? "First tankbuster" : p == OT ? "Swap in after the first" : null);
 		thunder.Layout("Dmad P3 Tankbuster", static (_, m) => m.Add(Ring(0xDC00FF, MT, 4.5f, "Tankbuster, move out")
 			with { Fill = 0.2f, Thick = 2.5f, Paper = 0xE800FF, Size = 1.25f }));
 
@@ -289,17 +269,13 @@ internal static partial class DmuStrats
 		push.Draw(Marker(StratTone.Boss, boss, "Exdeath"));
 		Debuffs(push, 56);
 		if (!na)
-		{
 			push.Layout(BowelsEU, (me, m) => m.Add(Ring(0x35FF00, push.Spots[me], 1f).Led() with { Thick = 3f }));
-		}
 
 		// The winds end in circles for two players each.
 		var pairs = new StratStep("Cyclones", p => CycloneSpot(na, p, wind)).Guide("Cyclones", CycloneWords(na));
 		Crystals(pairs);
 		foreach (var p in na ? (ReadOnlySpan<PartyPosition>)[MT] : [MT, H1, M1, R1])
-		{
 			pairs.AddOn(StratTone.Stack, p, 6f);
-		}
 
 		return new StratScene("P3 Bowels of Agony", [Element(fireFirst, true), thunder, Cones(frontFirst, false), Cones(!frontFirst, true), Element(!fireFirst, false), jump, push, pairs])
 			.Case("Your wind", p => IsHead(p) ? "Headwind" : "Tailwind")
@@ -309,11 +285,9 @@ internal static partial class DmuStrats
 			.Case("Wind crystal", windNorthWest ? "Northwest" : "Southeast");
 	}
 
-	#endregion
+	// --- P3 limit cut and Slap Happy
 
-	#region P3 limit cut and Slap Happy
-
-	/// <summary>Across from where a number's clone charges from, half a step on. Start: the first one's; turn: to the next one's.</summary>
+	// Across from where a number's clone charges from, half a step on. Start: the first one's; turn: to the next one's.
 	private static Vector2 CutSpot(float start, float turn, int number) => At(start + (turn * (number - 1)) + 180f + (turn / 2f), 19f);
 
 	private static StratScene CutScene(Random random)
@@ -333,9 +307,7 @@ internal static partial class DmuStrats
 				step.Has[p] = $"Number {n}";
 				step.Draw(Marker(n >= from && n <= to ? StratTone.Boss : StratTone.Object, At(Clone(p), 21f), $"{n}"));
 				if (n >= from && n <= to)
-				{
 					step.Draw(new StratShape(StratShapeKind.Line, StratTone.Danger, At(Clone(p), 21f), 3f) { To = At(Clone(p), 21f) + (Vector2.Normalize(Spot(p) - At(Clone(p), 21f)) * 44f) });
-				}
 			}
 
 			// It knows your spot once it has seen the first charge.
@@ -344,7 +316,7 @@ internal static partial class DmuStrats
 				: Words(me, $"Limit Cut {numbers[(int)me]}: waiting for dash direction", size: 1.8f) with { Dim = 0.78f }));
 		}
 
-		var get = Step("Numbers", 0, 0).Rest();
+		var get = Step("Numbers", 0, 0);
 		var first = Step("Charges 1 to 4", 1, 4);
 		var second = Step("Charges 5 to 8", 5, 8);
 		return new StratScene("P3 Ultima Blaster", [get, first, second])
@@ -354,7 +326,7 @@ internal static partial class DmuStrats
 
 	private static Vector2 EdictSpot(Vector2 chaos, float bearing) => chaos + ((At(bearing + 180f, 1f) - Center) * 5f);
 
-	/// <summary>Beside Kefka, away from the hand that slaps. Stack: one cone on everyone, else one for each role. Facing: the way he looks.</summary>
+	// Beside Kefka, away from the hand that slaps. Stack: one cone on everyone, else one for each role. Facing: the way he looks.
 	private static Vector2 SlapSpot(bool stack, PartyPosition p, float facing)
 	{
 		var (left, front) = stack ? (-8.5f, 0f) : IsHealer(p) ? (8.5f, 0f) : IsTank(p) ? (6f, -6f) : (6f, 6f);
@@ -374,20 +346,14 @@ internal static partial class DmuStrats
 			var step = new StratStep(late ? "The slaps land" : right ? "Slap Happy: right hand" : "Slap Happy: left hand",
 				p => SlapSpot(right, p, facing)).Guide("Slap", right ? "Stack with everyone" : "Stack with your role");
 			foreach (var along in (ReadOnlySpan<float>)[-10f, 0f, 10f])
-			{
 				step.Draw(Circle(StratTone.Danger, On(side * 10f, along), 13f));
-			}
 
 			step.Hold(p => right ? "Stack for all" : IsHealer(p) ? "Stack for healers" : IsTank(p) ? "Stack for tanks" : "Stack for DPS");
 			step.Draw(Kefka(), Arrow(StratTone.Boss, Center, On(0f, 5f)));
 			if (right)
-			{
 				step.Draw(Cone(StratTone.Stack, Center, On(-8.5f, 0f), 60f, 20f));
-			}
 			else
-			{
 				step.Draw(Cone(StratTone.Cone, Center, On(6f, 6f), 60f, 20f), Cone(StratTone.Cone, Center, On(8.5f, 0f), 60f, 20f), Cone(StratTone.Cone, Center, On(6f, -6f), 60f, 20f));
-			}
 
 			// Splatoon's half is yellow for the first 3.7 seconds, then red.
 			return step.Layout("Dmad P3 Gigakefka", (me, m) =>
@@ -406,9 +372,7 @@ internal static partial class DmuStrats
 				}
 
 				if (late)
-				{
 					m.Add(Ring(0xFF0000, Center, 6f, "Stack!") with { Fill = 0.5f });
-				}
 			});
 		}
 
@@ -423,9 +387,7 @@ internal static partial class DmuStrats
 			.Case("Kefka faces", Compass4[(int)(facing / 90f)]);
 	}
 
-	#endregion
-
-	#region P3 Black hole
+	// --- P3 Black hole
 
 	// Who takes the first, second and third hole of each wave: 1-3 their number, 4 and 5 the first and second Accretion.
 	private static readonly int[][] OldDps = [[1, 0, 0], [1, 0, 0], [1, 0, 4], [2, 0, 4], [2, 0, 4], [2, 0, 5], [3, 0, 5], [3, 0, 5], [3, 0, 0], [0, 0, 0]];
@@ -446,7 +408,7 @@ internal static partial class DmuStrats
 		],
 	];
 
-	/// <summary>Who takes which hole in each wave, for the DPS and the supports.</summary>
+	// Who takes which hole in each wave, for the DPS and the supports.
 	private static (int[][] Dps, int[][] Support) HoleTakes(DmuBlackHole strat) => strat switch
 	{
 		DmuBlackHole.DoubleTether => (DoubleDps, DoubleSupport),
@@ -472,9 +434,7 @@ internal static partial class DmuStrats
 			var takers = new PartyPosition?[holes.Length];
 			step.Shapes.Add(Marker(StratTone.Boss, At(kefka, 19.5f), "Kefka"));
 			for (var i = 0; i < holes.Length; i++)
-			{
 				step.Shapes.Add(Marker(StratTone.Object, At(holes[i], 17f), $"{i + 1}"));
-			}
 
 			for (var n = 0; n < 8; n++)
 			{
@@ -510,9 +470,7 @@ internal static partial class DmuStrats
 					: Array.Find(Everyone, p => p != takers[i] && !Array.Exists(starts[..i], o => o == p) && IsHealer(p) == (i < 2));
 				step.Tether(At(holes[i], 17f), starts[i], when: StratWhen.Before);
 				if (takers[i] is { } taker)
-				{
 					step.Tether(At(holes[i], 17f), taker, when: StratWhen.After);
-				}
 			}
 
 			_ = step.Guide("Tether", p => Array.IndexOf(takers, p) >= 0 ? "Hold it here" : "Wait in the middle");
@@ -546,17 +504,14 @@ internal static partial class DmuStrats
 			}
 		});
 
-		// The script: the tether to take in the attention color with a red line to its middle, and once it's yours a white
-		// circle where you take it. Everyone else waits in the middle.
+		// The script: the tether to take in the attention color with a red line to its middle, and once it's yours a white circle where you take it. Everyone else waits in the middle.
 		step.Script(Scripts + "P3_Blackhole_Lite", (me, m) =>
 		{
 			var mine = new List<int>();
 			for (var i = 0; i < holes.Length; i++)
 			{
 				if (takers[i] == me)
-				{
 					mine.Add(i);
-				}
 			}
 
 			if (mine.Count == 0)
@@ -579,15 +534,13 @@ internal static partial class DmuStrats
 		});
 	}
 
-	#endregion
-
-	#region P3 Stomp-a-Mole
+	// --- P3 Stomp-a-Mole
 
 	private static readonly string[] FacingNames = ["North", "Northeast", "East", "Southeast", "South", "Southwest", "West", "Northwest"];
 
 	private static Vector2 BangSpot(PartyPosition p, bool left, float facing) => Facing(Center, facing, left ? 10f : -10f, IsSupport(p) ? -4f : 4f);
 
-	/// <summary>Where Blizzard III drops first: the supports behind Kefka, the DPS in front of him.</summary>
+	// Where Blizzard III drops first: the supports behind Kefka, the DPS in front of him.
 	private static Vector2 StompBait(bool support, float facing) => Facing(Center, facing, 0f, support ? -9f : 9f);
 
 	private static Vector2 StompCorner(bool support, bool left, float facing) => Facing(Center, facing, left ? 8f : -8f, support ? -9f : 9f);
@@ -628,9 +581,7 @@ internal static partial class DmuStrats
 			return Marks(step, (me, left, _, m) =>
 			{
 				if (IsSupport(me) == supports)
-				{
 					m.Add(Tower(left ? 0x00FF15u : 0x00FF1Bu, On(left ? 10f : -10f, 0f)).Led());
-				}
 				else
 				{
 					NoTowers(m);
@@ -653,13 +604,9 @@ internal static partial class DmuStrats
 		_ = Marks(ready, (me, left, side, m) =>
 		{
 			if (IsSupport(me) == supportsStack)
-			{
 				NoTowers(m);
-			}
 			else
-			{
 				m.Add(Tower(left ? 0xF5FF00u : 0xFFF700u, On(left ? 10f : -10f, 0f)));
-			}
 
 			m.Add(Spot(0x10FF00, On(left ? 8f : -8f, side)).Led());
 		});
@@ -667,13 +614,11 @@ internal static partial class DmuStrats
 		const string Ending = "Dmad P3 - End of towers casts";
 		var bang = Step("Big Bang", (p, left) => BangSpot(p, left, facing)).Guide("Big Bang", "Out of the middle");
 		bang.Draw(Circle(StratTone.Danger, Center, 8f)).Layout(Ending, static (_, m) => m.Add(Ring(0xFF0000, Center, 8f) with { Fill = Filled }));
-		var freeze = Step("Blizzard III: the freeze", (p, left) => On(left ? 6f : -6f, IsSupport(p) ? -6f : 6f)).Rest();
+		var freeze = Step("Blizzard III: the freeze", (p, left) => On(left ? 6f : -6f, IsSupport(p) ? -6f : 6f));
 		freeze.Layout(Ending, static (me, m) =>
 		{
 			foreach (var way in (ReadOnlySpan<Vector2>)[new(-1f, -1f), new(-1f, 1f), new(1f, 1f), new(1f, -1f)])
-			{
 				m.Add(Around(0x00FF21, me, way * 0.5f, way * 2f) with { Thick = 4f, HeadTo = true });
-			}
 
 			m.Add(Words(me, "<<< Keep moving >>>", 0x00FF02));
 		});
@@ -681,6 +626,4 @@ internal static partial class DmuStrats
 			.Case("First stack", supportsStack ? "Supports" : "DPS")
 			.Case("Kefka faces", FacingNames[(int)(facing / 45f)]);
 	}
-
-	#endregion
 }

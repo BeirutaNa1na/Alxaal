@@ -15,7 +15,7 @@ internal static partial class DmuStrats
 	private const string FixedPartner = Scripts + "P2_Forsaken_Fixed_Partner";
 	private const string AllThingsEnding = "Dmad P2 - All Things Ending";
 
-	#region P2 towers
+	// --- P2 towers
 
 	// The spots for a tower in the south.
 	private sealed record TowerSpots(Vector2 Stack, Vector2 Cone, Vector2 Spread, Vector2 Bait, Vector2 Helper);
@@ -41,13 +41,13 @@ internal static partial class DmuStrats
 		_ => M2,
 	};
 
-	/// <summary>Where the last bait of the towers goes in every recorded pull.</summary>
+	// Where the last bait of the towers goes in every recorded pull.
 	private static readonly Vector2 LastBait = new(100f, 90f);
 
-	/// <summary>NA's last bait: in between the last two towers.</summary>
+	// NA's last bait: in between the last two towers.
 	private static Vector2 LastBaitBetween(Vector2 one, Vector2 other) => At(Bearing(Center, (one + other) / 2f), 8f);
 
-	/// <summary>Past's End then hits the other half, Future's End the one you stand in.</summary>
+	// Past's End then hits the other half, Future's End the one you stand in.
 	private static Vector2 LastDodge(Vector2 bait, bool past) => past ? bait : At(Bearing(Center, bait) + 180f, 6f);
 
 	private static StratScene TowerScene(DmuStratPicks picks, Random random)
@@ -76,17 +76,13 @@ internal static partial class DmuStrats
 			var active = set is >= 4 and <= 7 ? second : first;
 			var debuffs = Debuffs(active, odd, random);
 			foreach (var (p, debuff) in debuffs)
-			{
 				_ = starts.TryAdd(p, $"{debuff}, {(set == 1 ? "first towers" : "from tower 4")}");
-			}
 
 			var right = (start + (turn * set)) % 8;
 			var left = (right + 2) % 8;
 
 			if (set is 3 or 5 or 7)
-			{
 				steps.Add(BaitStep(left, right, set, pasts[(set - 3) / 2], debuffs));
-			}
 
 			var step = new StratStep($"Tower {set} of 8");
 			var names = new Dictionary<PartyPosition, string>();
@@ -131,9 +127,7 @@ internal static partial class DmuStrats
 					step.Shapes.Add(StratMap.Cone(StratTone.Cone, step.Spots[p], step.Spots[near], 90f));
 				}
 				else
-				{
 					step.AddOn(debuff == Stack ? StratTone.Stack : StratTone.Spread, p, 5f);
-				}
 
 				lastLeft[p] = sides[p];
 				lastSpot[p] = step.Spots[p];
@@ -168,7 +162,7 @@ internal static partial class DmuStrats
 	// The healers and ranged take a cone where there is one, the tanks and melee help with a stack or bait the clones.
 	private static bool BaitsCone(bool odd, PartyPosition p, bool left) => (IsHealer(p) || IsRanged(p)) && (left || !odd);
 
-	/// <summary>Where a player stands for a tower. Mine: their debuff, null for those who don't take one. Tower: its way, in eighths from north.</summary>
+	// Where a player stands for a tower. Mine: their debuff, null for those who don't take one. Tower: its way, in eighths from north.
 	private static Vector2 TowerSpot(bool na, bool odd, PartyPosition p, string? mine, bool left, int tower)
 	{
 		var spots = (odd, left, na) switch
@@ -208,7 +202,7 @@ internal static partial class DmuStrats
 
 	private static string EndBaitWords(bool past) => past ? "Bait at the next towers" : "Bait across from the next towers";
 
-	/// <summary>Where everyone waits for the first towers: supports west, DPS east.</summary>
+	// Where everyone waits for the first towers: supports west, DPS east.
 	private static Vector2 ForsakenWait(PartyPosition p) => Of(p, 94, 98, 94.5f, 103.5f, 94.5f, 96.5f, 97, 105.5f, 106, 98, 105.5f, 103.5f, 105.5f, 96.5f, 103, 105.5f);
 
 	private static string Bait(bool past) => past ? "Past's End" : "Future's End";
@@ -221,9 +215,7 @@ internal static partial class DmuStrats
 		foreach (var o in Everyone)
 		{
 			if (o != p && (nearest == p || Vector2.Distance(step.Spots[o], step.Spots[p]) < Vector2.Distance(step.Spots[nearest], step.Spots[p])))
-			{
 				nearest = o;
-			}
 		}
 
 		return nearest;
@@ -247,15 +239,13 @@ internal static partial class DmuStrats
 
 		var kinds = random.Shuffled(Cone, Cone, Spread, Spread);
 		for (var i = 0; i < four.Length; i++)
-		{
 			result[four[i]] = kinds[i];
-		}
 
 		return result;
 	}
 
-	// Which tower the script sends a player with a debuff to: supports left, DPS right, and the tank or melee of a pair with
-	// the same debuff swaps. South adjust: stay on the last side, and the outer of the two who shared it swaps.
+	// Which tower the script sends a player with a debuff to: supports left, DPS right, and the tank or melee of a pair with the same debuff swaps. South adjust: stay on the last side, and the outer
+	// of the two who shared it swaps.
 	private static bool TowerLeft(DmuStratPicks picks, PartyPosition p, string mine, int set, Dictionary<PartyPosition, string> debuffs,
 		Dictionary<PartyPosition, bool> lastLeft, Dictionary<PartyPosition, Vector2> lastSpot)
 	{
@@ -268,9 +258,7 @@ internal static partial class DmuStrats
 		}
 
 		if (set == 1 && mine == Stack && picks.Towers == DmuTowers.Buddy)
-		{
 			return debuffs[Partner(p)] == Cone;
-		}
 
 		var left = odd ? mine == Cone || (IsSupport(p) && mine != Spread) : IsSupport(p);
 		var swaps = !IsHealer(p) && !IsRanged(p) && debuffs[Partner(p)] == mine;
@@ -283,7 +271,7 @@ internal static partial class DmuStrats
 			? Array.Find(Everyone, o => o != p && debuffs.ContainsKey(o) && lastLeft.TryGetValue(o, out var other) && other == last)
 			: Partner(p);
 
-	#region Splatoon's P2 Forsaken scripts
+	// --- Splatoon's P2 Forsaken scripts
 
 	private static StratMark Goal(Vector2 at, string name) => Ring(Attention, at, 0.5f, name).Led() with { Thick = 5f };
 
@@ -299,9 +287,7 @@ internal static partial class DmuStrats
 		foreach (var p in (ReadOnlySpan<PartyPosition>)[me, partner])
 		{
 			if (debuffs.TryGetValue(p, out var debuff))
-			{
 				m.Add(Head(p, debuff));
-			}
 		}
 	}
 
@@ -310,9 +296,7 @@ internal static partial class DmuStrats
 	{
 		var sets = new (string, uint)[8];
 		for (var i = 0; i < 8; i++)
-		{
 			sets[i] = ($" [{i + 1}] ", i + 1 == set ? Blink : i + 1 < set ? 0xFFFFFFu : 0x4D4D4Du);
-		}
 
 		(string, uint) Of(PartyPosition p) => debuffs.TryGetValue(p, out var debuff)
 			? (debuff, debuff switch { Stack => 0x1EFF00u, Spread => 0xFF0000u, _ => 0x00FFFFu })
@@ -326,9 +310,7 @@ internal static partial class DmuStrats
 	private static void Visualize(StratStep step, Dictionary<PartyPosition, string> debuffs, int left, int right) => step.Script(Scripts + "P2_Forsaken", (me, m) =>
 	{
 		if (debuffs.TryGetValue(me, out var mine))
-		{
 			m.Add(Head(me, mine));
-		}
 
 		foreach (var way in (ReadOnlySpan<int>)[left, right])
 		{
@@ -350,8 +332,6 @@ internal static partial class DmuStrats
 			}
 		}
 	});
-
-	#endregion
 
 	// Between an even and an odd tower everyone baits together: 2 yalms outside the middle of the next two towers, or across.
 	private static StratStep BaitStep(int left, int right, int set, bool past, Dictionary<PartyPosition, string> debuffs)
@@ -375,11 +355,9 @@ internal static partial class DmuStrats
 		return step.Layout("Dmad P2 Clones bait", static (_, m) => m.Add(Band(0xFF00E4, Center, 5f, 5.1f) with { Fill = 0.4f }));
 	}
 
-	#endregion
+	// --- P2 Ultimate Embrace and trines
 
-	#region P2 Ultimate Embrace and trines
-
-	/// <summary>The tanks north and the others south; after the trines the tanks west and the others east.</summary>
+	// The tanks north and the others south; after the trines the tanks west and the others east.
 	private static Vector2 EmbraceSpot(PartyPosition p, bool second) => Turn(IsTank(p)
 		? new(100f, 94f)
 		: Of(p, 0, 0, 0, 0, 98, 105, 98, 106, 102, 104, 103, 105, 105, 105, 103, 106), second ? 270f : 0f);
@@ -390,7 +368,7 @@ internal static partial class DmuStrats
 	{
 		static StratStep Embrace(bool second)
 		{
-			var step = new StratStep(second ? "After the trines" : "Before the towers", p => EmbraceSpot(p, second)).Guide(second ? "Embrace again" : "Embrace", static p => EmbraceWords(p)).Rest(static p => !IsTank(p));
+			var step = new StratStep(second ? "After the trines" : "Before the towers", p => EmbraceSpot(p, second)).Guide(second ? "Embrace again" : "Embrace", static p => EmbraceWords(p));
 			return step.Hold(static p => IsTank(p) ? "Shared tankbuster" : null)
 				.Draw(Marker(StratTone.Boss, Center, "Kefka"), Circle(StratTone.Stack, step.Spots[MT], 5f));
 		}
@@ -400,7 +378,7 @@ internal static partial class DmuStrats
 
 	private static bool IsTank(PartyPosition p) => p is MT or OT;
 
-	/// <summary>Three circles of 6 yalms around a middle. East: the lone one points east, the pair west, or the other way round.</summary>
+	// Three circles of 6 yalms around a middle. East: the lone one points east, the pair west, or the other way round.
 	private readonly record struct Trine(Vector2 At, bool East)
 	{
 		public Vector2[] Circles()
@@ -417,25 +395,19 @@ internal static partial class DmuStrats
 		new(new(114.43f, 95f), false), new(new(88.45f, 90f), false), new(new(97.11f, 115f), false),
 	];
 
-	/// <summary>
-	/// Where to go once the first three went off: the party in the first of them clockwise from north, one tank close to Kefka and one
-	/// far away, both clear of the party and of the circles that still come.
-	/// </summary>
+	// Where to go once the first three went off: the party in the first of them clockwise from north, one tank close to Kefka and one far away, both clear of the party and of the circles that still
+	// come.
 	private static Vector2 TrineSpot(PartyPosition p, IReadOnlyList<Trine> trines)
 	{
 		var party = trines[0].At;
 		for (var i = 1; i < 3; i++)
 		{
 			if (Bearing(Center, trines[i].At) < Bearing(Center, party))
-			{
 				party = trines[i].At;
-			}
 		}
 
 		if (!IsTank(p))
-		{
 			return party;
-		}
 
 		var far = Search(18f, 19.3f, 9f, true, party);
 		return p == OT ? far : Search(4f, 13.5f, 8f, false, party, far);
@@ -451,9 +423,7 @@ internal static partial class DmuStrats
 					var at = new Vector2(x, z);
 					var off = Vector2.Distance(at, Center);
 					if (off >= from && off <= to && (outer ? off > bestOut : off < bestOut) && Apart(at, others, apart) && Missed(at, Clear))
-					{
 						(best, bestOut) = (at, off);
-					}
 				}
 			}
 
@@ -465,9 +435,7 @@ internal static partial class DmuStrats
 			foreach (var other in others)
 			{
 				if (Vector2.Distance(at, other) < apart)
-				{
 					return false;
-				}
 			}
 
 			return true;
@@ -480,9 +448,7 @@ internal static partial class DmuStrats
 				foreach (var circle in trines[i].Circles())
 				{
 					if (Vector2.Distance(at, circle) < clear)
-					{
 						return false;
-					}
 				}
 			}
 
@@ -519,9 +485,7 @@ internal static partial class DmuStrats
 			for (var i = from; i < to; i++)
 			{
 				foreach (var circle in trines[i].Circles())
-				{
 					step.Draw(Circle(StratTone.Danger, circle, 6f));
-				}
 			}
 
 			return step.Draw(Marker(StratTone.Boss, Center, "Kefka"));
@@ -535,6 +499,4 @@ internal static partial class DmuStrats
 			[wings, Wave(1, 0, 3, static _ => Center).Guide("Middle", "Wait in the middle"), Wave(2, 3, 4, p => TrineSpot(p, trines)).Guide("Run", TrineWords), bust])
 			.Case("Wings", east ? "East half hit" : "West half hit");
 	}
-
-	#endregion
 }

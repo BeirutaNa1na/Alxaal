@@ -12,12 +12,12 @@ internal static partial class FruStrats
 	private const uint Quicken = 134;
 	private const uint Hourglass = 17832;
 
-	/// <summary>Your place in Ultimate Relativity. Lane: which one, from the yellow side. Way: the same from north.</summary>
+	// Your place in Ultimate Relativity. Lane: which one, from the yellow side. Way: the same from north.
 	private readonly record struct RelativityPlace(float Lane, float Way);
 
 	private readonly record struct WaterPlace(bool Left, int Slot);
 
-	/// <summary>How Apocalypse goes: its first two explosions' line, clockwise from north, and which way the rest go from it.</summary>
+	// How Apocalypse goes: its first two explosions' line, clockwise from north, and which way the rest go from it.
 	private readonly record struct Blasts(float Line, bool Clockwise);
 
 	private static List<StratLive> LiveP3(bool na, bool groups)
@@ -32,22 +32,16 @@ internal static partial class FruStrats
 			static int Fire(StratPlayer p) => p.Statuses.TryGetValue(DarkFire, out var left) ? left < 14f ? 1 : left < 24f ? 2 : 3 : 0;
 			static bool Knows(StratPlayer p) => p.Statuses.ContainsKey(DarkFire) || p.Statuses.ContainsKey(DarkIce);
 			if (w.Clock > 29f || w.Party.Count < 8 || !w.Party.TrueForAll(Knows))
-			{
 				return null;
-			}
 
 			// The ice stands for the fire that is missing: a support's first or a DPS's last.
 			var support = w.You.Tank || w.You.Healer;
 			var fire = Fire(w.You);
 			if (fire == 0 || (fire == 1 && support) || (fire == 3 && !support))
-			{
 				return support ? 180f : 0f;
-			}
 
 			if (fire == 2)
-			{
 				return support ? 90f : 270f;
-			}
 
 			// One of two: whoever is earlier on the list goes first.
 			return w.Whoever<float>(who =>
@@ -55,9 +49,7 @@ internal static partial class FruStrats
 				foreach (var p in RelativityOrder(na))
 				{
 					if (IsSupport(p) == support && Fire(who(p)) == fire)
-					{
 						return (p == w.Position, support) switch { (true, true) => 135f, (true, false) => 45f, (false, true) => 225f, _ => 315f };
-					}
 				}
 
 				return null;
@@ -85,14 +77,12 @@ internal static partial class FruStrats
 		{
 			_ = Return(w);
 			if (Standing(w) is not { } mine)
-			{
 				return null;
-			}
 
 			if (!baited.Contains(mine.Lane))
 			{
-				// The first returns come with the first hourglasses, those of the eyes with the second.
-				// Not all the way out as in Splatoon's: next to the last hourglass its laser still hits at the end. 8 yalms in kills too.
+				// The first returns come with the first hourglasses, those of the eyes with the second. Not all the way out as in Splatoon's: next to the last hourglass its laser still hits at the
+				// end. 8 yalms in kills too.
 				var far = baited.Contains(0f) ? MathF.Min(ReturnFar(mine.Lane), 8f) : 1f;
 				return new(At(mine.Way, far), baited.Contains(90f) ? "In the middle" : "Your return spot");
 			}
@@ -160,14 +150,10 @@ internal static partial class FruStrats
 			foreach (var light in w.Objects)
 			{
 				if (light.Id != ApocalypseLight)
-				{
 					continue;
-				}
 
 				if (Vector2.Distance(light.At, Center) < 2f)
-				{
 					line = Eighth(light.Bearing) % 180f;
-				}
 				else
 				{
 					// The others face along the ring, the way the explosions go.
@@ -193,15 +179,11 @@ internal static partial class FruStrats
 		StratCue? Second(StratWorld w)
 		{
 			if (Left(w) is not { } left || Explosions(w) is not { } blasts)
-			{
 				return null;
-			}
 
 			// Whoever comes from close by must first be out of the explosions; those from the wall are on their way.
 			if (w.Clock < 125.3f && Spread(w, true) is { } gather && Vector2.Distance(gather.At, Center) < 6f)
-			{
 				return gather;
-			}
 
 			// The one who baits Darkest Dance has the shortest way out from the edge of the stack.
 			var spot = Baits(w) && w.Clock > 127.8f ? MainBaits(w) ? At(DanceWay(w, blasts) + 180f, 2.3f) : At(DanceWay(w, blasts), 3.3f) : At(SafeSide(left, blasts.Line, blasts.Clockwise), 4f);
@@ -212,9 +194,7 @@ internal static partial class FruStrats
 		StratCue? Last(StratWorld w, bool thrown)
 		{
 			if (Left(w) is not { } left || Explosions(w) is not { } blasts)
-			{
 				return null;
-			}
 
 			var gaia = w.Object(GaiaP3) is { } boss && w.Clock > 133.7f && Vector2.Distance(boss.At, Center) > 6f ? boss.At
 				: At(DanceWay(w, blasts), 12f);
@@ -228,9 +208,7 @@ internal static partial class FruStrats
 		StratCue? Dance(StratWorld w)
 		{
 			if (Left(w) is not { } left || Explosions(w) is not { } blasts)
-			{
 				return null;
-			}
 
 			var safe = SafeSide(left, blasts.Line, blasts.Clockwise);
 			var baits = Baits(w);
@@ -257,7 +235,7 @@ internal static partial class FruStrats
 			new(Relativity, "Stack", Phase, 62.6f, 66.8f, static _ => new(Center, "Stack in the middle")),
 			StratLive.Idle(Relativity, "Wait", Phase, 66.8f, 77.9f, static _ => Center, "In the middle"),
 			new("P3 Black Halo", "Halo", Phase, 77.9f, 84f, Halo),
-			StratLive.Idle("P3 Black Halo", "Wait", Phase, 77.9f, 84f, static w => Halo(w) == null ? HaloSpot(w.Position, false) : null),
+			StratLive.Idle("P3 Black Halo", "Wait", Phase, 77.9f, 84f, static w => Halo(w) == null ? HaloSpot(w.Position, false) : null, "Behind Gaia"),
 			StratLive.Idle(Apocalypse, "Wait", Phase, 84f, 100f, w => TakerSpot(na, HomePlace(ByGroup(w), w.Position)), "Your side"),
 			new(Apocalypse, "Waters", Phase, 100f, 105.8f, Swaps),
 			new(Apocalypse, "First stacks", Phase, 105.8f, 110.9f, First),

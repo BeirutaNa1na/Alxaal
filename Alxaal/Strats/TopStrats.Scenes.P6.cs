@@ -27,15 +27,12 @@ internal static partial class TopStrats
 
 	private static string[] ArrowWords(bool inFirst) => inFirst ? ["Next to the cross", "In", "Wait", "Out", "Wait", "Wait", "In", "Done"] : ["Next to the sides", "Out", "Wait", "In", "Out", "In", "Done"];
 
-	// The party stays in one corner. The tanks are on their way to their spots for the dive as soon as the last lines let them:
-	// NAUR's start in the corners next to it, LPDU's with the party.
+	// The party stays in one corner. The tanks are on their way to their spots for the dive as soon as the last lines let them: NAUR's start in the corners next to it, LPDU's with the party.
 	private static Vector2 ArrowSpot(bool na, PartyPosition p, bool inFirst, int hit)
 	{
 		var spot = ArrowSpots(inFirst)[hit];
 		if (!IsTank(p))
-		{
 			return Off(na ? -spot : spot, spot);
-		}
 
 		var (near, far) = (inFirst, hit) switch
 		{
@@ -68,25 +65,19 @@ internal static partial class TopStrats
 			foreach (var (at, half) in pulses[i])
 			{
 				foreach (var side in at == 0f ? (float[])[1f] : [1f, -1f])
-				{
 					step.Draw(Line(StratTone.Danger, Off(at * side, -20f), Off(at * side, 20f), half), Line(StratTone.Danger, Off(-20f, at * side), Off(20f, at * side), half));
-				}
 			}
 
 			// It starts with the second hit, and leaves out what still has its orange telegraph.
 			step.Script(Scripts + "Exasquares", (_, m) =>
 			{
 				if (pulse == 0)
-				{
 					return;
-				}
 
 				foreach (var (at, half) in pulses[pulse])
 				{
 					if (pulse == 1 && half > 3f)
-					{
 						continue;
-					}
 
 					foreach (var side in (float[])[1f, -1f])
 					{
@@ -109,7 +100,7 @@ internal static partial class TopStrats
 		_ => !na && autos ? At(152f, 9f) : At(na ? 225f : 135f, autos ? 10.5f : 12f),
 	};
 
-	/// <summary>The second time: party is where the others are, clockwise from north.</summary>
+	// The second time: party is where the others are, clockwise from north.
 	private static Vector2 DiveAgain(PartyPosition p, float party) => p switch
 	{
 		MT => At(party + 125f, 6f),
@@ -150,9 +141,7 @@ internal static partial class TopStrats
 			m.Add(Ring(0xFF0000, OT, 5f) with { Fill = 0.4f });
 		});
 		foreach (var step in (StratStep[])[dive, wind, second])
-		{
 			step.Draw(Marker(StratTone.Boss, Center, "Omega"));
-		}
 
 		return new StratScene("P6 Cosmo Dive", [dive, wind, second]);
 	}
@@ -196,17 +185,13 @@ internal static partial class TopStrats
 				{
 					var lands = Lands(delays[flare], hit);
 					if (lands > now - 0.6f && lands <= now + 0.6f && Vector2.Distance(At(Source(flare), 24f - (8f * hit)), Center) < 26f)
-					{
 						step.Draw(Circle(StratTone.Danger, FlareAt(flare, hit), 8f));
-					}
 				}
 			}
 
 			// Dropped two seconds ago, off in one.
 			if (puddle > 0)
-			{
 				step.Draw(Circle(StratTone.Danger, Drop(puddle - 1), 6f) with { When = i < Puddles.Length ? StratWhen.Always : StratWhen.Before });
-			}
 
 			for (var n = 0; n < 7; n++)
 			{
@@ -218,9 +203,7 @@ internal static partial class TopStrats
 					for (var flare = 0; flare < delays.Length; flare++)
 					{
 						if (now >= delays[flare] + from && now < delays[flare] + until)
-						{
 							m.Add(Ring(0xFF0000, FlareAt(flare, hit), 8f) with { Fill = 0.27f });
-						}
 					}
 				});
 			}
@@ -228,21 +211,15 @@ internal static partial class TopStrats
 			step.Layout("P6 Exaflares First flare indicator", (_, m) =>
 			{
 				if (now < 12.5f)
-				{
 					m.Add(Ring(0xFF0000, FlareAt(0, 0), 8f, "!!! First Exaflare !!!") with { Fill = 0.27f, Thick = 4f, Ink = 0xFF0000, Size = 2f, Dim = 1f });
-				}
 			});
 			step.Script(Scripts + "P6_MultiScript", (me, m) =>
 			{
 				if (puddle < Puddles.Length)
-				{
 					m.Add(Words(me, puddle.ToString(), 0x35FF00, 3f) with { Dim = 0.79f });
-				}
 
 				if (puddle >= Puddles.Length - 1)
-				{
 					m.Add(ClockSpot(Array.IndexOf(clock, me)));
-				}
 			});
 			steps.Add(step);
 		}
@@ -283,29 +260,24 @@ internal static partial class TopStrats
 		return Off(x * spot, z * spot);
 	}
 
-	/// <summary>The same, already on the way to your beam where the arrows leave room for it.</summary>
+	// The same, already on the way to your beam where the arrows leave room for it.
 	private static Vector2 CannonCorner(bool na, PartyPosition p, bool inFirst, int hit)
 	{
 		var (x, z) = CannonSide(na, p);
 		if (hit < 3 || (na && p is M1 or M2 or R1 or R2))
-		{
 			return CannonCorner(na, p, ArrowSpots(inFirst)[hit]);
-		}
 
 		var along = na ? Array.IndexOf(ProteanOrder(na), p) % 4 == 0 : p is MT or OT or H1 or H2;
 		var far = inFirst ? 12f : 9f;
 		return along ? Off(x * 6f, z * far) : Off(x * far, z * 6f);
 	}
 
-	// NAUR has the same beams as the first time, LPDU's partners split up on both sides of their corner. Spot: how far the arrows
-	// let you out.
+	// NAUR has the same beams as the first time, LPDU's partners split up on both sides of their corner. Spot: how far the arrows let you out.
 	private static Vector2 CannonAgain(bool na, PartyPosition p, float spot)
 	{
 		var (x, z) = CannonSide(na, p);
 		if (na)
-		{
 			return p is M1 or M2 or R1 or R2 ? Off(x * spot, z * spot) : At(Array.IndexOf(ProteanOrder(na), p) * 45f, spot);
-		}
 
 		return p is MT or OT or H1 or H2 ? Off(x * 3.7f, z * spot) : Off(x * spot, z * 3.7f);
 	}
@@ -323,21 +295,15 @@ internal static partial class TopStrats
 		foreach (var step in (StratStep[])[lines, again])
 		{
 			foreach (var p in Everyone)
-			{
 				step.Draw(Line(StratTone.Spread, Center, At(Bearing(Center, step.Spots[p]), 20f), na || step == lines ? 4f : 3f) with { On = null });
-			}
 
 			step.Script(Scripts + "P6_MultiScript", (me, m) =>
 			{
 				foreach (var p in Everyone)
-				{
 					m.Add(Strip(0xFF0000, Center, Center, 4f, 0.5f) with { Toward = p });
-				}
 
 				if (step == lines)
-				{
 					m.Add(ClockSpot(Place(me)));
-				}
 			});
 		}
 
@@ -345,21 +311,17 @@ internal static partial class TopStrats
 		stack.Has[shot] = "Targeted";
 		stack.Script(Scripts + "P6_MultiScript", (_, m) => m.Add(Strip(0xFF0000, Center, Off(0f, 20f), 4f, 0.5f)));
 		foreach (var step in (StratStep[])[lines, stack, corners, again])
-		{
 			step.Draw(Marker(StratTone.Boss, Center, "Omega"));
-		}
 
 		return new StratScene("P6 Wave Cannon", [lines, stack, corners, again]).Case("Your spot", p => Around[Place(p)]);
 	}
 
-	/// <summary>Flares go to the walls, clockwise in the order of the lineup; the others stack where the physical ranged is stuck in the limit break.</summary>
+	// Flares go to the walls, clockwise in the order of the lineup; the others stack where the physical ranged is stuck in the limit break.
 	private static Vector2 MeteorEnd(bool na, PartyPosition p, PartyPosition[] flares)
 	{
 		var north = !flares.Contains(R1);
 		if (!flares.Contains(p))
-		{
 			return north ? Off(0f, -15f) : Off(0f, 14.5f);
-		}
 
 		var order = MeteorOrder(na);
 		var place = Array.FindAll(flares, f => Array.IndexOf(order, f) < Array.IndexOf(order, p)).Length;
@@ -381,15 +343,13 @@ internal static partial class TopStrats
 
 		var bait = new StratStep("Everyone in the middle for the puddles", _ => Center).Guide("Bait", "Bait the puddles");
 		var spread = new StratStep("To your spot: caster limit break, two hits on everyone", p => MeteorSpots[Place(p)]).Guide("Spread", "Spread here");
-		var again = new StratStep("Physical ranged limit break from the north, a healer in the middle", p => p == healer ? Center : MeteorSpots[Place(p)]).Guide("Again", p => p == healer ? null : "Stay spread").Rest(p => p == healer);
+		var again = new StratStep("Physical ranged limit break from the north, a healer in the middle", p => p == healer ? Center : MeteorSpots[Place(p)]).Guide("Again", p => p == healer ? null : "Stay spread");
 		var split = new StratStep($"Flares to the wall, the others stack {(north ? "north" : "south")}", p => MeteorEnd(na, p, flares)).Guide("Flares", p => flares.Contains(p) ? "Flare: to the wall" : "Stack");
 		foreach (var step in (StratStep[])[spread, again])
 		{
 			step.Draw(Marker(StratTone.Object, At(90f, 18f), "Meteor"), Marker(StratTone.Object, At(270f, 18f), "Meteor"));
 			foreach (var p in Everyone)
-			{
 				step.AddOn(StratTone.Spread, p, 5f);
-			}
 		}
 
 		spread.Draw(Circle(StratTone.Danger, Center, 10f) with { When = StratWhen.Before });
@@ -398,9 +358,7 @@ internal static partial class TopStrats
 			step.Script(Scripts + "P6_MultiScript", (me, m) =>
 			{
 				foreach (var p in Everyone)
-				{
 					m.Add(Ring(0xFF0000, p, 5f) with { Fill = 0.15f });
-				}
 
 				m.Add(ClockSpot(Place(me)));
 			});
@@ -425,9 +383,7 @@ internal static partial class TopStrats
 			m.Add(Ring(GreenRed, at, 0.3f).Led() with { Thick = 15f });
 		});
 		foreach (var step in (StratStep[])[bait, spread, again, split])
-		{
 			step.Draw(Marker(StratTone.Boss, Center, "Omega"));
-		}
 
 		return new StratScene("P6 Cosmo Meteor", [bait, spread, again, split])
 			.Case("Your spot", p => Around[Place(p)])
@@ -444,37 +400,29 @@ internal static partial class TopStrats
 		{
 			var tank = i == 0 ? first : first == MT ? OT : MT;
 			var heals = i == 0 ? healer : healer == H1 ? H2 : H1;
-			var hit = new StratStep($"{(i == 0 ? "First" : "Second")} Magic Number: a tank's limit break", p => At(180f, 3f)).Rest();
+			var hit = new StratStep($"{(i == 0 ? "First" : "Second")} Magic Number: a tank's limit break", p => At(180f, 3f));
 			hit.Has[tank] = "Limit break";
 			hit.Script(Scripts + "P6_MultiScript", (me, m) =>
 			{
 				if (IsTank(me))
-				{
 					m.Add(Reminder(me));
-				}
 			});
-			var heal = new StratStep("A healer's limit break takes the debuff off", p => At(180f, 3f)).Rest();
+			var heal = new StratStep("A healer's limit break takes the debuff off", p => At(180f, 3f));
 			heal.Has[heals] = "Limit break";
 			foreach (var p in Everyone)
-			{
 				heal.Give(p, MagicNumber, 6);
-			}
 
 			heal.Script(Scripts + "P6_MultiScript", (me, m) =>
 			{
 				if (IsHealer(me))
-				{
 					m.Add(Reminder(me));
-				}
 			});
 			steps.Add(hit);
 			steps.Add(heal);
 		}
 
 		foreach (var step in steps)
-		{
 			step.Draw(Marker(StratTone.Boss, Center, "Omega"));
-		}
 
 		return new StratScene("P6 Magic Number", steps);
 

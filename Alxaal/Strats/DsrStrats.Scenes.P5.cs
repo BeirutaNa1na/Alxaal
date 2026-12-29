@@ -12,7 +12,7 @@ internal static partial class DsrStrats
 	private const uint Thunderstruck = 2833;
 	private const uint Doom = 2976;
 
-	#region Where to be in Wrath of the Heavens
+	// --- Where to be in Wrath of the Heavens
 
 	// Your part: a tether, the blue mark, the dive mark, or from 4 on nothing. The dragon that leaves twisters is the new north.
 	private const int PartIgnasse = 0;
@@ -23,13 +23,13 @@ internal static partial class DsrStrats
 
 	private static readonly float[] PlainWays = [-34.5f, -11.5f, 11.5f, 34.5f];
 
-	/// <summary>Tethers across from their dragoon, the blue mark away from everyone.</summary>
+	// Tethers across from their dragoon, the blue mark away from everyone.
 	private static Vector2 WrathMarked(float north, int part) => part == PartIgnasse ? At(north + 210f, 19f) : part == PartVellguine ? At(north + 150f, 19f) : At(north - 60f, 20f);
 
-	/// <summary>The row of the five others, 0 to 4.</summary>
+	// The row of the five others, 0 to 4.
 	private static Vector2 WrathRow(float north, int place) => At(north + 66f + (place * 12f), 18.5f);
 
-	/// <summary>Your way for the cones: tethers and the blue mark share one side, the four without anything the other one, the dive mark is behind the mage.</summary>
+	// Your way for the cones: tethers and the blue mark share one side, the four without anything the other one, the dive mark is behind the mage.
 	private static float WrathWay(float north, float warrior, int part) => part switch
 	{
 		PartVellguine => north + 230f,
@@ -41,11 +41,11 @@ internal static partial class DsrStrats
 
 	private static Vector2 WrathCone(float north, float warrior, int part) => At(WrathWay(north, warrior, part), part == PartBomb ? 19f : 15.5f);
 
-	/// <summary>The four large puddles go away from Grinnaux and in.</summary>
+	// The four large puddles go away from Grinnaux and in.
 	private static Vector2 WrathLarge(float north, float warrior, int part, int drop) => drop == 0 ? WrathCone(north, warrior, part)
 		: At(WrathWay(north, warrior, part) + ((MathF.Abs(Apart(warrior, north)) < 45f ? -20f : 20f) * drop), 18.5f - (2.5f * drop));
 
-	/// <summary>The five small ones go along the wall: away from him too, unless they start at the far end.</summary>
+	// The five small ones go along the wall: away from him too, unless they start at the far end.
 	private static Vector2 WrathSmall(float north, float warrior, int part, int drop)
 	{
 		var away = MathF.Abs(Apart(warrior, north)) < 45f ? -20f : 20f;
@@ -53,7 +53,7 @@ internal static partial class DsrStrats
 		return At(WrathWay(north, warrior, part) + (along * 1.03f * drop), 17.5f);
 	}
 
-	/// <summary>Toward the warrior, and to the right when looking at him.</summary>
+	// Toward the warrior, and to the right when looking at him.
 	private static Vector2 TowardWarrior(float warrior, float toward, float side) => Turn(Off(side, -toward), warrior);
 
 	private static Vector2 WrathStruck(float warrior, int place) => TowardWarrior(warrior, 13.5f, place == 0 ? -3.5f : 3.5f);
@@ -66,9 +66,7 @@ internal static partial class DsrStrats
 
 	private static string WrathWords(int part) => part < PartBlue ? "Your tether" : part == PartBlue ? "Your blue mark, alone" : "In the row";
 
-	private static string WrathConeWords(int part) => part == PartBomb ? "Your dive mark, behind him" : "A cone goes to everyone: alone";
-
-	#endregion
+	private static string WrathConeWords(int part) => part == PartBomb ? "Your dive mark, behind Charibert" : "A cone goes to everyone: alone";
 
 	private static StratScene WrathScene(Random random)
 	{
@@ -104,17 +102,15 @@ internal static partial class DsrStrats
 			p => p == large ? largeDrops[3] : p == small ? smallDrops[4] : At(WrathWay(north, warrior, Part(p)), 1.2f))
 			.Guide("Puddles", p => p == large || p == small ? "Keep dropping your puddles" : "Middle");
 		PartyPosition[] calm = Array.FindAll(Everyone, p => !struck.Contains(p));
-		var under = new StratStep("Under Grinnaux: lightning on his far side, apart",
+		var under = new StratStep("Under Grinnaux: lightning on the far side, apart",
 			p => struck.Contains(p) ? WrathStruck(warrior, Array.IndexOf(struck, p)) : WrathHuddle(warrior, Array.IndexOf(calm, p)))
-			.Guide("Under", p => struck.Contains(p) ? "Under his far side, lightning" : "Under Grinnaux");
+			.Guide("Under", p => struck.Contains(p) ? "Under Grinnaux's far side, lightning" : "Under Grinnaux");
 		foreach (var step in (StratStep[])[spread, cones, bait, under])
 		{
 			step.Hold(p => p == ignasse || p == vellguine ? "Tether" : p == blue ? "Skyward Leap" : p == bomb && step != spread ? "Dive mark" : null);
 			step.Draw(Marker(StratTone.Boss, grinnaux, "Grinnaux"), Marker(StratTone.Boss, At(warrior + 180f, 9f), "Charibert"));
 			foreach (var p in struck)
-			{
 				step.Give(p, Thunderstruck, step == spread ? 15 : step == cones ? 8 : step == bait ? 5 : 1);
-			}
 		}
 
 		// The dragoons and their lines.
@@ -134,15 +130,11 @@ internal static partial class DsrStrats
 		}
 
 		foreach (var step in (StratStep[])[cones, bait])
-		{
 			step.Draw(Marker(StratTone.Boss, Center, "Thordan"));
-		}
 
 		// The large ones go off once, the small ones stay.
 		foreach (var drop in largeDrops[..3])
-		{
 			bait.Draw(Circle(StratTone.Danger, drop, 8f) with { When = StratWhen.Before });
-		}
 
 		foreach (var drop in smallDrops)
 		{
@@ -159,9 +151,7 @@ internal static partial class DsrStrats
 
 		under.Draw(Donut(StratTone.Danger, grinnaux, 6f, 50f));
 		foreach (var p in struck)
-		{
 			under.AddOn(StratTone.Lightning, p, 5f);
-		}
 
 		var toMiddle = north + 180f;
 		spread.Layout("DSR P5 Wrath of the Heavens resolve", (_, m) =>
@@ -176,9 +166,7 @@ internal static partial class DsrStrats
 			step.Layout("DSR P5 Wrath of the Heavens Chain Lightning", (_, m) =>
 			{
 				foreach (var p in struck)
-				{
 					m.Add(Ring(0x1700FF, p, 5f) with { Fill = 0.39f });
-				}
 			});
 		}
 
@@ -195,17 +183,13 @@ internal static partial class DsrStrats
 			foreach (var (from, p) in ((Vector2, PartyPosition)[])[(right, ignasse), (left, vellguine)])
 			{
 				if (me != p)
-				{
 					m.Add(new StratMark(StratMarkKind.Line, 0xFF0000) { At = from, Toward = p, Radius = 7f, Fill = 0.29f, Thick = 7f });
-				}
 			}
 		});
 		cones.Script(script, (me, m) =>
 		{
 			if (me == bomb)
-			{
 				m.Add(Spot(Facing(grinnaux, warrior + 180f, 0f, 28f)));
-			}
 			else if (me == ignasse || me == vellguine || me == blue)
 			{
 				m.Add(Pointer(me == ignasse ? Facing(right, north + 210f, 15.86f, 32.66f)
@@ -221,7 +205,7 @@ internal static partial class DsrStrats
 			.Case("Grinnaux", Point(warrior));
 	}
 
-	#region Where to be in Death of the Heavens
+	// --- Where to be in Death of the Heavens
 
 	// Everything is seen looking at Guerrique. Places from left to right: 0 and 3 are the outer ones.
 	private static float DeathSide(int place) => place < 2 ? -1f : 1f;
@@ -230,7 +214,7 @@ internal static partial class DsrStrats
 
 	private static Vector2 DeathRow(float warrior, int place, float toward) => TowardWarrior(warrior, toward, 1.5f * (place - 3.5f));
 
-	/// <summary>Where the ones without doom leave their puddles.</summary>
+	// Where the ones without doom leave their puddles.
 	private static Vector2 DeathPuddle(float warrior, int place) => DeathOuter(place) ? TowardWarrior(warrior, 0f, DeathSide(place) * 20f) : At(warrior + 180f - (DeathSide(place) * 40f), 19.5f);
 
 	private static Vector2 DeathSpread(float warrior, bool doom, int place) => !doom ? DeathPuddle(warrior, place)
@@ -248,7 +232,7 @@ internal static partial class DsrStrats
 		return TowardWarrior(warrior, toward, DeathSide(place) * side);
 	}
 
-	/// <summary>The way of a doom from the middle, clockwise from the warrior: outer ones on the sides, inner ones on the far corners.</summary>
+	// The way of a doom from the middle, clockwise from the warrior: outer ones on the sides, inner ones on the far corners.
 	private static float DeathAnchor(int place) => DeathOuter(place) ? DeathSide(place) * 90f : 180f - (DeathSide(place) * 45f);
 
 	private static Vector2 DeathChain(float warrior, float way, bool outerDoom) => At(warrior + way, outerDoom ? 4f : 2.5f);
@@ -256,8 +240,6 @@ internal static partial class DsrStrats
 	private static Vector2 DeathMiddle(float warrior, int place) => TowardWarrior(warrior, 0f, 0.5f * (place - 1.5f));
 
 	private static string DeathWords(bool doom, int place) => doom ? DeathOuter(place) ? "Doom, outer" : "Doom, inner" : "Drop your puddle here";
-
-	#endregion
 
 	private static StratScene DeathScene(bool na, Random random)
 	{
@@ -284,9 +266,7 @@ internal static partial class DsrStrats
 		float Way(PartyPosition p)
 		{
 			if (IsDoomed(p))
-			{
 				return DeathAnchor(Place(p));
-			}
 
 			var partner = Array.Find(dooms, doom => Symbol(doom) == Symbol(p));
 			return Symbol(p) == "Cross" ? p == crosses[0] ? 0f : 180f : DeathAnchor(Place(partner)) + 180f;
@@ -295,15 +275,15 @@ internal static partial class DsrStrats
 		Vector2 Puddle(PartyPosition other) => DeathPuddle(warrior, Place(other));
 		Vector2 Chain(PartyPosition p) => DeathChain(warrior, Way(p), IsDoomed(p) && Outer(p));
 		var row = new StratStep(na ? "In a row by role, looking at Guerrique" : "In a row, looking at Guerrique: count your place", p => DeathRow(warrior, Array.IndexOf(line, p), -2f)).Guide("Row", "Your place in the row");
-		var count = new StratStep("Dooms a step toward him, others back: count your place", p => DeathRow(warrior, Array.IndexOf(line, p), IsDoomed(p) ? -0.5f : -3.5f))
-			.Guide("Step", p => IsDoomed(p) ? "Doom: step toward him" : "Step back");
-		var spread = new StratStep("Outer ones left and right, inner dooms to his side, inner others away from him", p => DeathSpread(warrior, IsDoomed(p), Place(p)))
+		var count = new StratStep("Dooms a step toward Guerrique, others back: count your place", p => DeathRow(warrior, Array.IndexOf(line, p), IsDoomed(p) ? -0.5f : -3.5f))
+			.Guide("Step", p => IsDoomed(p) ? "Doom: step toward Guerrique" : "Step back");
+		var spread = new StratStep("Outer ones left and right, inner dooms to Guerrique's side, inner others away from Guerrique", p => DeathSpread(warrior, IsDoomed(p), Place(p)))
 			.Guide("Spread", p => DeathWords(IsDoomed(p), Place(p)));
 		var rings = new StratStep("After the lightning: off your twister, in behind the rings", p => DeathRings(warrior, IsDoomed(p), Place(p), false)).Guide("Rings", "In behind the ring");
 		var follow = new StratStep("Others follow behind the next rings", p => DeathRings(warrior, IsDoomed(p), Place(p), true)).Guide("Next rings", "In behind the ring");
 		var anchor = new StratStep("Dooms on their spots, others in the middle: circles go to the two farthest", p => IsDoomed(p) ? Chain(p) : DeathMiddle(warrior, Place(p)))
 			.Guide("Anchor", p => !IsDoomed(p) ? "Middle" : Outer(p) ? "Far out for the circle" : "Your corner");
-		var chains = new StratStep("Opposite of your symbol, crosses toward him and away: look away from both", Chain)
+		var chains = new StratStep("Opposite of your symbol, crosses toward Guerrique and away: look away from both", Chain)
 			.Guide("Chains", p => $"{Symbol(p)}, across from the other one").Throw(p => At(warrior + Way(p), 16f));
 		var knock = new StratStep("Knocked back: dooms into the puddles, everyone alone",
 			p => IsDoomed(p) ? Puddle(Array.Find(others, other => Place(other) == Place(p))) : At(warrior + Way(p), 16f))
@@ -314,24 +294,18 @@ internal static partial class DsrStrats
 		{
 			var at = steps.IndexOf(step);
 			if (step != knock)
-			{
 				step.Draw(Marker(StratTone.Boss, guerrique, "Guerrique"));
-			}
 
 			foreach (var p in dooms)
 			{
 				if (at > 0)
-				{
 					step.Give(p, Doom, new[] { 0, 26, 18, 14, 12, 9, 5, 2 }[at]);
-				}
 			}
 
 			if (at is > 2 and < 7)
 			{
 				foreach (var p in others)
-				{
 					step.Draw(Circle(StratTone.Safe, Puddle(p), 1f));
-				}
 			}
 		}
 
@@ -349,9 +323,7 @@ internal static partial class DsrStrats
 			knock.AddOn(StratTone.Spread, p, 10f);
 			knock.Draw(Arrow(StratTone.Shown, Chain(p), At(warrior + Way(p), 16f)) with { When = StratWhen.Before });
 			if (IsDoomed(p))
-			{
 				knock.Draw(Circle(StratTone.Safe, knock.Spots[p], 1f));
-			}
 
 			chains.Give(p, BurningChains);
 			knock.Give(p, BurningChains);
@@ -360,14 +332,10 @@ internal static partial class DsrStrats
 		chains.Hold(Symbol);
 		knock.Hold(Symbol);
 		foreach (var way in (float[])[0f, 45f, 90f, 135f])
-		{
 			chains.Draw(Line(StratTone.Tether, At(warrior + way, 2.5f), At(warrior + way + 180f, 2.5f)));
-		}
 
 		foreach (var step in (StratStep[])[anchor, chains])
-		{
 			step.Draw(Marker(StratTone.Boss, Center, "Grinnaux"));
-		}
 
 		chains.LookAway(At(thordan, 23.5f), At(eye, 23.5f));
 		var south = warrior + 180f;
@@ -395,9 +363,7 @@ internal static partial class DsrStrats
 			step.Layout("DSR P5 Death of the Heavens Quake Markers", (_, m) =>
 			{
 				foreach (var radius in (float[])[6f, 12f, 18f, 24f])
-				{
 					m.Add(Ring(0x00FFEC, guerrique, radius));
-				}
 			});
 		}
 
@@ -427,21 +393,15 @@ internal static partial class DsrStrats
 				m.Add(Ring(Bait, Facing(guerrique, south, spots[Place(me) * 2], spots[(Place(me) * 2) + 1]), 0.5f).Led() with { Thick = 6f });
 			});
 			foreach (var step in (StratStep[])[count, spread])
-			{
 				Bearings(step, [12.49f, 8.5f, 12.49f, -7.76f, -12.49f, -7.76f, -12.49f, 8.5f], [20.5f, 8.5f, 12.49f, 24.76f, -12.49f, 24.76f, -20.5f, 8.5f]);
-			}
 
 			foreach (var step in (StratStep[])[rings, follow, anchor])
-			{
 				Bearings(step, [6f, 13.5f, 2f, 13.5f, -2f, 13.5f, -6f, 13.5f], [8f, 9f, 1.4f, 7.6f, -1.4f, 7.6f, -9f, 9f]);
-			}
 
 			knock.Script(script, (me, m) =>
 			{
 				if (IsDoomed(me))
-				{
 					m.Add(Ring(Bait, knock.Spots[me], 0.35f).Led() with { Thick = 6f, Fill = Filled });
-				}
 			});
 		}
 

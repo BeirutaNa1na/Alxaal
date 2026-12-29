@@ -9,20 +9,13 @@ namespace Alxaal.Strats;
 // P5.
 internal static partial class FruStrats
 {
-	/// <summary>
-	/// The healers after their tower: they run through to the part the second cleave leaves, clear of the MT's bait.
-	/// </summary>
-	/// <param name="first">The way to the first tower.</param>
+	// The healers after their tower: they run through to the part the second cleave leaves, clear of the MT's bait. first: The way to the first tower.
 	private static Vector2 ParadiseSpot(float first, bool lightFirst) => At(first + 180f, lightFirst ? 7.2f : 2.2f);
 
 	private const string ParadiseWords = "Run through to here";
 
-	/// <summary>
-	/// Paradise Regained: healers in the first tower, light party 1's DPS in the one on the left behind it and light party 2's right. The
-	/// tank with the cleave turns it away from the towers, the other one takes the bait: far out for light, close to her for dark.
-	/// </summary>
-	/// <param name="first">The way to the first tower.</param>
-	/// <param name="second">From the first tower's hit on.</param>
+	// Paradise Regained: healers in the first tower, light party 1's DPS in the one on the left behind it and light party 2's right. The tank with the cleave turns it away from the towers, the other
+	// one takes the bait: far out for light, close to her for dark. first: The way to the first tower. second: From the first tower's hit on.
 	private static Vector2 ParadisePlace(PartyPosition p, float first, bool light, bool second)
 	{
 		var side = light ? -1f : 1f;
@@ -39,8 +32,8 @@ internal static partial class FruStrats
 	private static string ParadiseText(PartyPosition p, bool light, bool second) => p switch
 	{
 		H1 or H2 => second ? ParadiseWords : "Take the first tower",
-		MT => second ? light ? "Bait: close to her" : "Bait: far out" : "Cleave this way",
-		OT => second ? "Cleave this way" : light ? "Bait: far out" : "Bait: close to her",
+		MT => second ? light ? "Bait: close to Pandora" : "Bait: far out" : "Cleave this way",
+		OT => second ? "Cleave this way" : light ? "Bait: far out" : "Bait: close to Pandora",
 		_ => second ? "Take your tower" : "Next to the first tower",
 	};
 
@@ -55,14 +48,10 @@ internal static partial class FruStrats
 			var step = new StratStep(i == 0 ? "First tower" : "Second and third tower");
 			step.Shapes.Add(Marker(StratTone.Boss, Center, "Pandora"));
 			for (var t = i == 0 ? 0 : 1; t < (i == 0 ? 1 : 3); t++)
-			{
 				step.Shapes.Add(Circle(StratTone.Tower, At(first + (t * 120f), 7f), 3f));
-			}
 
 			foreach (var p in Everyone)
-			{
 				step.Spots[p] = ParadisePlace(p, first, light, i == 1);
-			}
 
 			// The cleave leaves a third of the arena, clockwise of the tank it's on for light and counterclockwise for dark.
 			var on = i == 0 ? MT : OT;
@@ -89,28 +78,21 @@ internal static partial class FruStrats
 				{
 					m.Add(Here(step.Spots[me], 0.5f));
 					if (opening)
-					{
 						m.Add(Ring(0xFF0000, steps[1].Spots[me], 0.5f, "<< Next >>") with { Fill = Filled, Thick = 6f, Size = 3f });
-					}
 				}
 				else if (opening)
-				{
 					m.Add(Here(step.Spots[me], 3f));
-				}
 			});
 		}
 
 		return new StratScene("P5 Paradise Regained", steps).Case("Wings", light ? "Light, then dark" : "Dark, then light");
 	}
 
-	/// <summary>
-	/// Fulgent Blade: the first pair of lines goes off at Start and 45 degrees further on, and the next pairs go on that way. The safe part is
-	/// 7 yalms off the middle, and everyone dodges around it, a step at each hit.
-	/// </summary>
-	/// <param name="Turn">45 clockwise, -45 counterclockwise.</param>
+	// Fulgent Blade: the first pair of lines goes off at Start and 45 degrees further on, and the next pairs go on that way. The safe part is 7 yalms off the middle, and everyone dodges around it, a
+	// step at each hit. Turn: 45 clockwise, -45 counterclockwise.
 	private readonly record struct Blades(Vector2 Pocket, float Start, float Turn)
 	{
-		/// <param name="step">0 before the first hits, 1 to 5 after each further one.</param>
+		// step: 0 before the first hits, 1 to 5 after each further one.
 		public Vector2 Spot(int step)
 		{
 			var (x, z) = step switch
@@ -124,44 +106,38 @@ internal static partial class FruStrats
 		}
 	}
 
-	/// <summary>The safe part from where blades stand, any two or more: each is 10 yalms from it, straight out from the middle of the arena.</summary>
+	// The safe part from where blades stand, any two or more: each is 10 yalms from it, straight out from the middle of the arena.
 	private static Vector2? BladePocket(List<Vector2> blades)
 	{
 		for (var way = 0f; way < 360f; way += 90f)
 		{
 			var pocket = At(way, 7f);
 			if (blades.Count > 1 && blades.TrueForAll(b => MathF.Abs(Vector2.Distance(b, Center) - 10f - Vector2.Dot(pocket - Center, Vector2.Normalize(b - Center))) < 0.5f))
-			{
 				return pocket;
-			}
 		}
 
 		return null;
 	}
 
-	/// <summary>The same with the way they go, from the first pair.</summary>
+	// The same with the way they go, from the first pair.
 	private static Blades? ReadBlades(Vector2 one, Vector2 two)
 	{
 		static bool Straight(Vector2 blade) => MathF.Abs(MathF.IEEERemainder(Bearing(Center, blade), 90f)) < 10f;
 		if (Straight(one) == Straight(two) || BladePocket([one, two]) is not { } pocket)
-		{
 			return null;
-		}
 
 		var (start, next) = Straight(one) ? (Bearing(Center, one), Bearing(Center, two)) : (Bearing(Center, two), Bearing(Center, one));
 		return new(pocket, MathF.Round(start / 90f) * 90f, MathF.IEEERemainder(next - start, 360f) > 0f ? 45f : -45f);
 	}
 
-	/// <summary>Akh Morn's two stacks in front of Pandora: light party 1 on the left when you look at her.</summary>
-	/// <param name="front">The way she faces, clockwise from north.</param>
+	// Akh Morn's two stacks in front of Pandora: light party 1 on the left when you look at her. front: The way she faces, clockwise from north.
 	private static Vector2 PandoraSpot(PartyPosition p, float front) => At(front + (IsGroup1(p) ? 37f : -37f), 7.2f);
 
 	private static string PandoraWords(PartyPosition p) => IsGroup1(p) ? "Stack in front, left" : "Stack in front, right";
 
 	private static StratScene FulgentScene(Random random)
 	{
-		// Six blades on a ring of 10 yalms, 7 off the middle, and three pairs of them 4 seconds apart. Each sends a line both ways,
-		// 5 yalms every 2 seconds (from five kills).
+		// Six blades on a ring of 10 yalms, 7 off the middle, and three pairs of them 4 seconds apart. Each sends a line both ways, 5 yalms every 2 seconds (from five kills).
 		var start = random.Next(4) * 90f;
 		var turn = random.Flip() ? 45f : -45f;
 		var off = random.Next(4) * 90f;
@@ -175,8 +151,7 @@ internal static partial class FruStrats
 			return Center + (Out(line) * away);
 		}
 
-		// The script's six spots, from the corner between the last blade of the first pair and the first of the second one, turned so
-		// that the latter is north.
+		// The script's six spots, from the corner between the last blade of the first pair and the first of the second one, turned so that the latter is north.
 		var corner = ring + Rotated(new Vector2(turn > 0f ? -4.142f : 4.142f, -10f));
 		Vector2 Rotated(Vector2 v) => Turn(Center + v, Side(2)) - Center;
 		Vector2[] dodges = turn > 0f
@@ -191,18 +166,14 @@ internal static partial class FruStrats
 			{
 				var part = Part(line, time);
 				if (part is < 0 or > 7)
-				{
 					continue;
-				}
 
 				var along = (At(Side(line) + 90f, 26f) - Center);
 				foreach (var way in (float[])[1f, -1f])
 				{
 					var middle = Blade(line) + (Out(line) * way * ((part * 5f) + 2.5f));
 					if (MathF.Abs(Vector2.Dot(middle - Center, Out(line))) < 22.5f)
-					{
 						step.Draw(Line(line % 2 == 0 ? StratTone.Danger : StratTone.Lightning, middle - along, middle + along, 2.5f) with { When = when });
-					}
 				}
 
 				// The game shows the first 5 yalms itself, the layouts have the other seven parts.
@@ -226,14 +197,10 @@ internal static partial class FruStrats
 			var at = corner + Rotated(dodges[time - 1]);
 			var step = new StratStep($"Lines, spot {time}", p => at + (At((int)p * 45f, 0.7f) - Center));
 			for (var line = 0; line < 6; line++)
-			{
 				step.Draw(Marker(StratTone.Object, Blade(line), string.Empty));
-			}
 
 			if (time == 1)
-			{
 				Draw(step, 0, StratWhen.Before);
-			}
 
 			Draw(step, time, time == 1 ? StratWhen.After : StratWhen.Always);
 			var number = time;
@@ -252,9 +219,7 @@ internal static partial class FruStrats
 				var far = MathF.Abs(Vector2.Dot(at - Blade(line), Out(line)));
 				var part = Part(line, 8) * 5f;
 				if (part < 40f && far > part - 2f && far < part + 7f)
-				{
 					return true;
-				}
 			}
 
 			return false;
@@ -265,9 +230,7 @@ internal static partial class FruStrats
 		{
 			front = Bearing(Center, corner + Rotated(dodges[5])) + (i % 2 == 0 ? i * 7.5f : -(i + 1) * 7.5f);
 			if (!Hit(PandoraSpot(MT, front)) && !Hit(PandoraSpot(OT, front)))
-			{
 				break;
-			}
 		}
 
 		var morn = new StratStep("Akh Morn", p => PandoraSpot(p, front)).Guide("Akh Morn", PandoraWords);
@@ -285,11 +248,8 @@ internal static partial class FruStrats
 	// Who takes the hit in front, one after another.
 	private static readonly PartyPosition[][] StrikeOrder = [[MT, M1, R1, H1], [OT, M2, R2, H2]];
 
-	/// <summary>
-	/// Behind Pandora, who faces north: light party 1 starts left of her back, 2 right. The one whose turn it is stands in front and
-	/// changes sides after the hit. Each hit comes a second time: everyone steps out of the two lines, towards the back.
-	/// </summary>
-	/// <param name="round">0 to 3.</param>
+	// Behind Pandora, who faces north: light party 1 starts left of her back, 2 right. The one whose turn it is stands in front and changes sides after the hit. Each hit comes a second time: everyone
+	// steps out of the two lines, towards the back. round: 0 to 3.
 	private static Vector2 StrikesSpot(PartyPosition p, int round, bool again)
 	{
 		var party = IsGroup1(p) ? 0 : 1;

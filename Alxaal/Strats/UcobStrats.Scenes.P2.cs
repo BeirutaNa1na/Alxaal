@@ -10,25 +10,25 @@ namespace Alxaal.Strats;
 // P2: Nael deus Darnus.
 internal static partial class UcobStrats
 {
-	/// <summary>What Nael's quotes call.</summary>
+	// What Nael's quotes call.
 	private enum NaelMove : byte
 	{
-		/// <summary>Lunar Dynamo.</summary>
+		// Lunar Dynamo.
 		In,
 
-		/// <summary>Iron Chariot.</summary>
+		// Iron Chariot.
 		Out,
 
-		/// <summary>Thermionic Beam.</summary>
+		// Thermionic Beam.
 		Stack,
 
-		/// <summary>Raven Dive.</summary>
+		// Raven Dive.
 		Spread,
 
-		/// <summary>Meteor Stream on four, with Nael away.</summary>
+		// Meteor Stream on four, with Nael away.
 		Rain,
 
-		/// <summary>Dalamud Dive on a tank, with Nael away.</summary>
+		// Dalamud Dive on a tank, with Nael away.
 		Dive,
 	}
 
@@ -48,9 +48,9 @@ internal static partial class UcobStrats
 			_ => 45f,
 		}, 12f);
 		var order = random.Shuffled(Everyone);
-		var stack = At(way, na ? 4.5f : 4f);
-		var tower = new StratStep("Heavensfall: together a few steps from the middle, on Nael's side", p => Tight(stack, p));
-		tower.Draw(Circle(StratTone.Object, Center, 2f), Arrow(StratTone.Object, stack, At(way, 17f)));
+		var stack = Off(0f, 4.5f);
+		var tower = new StratStep("Heavensfall: together a few steps south of the middle", p => Tight(stack, p));
+		tower.Draw(Circle(StratTone.Object, Center, 2f), Arrow(StratTone.Object, stack, At(180f, 17f)));
 		var first = new StratStep("Spread out between the slices: Meteor Stream on four", p => Slice(p, 22.5f));
 		var second = new StratStep("One slice over: Meteor Stream on the other four", p => Slice(p, 0f));
 		for (var i = 0; i < 8; i++)
@@ -60,15 +60,28 @@ internal static partial class UcobStrats
 			(i < 4 ? first : second).AddOn(StratTone.Spread, order[i], 4f);
 		}
 
-		var dive = new StratStep("Dalamud Dive: main tank alone where Nael should land", p => p == MT ? nael : Tight(At(way + 180f, 2f), p));
-		dive.AddOn(StratTone.Danger, MT, 5f);
+		var dive = new StratStep("Dalamud Dive: off tank alone where Nael should land", p => p == OT ? nael : Tight(At(way + 180f, 2f), p));
+		dive.AddOn(StratTone.Danger, OT, 5f);
+		tower.Guide("Together", "Heavensfall: it throws you south").Throw(_ => At(180f, 17f));
+		first.Guide("First", "Between the slices");
+		second.Guide("Second", "One slice over");
+		dive.Guide("Second", p => p == OT ? "Dalamud Dive: alone where Nael should land" : null);
 		return new StratScene("P2 Heavensfall", [tower, first, second, dive]);
 	}
 
-	/// <summary>Around Nael, a quarter clockwise per step. The first one is on the side of the middle.</summary>
+	private static StratScene EraScene(bool na)
+	{
+		var stack = EraStack(na);
+		var step = new StratStep("Nael is gone and Bahamut Prime lands: together, the knockback throws you to the wall behind you", p => Tight(stack, p));
+		step.Draw(Circle(StratTone.Object, Center, 2f), Arrow(StratTone.Object, stack, EraThrow(na)), Marker(StratTone.Boss, Center, "Bahamut"));
+		step.Guide("Throw", "Seventh Umbral Era: it throws you back from here").Throw(_ => EraThrow(na));
+		return new StratScene(Era, [step]);
+	}
+
+	// Around Nael, a quarter clockwise per step. The first one is on the side of the middle.
 	private static Vector2 Dance(Vector2 nael, int step, float distance = 4.8f) => From(nael, Bearing(nael, Center) + (step * 90f), distance);
 
-	#region Quotes
+	// --- Quotes
 
 	private static readonly (string Text, NaelMove First, NaelMove Second)[] NaelQuotes =
 	[
@@ -110,9 +123,7 @@ internal static partial class UcobStrats
 				break;
 			case NaelMove.Rain:
 				foreach (var p in order[..4])
-				{
 					step.AddOn(StratTone.Spread, p, 4f);
-				}
 
 				break;
 			default:
@@ -121,13 +132,11 @@ internal static partial class UcobStrats
 		}
 	}
 
-	/// <summary>What the quote script draws. Its stack circle looks for a player by name, so it never shows.</summary>
+	// What the quote script draws. Its stack circle looks for a player by name, so it never shows.
 	private static void QuoteMarks(StratStep step, NaelMove move, Vector2 nael)
 	{
 		if (move is NaelMove.Stack or NaelMove.Dive)
-		{
 			return;
-		}
 
 		step.Script(Quotes, (_, m) =>
 		{
@@ -144,9 +153,7 @@ internal static partial class UcobStrats
 			}
 
 			foreach (var p in Everyone)
-			{
 				m.Add(Ring(0xFFFC00, p, 4f) with { Fill = 0.5f, Thick = 4f });
-			}
 		});
 	}
 
@@ -159,13 +166,13 @@ internal static partial class UcobStrats
 		var stack = away ? Center : Dance(nael, 0);
 		var order = random.Shuffled(Everyone);
 
-		// The main tank keeps Nael turned away from the others.
+		// The off tank, as the main tank has just had Twintania, keeps Nael turned away from the others.
 		Vector2 Spot(NaelMove move, PartyPosition p) => move switch
 		{
-			NaelMove.In => p == MT ? From(nael, home + 180f, 4f) : Tight(From(nael, home, 3.5f), p),
-			NaelMove.Out => p == MT ? From(nael, home + 180f, 10.5f) : Tight(From(nael, home, 11f), p),
-			NaelMove.Stack => p == MT && !away ? From(nael, home + 180f, 4f) : Tight(stack, p),
-			NaelMove.Spread => From(nael, home + 180f + ((int)p * 45f), 5.3f),
+			NaelMove.In => p == OT ? From(nael, home + 180f, 4f) : Tight(From(nael, home, 3.5f), p),
+			NaelMove.Out => p == OT ? From(nael, home + 180f, 10.5f) : Tight(From(nael, home, 11f), p),
+			NaelMove.Stack => p == OT && !away ? From(nael, home + 180f, 4f) : Tight(stack, p),
+			NaelMove.Spread => From(nael, home + 180f + ((p is MT or OT ? 1 - (int)p : (int)p) * 45f), 5.3f),
 			NaelMove.Rain => At((int)p * 45f, 7f),
 			_ => p == OT ? At(home + 180f, 12f) : Tight(Center, p),
 		};
@@ -176,28 +183,25 @@ internal static partial class UcobStrats
 			DrawMove(step, move, nael, stack, order);
 			QuoteMarks(step, move, nael);
 			if (!away)
-			{
 				step.Draw(Marker(StratTone.Boss, nael, "Nael"));
-			}
 
+			step.Guide(steps.Count == 0 ? "First" : "Second", p => p == OT && move is not (NaelMove.Dive or NaelMove.Rain or NaelMove.Out or NaelMove.Spread) ? null : Says(move));
 			steps.Add(step);
 		}
 
 		return new StratScene("P2 Nael's quotes", steps).Case("Nael says", text);
 	}
 
-	#endregion
-
 	private static StratScene ThunderScene(bool na, Random random)
 	{
 		var nael = NaelSpot(na);
 		var back = Bearing(nael, Center) + 180f;
-		var marked = random.Shuffled(OT, H1, H2, M1, M2, R1, R2)[..2];
+		var marked = random.Shuffled(MT, H1, H2, M1, M2, R1, R2)[..2];
 		Array.Sort(marked);
 		var party = Dance(nael, 0);
 		var step = new StratStep("Thunderstruck: both to the far side of Nael, one left and one right", p => p == marked[0]
 			? From(nael, back + 35f, 11f)
-			: p == marked[1] ? From(nael, back - 35f, 11f) : p == MT ? From(nael, back, 4f) : Tight(party, p));
+			: p == marked[1] ? From(nael, back - 35f, 11f) : p == OT ? From(nael, back, 4f) : Tight(party, p));
 		foreach (var p in marked)
 		{
 			step.AddOn(StratTone.Lightning, p, 5f);
@@ -208,10 +212,9 @@ internal static partial class UcobStrats
 		step.Layout(Multi, (_, m) =>
 		{
 			foreach (var p in marked)
-			{
 				m.Add(Ring(0x8800FF, p, 4f) with { Fill = 0.31f });
-			}
 		});
+		step.Guide("Apart", p => Array.IndexOf(marked, p) >= 0 ? "Thunderstruck: away from everyone" : null);
 		return new StratScene("P2 Thunderstruck", [step]).Case("You have", p => Array.IndexOf(marked, p) >= 0 ? "Thunderstruck" : "Nothing");
 	}
 
@@ -220,7 +223,7 @@ internal static partial class UcobStrats
 		var nael = NaelSpot(na);
 		var home = Bearing(nael, Center);
 		var stack = Dance(nael, 0);
-		var targets = random.Shuffled(OT, H1, H2, M1, M2, R1, R2)[..4];
+		var targets = random.Shuffled(MT, H1, H2, M1, M2, R1, R2)[..4];
 		var alone = targets[1];
 		string[] titles =
 		[
@@ -233,7 +236,7 @@ internal static partial class UcobStrats
 		for (var i = 0; i < 4; i++)
 		{
 			var index = i;
-			var step = new StratStep(titles[i], p => p == MT
+			var step = new StratStep(titles[i], p => p == OT
 				? From(nael, home + 180f, 4f)
 				: index is 1 or 2 && p == alone ? From(nael, home + 70f, 12f) : Tight(stack, p));
 			step.Tether(nael, targets[i], StratTone.Fire);
@@ -241,13 +244,12 @@ internal static partial class UcobStrats
 			for (var p = MT; p <= R2; p++)
 			{
 				// Everyone who shared one burns until the next but one.
-				if (p != MT && ((i == 1 && p != alone) || (i == 2 && p == alone)))
-				{
+				if (p != OT && ((i == 1 && p != alone) || (i == 2 && p == alone)))
 					step.Give(p, Firescorched);
-				}
 			}
 
 			step.Layout(FireStack, (_, m) => m.Add(Ring(0xFFFF00, targets[index], 4f) with { Fill = 0.5f }));
+			step.Guide(((string[])["First", "Second", "Third", "Fourth"])[i], p => p == OT ? null : index is 1 or 2 && p == alone ? "Stay out, alone" : "Share the Fireball");
 			steps.Add(step);
 		}
 
@@ -262,7 +264,7 @@ internal static partial class UcobStrats
 		string[] names = ["shortest", set == 0 ? "longer" : "second", "longest"];
 		var nael = NaelSpot(na);
 		var home = Bearing(nael, Center);
-		var doomed = random.Shuffled(OT, H1, H2, M1, M2, R1, R2)[..count];
+		var doomed = random.Shuffled(MT, H1, H2, M1, M2, R1, R2)[..count];
 		List<StratStep> steps = [];
 		for (var i = 0; i <= count; i++)
 		{
@@ -272,26 +274,21 @@ internal static partial class UcobStrats
 				? "White circle under the party: everyone a quarter clockwise around Nael"
 				: $"The {names[i - 1]} Doom into the small circle{(last ? string.Empty : ", the others a quarter further")}";
 
-			// The third circle lands where the main tank stands.
-			var step = new StratStep(title, p => p == MT
+			// The third circle lands where the off tank stands.
+			var step = new StratStep(title, p => p == OT
 				? turn == 2 && !last ? From(nael, home + 90f, 2f) : From(nael, home + 180f, 2.5f)
 				: turn > 0 && p == doomed[turn - 1] ? Dance(nael, turn - 1) : Tight(Dance(nael, last ? turn : turn + 1), p));
 			if (!last)
-			{
 				step.Draw(Circle(StratTone.Danger, Dance(nael, i), 4f));
-			}
 
 			if (i > 0)
-			{
 				step.Draw(Circle(StratTone.Safe, Dance(nael, i - 1), 1.5f));
-			}
 
 			for (var d = Math.Max(0, i - 1); d < count; d++)
-			{
 				step.Give(doomed[d], Doom, i == 0 ? seconds[d] : 0);
-			}
 
 			step.Draw(Marker(StratTone.Boss, nael, "Nael"));
+			step.Guide(i == 0 ? "Turn" : "Cleanse", p => p == OT ? null : turn > 0 && p == doomed[turn - 1] ? "Doom: into the small circle" : "A quarter further around Nael");
 			steps.Add(step);
 		}
 
@@ -300,16 +297,14 @@ internal static partial class UcobStrats
 			.Case("Your Doom", p => Array.IndexOf(doomed, p) is >= 0 and var i ? $"{seconds[i]} s" : "None");
 	}
 
-	#region Dragon dives
+	// --- Dragon dives
 
 	private static StratScene DiveScene(Random random)
 	{
 		while (true)
 		{
 			if (TryDives(random) is { } scene)
-			{
 				return scene;
-			}
 		}
 	}
 
@@ -336,9 +331,7 @@ internal static partial class UcobStrats
 		}
 
 		if (second is not { } middle || !Safe(0, first, Center) || !Safe(2, last, Center))
-		{
 			return null;
-		}
 
 		Vector2[] aims = [first, middle, last];
 		var marked = random.Shuffled(Everyone)[..3];
@@ -357,16 +350,12 @@ internal static partial class UcobStrats
 			if (i > 0)
 			{
 				foreach (var d in sets[i - 1])
-				{
 					step.Draw(Line(StratTone.Danger, dragons[d], dragons[d] + (Vector2.Normalize(aims[i - 1] - dragons[d]) * 48f), 10f));
-				}
 
 				step.Layout(Multi, (_, m) =>
 				{
 					foreach (var d in sets[turn - 1])
-					{
 						m.Add(Strip(0xFF0000, dragons[d], dragons[d] + (Vector2.Normalize(aims[turn - 1] - dragons[d]) * 47.1f), 10f) with { Thick = 4.2f });
-					}
 				});
 			}
 
@@ -376,22 +365,17 @@ internal static partial class UcobStrats
 				for (var set = Math.Max(0, turn - 1); set <= Math.Min(2, turn); set++)
 				{
 					foreach (var d in sets[set])
-					{
 						m.Add(Strip(0xFF0000, dragons[d], aims[set], 5f, 0.39f) with { Toward = set == turn ? marked[set] : null });
-					}
 				}
 			});
 			for (var d = 0; d < 5; d++)
-			{
 				step.Draw(Marker(StratTone.Boss, dragons[d], (d + 1).ToString()));
-			}
 
+			step.Guide(((string[])["First", "Second", "Third", "Back"])[i], p => turn < 3 && p == marked[turn] ? "To the wall: lead the dive" : "Middle: out of the dives");
 			steps.Add(step);
 		}
 
 		return new StratScene("P2 Dragon dives", steps)
 			.Case("Your mark", p => Array.IndexOf(marked, p) is >= 0 and var i ? $"{i + 1}" : "None");
 	}
-
-	#endregion
 }

@@ -25,7 +25,7 @@ internal static partial class DmuStrats
 		LongBomb,
 	}
 
-	/// <summary>One pull's debuffs. Each role gets one of each FirstDebuff, then the other half of the set.</summary>
+	// One pull's debuffs. Each role gets one of each FirstDebuff, then the other half of the set.
 	private sealed class CrossSet
 	{
 		public CrossSet(Random random)
@@ -34,9 +34,7 @@ internal static partial class DmuStrats
 			{
 				var g = random.Shuffled(group);
 				for (var i = 0; i < 4; i++)
-				{
 					First[g[i]] = (FirstDebuff)i;
-				}
 
 				// Whoever had water or lightning gets an eye with a long bomb or a short bomb, the other two water and lightning.
 				SecondEye.Add(g[random.Next(2)]);
@@ -48,9 +46,7 @@ internal static partial class DmuStrats
 			EntropyLie = random.Flip();
 			FluidLie = random.Flip();
 			foreach (var p in Everyone)
-			{
 				_white[(int)p] = random.Flip();
-			}
 		}
 
 		private readonly bool[] _white = new bool[8];
@@ -61,10 +57,10 @@ internal static partial class DmuStrats
 
 		public HashSet<PartyPosition> SecondWater { get; } = [];
 
-		/// <summary>Whether the first water and lightning run out first, or the second ones.</summary>
+		// Whether the first water and lightning run out first, or the second ones.
 		public bool FirstIsShort { get; }
 
-		/// <summary>Whether each Grand Cross is a lie.</summary>
+		// Whether each Grand Cross is a lie.
 		public bool[] Lies { get; }
 
 		public bool EntropyLie { get; }
@@ -79,18 +75,18 @@ internal static partial class DmuStrats
 
 		public bool Eye(PartyPosition p, bool second) => second ? SecondEye.Contains(p) : First[p] == FirstDebuff.Eye;
 
-		/// <summary>White Wound, or Black Wound.</summary>
+		// White Wound, or Black Wound.
 		public bool White(PartyPosition p) => _white[(int)p];
 
-		/// <summary>Whether a player's water or lightning runs out in this set (0 the short ones).</summary>
+		// Whether a player's water or lightning runs out in this set (0 the short ones).
 		public bool ElementIn(PartyPosition p, bool second) => HasElementFirst(p) == (FirstIsShort != second);
 
-		/// <summary>Which Grand Cross gave the bomb, for its truth.</summary>
+		// Which Grand Cross gave the bomb, for its truth.
 		public bool BombLie(PartyPosition p) => Lies[HasElementFirst(p) ? 1 : 0];
 
 		public bool ElementLie(PartyPosition p) => Lies[HasElementFirst(p) ? 0 : 1];
 
-		/// <summary>True water stacks and true lightning spreads; a lie turns both around.</summary>
+		// True water stacks and true lightning spreads; a lie turns both around.
 		public bool Stacks(PartyPosition p) => HasWater(p) != ElementLie(p);
 
 		public void Give(StratStep step, int crosses, bool bombs = true)
@@ -99,19 +95,13 @@ internal static partial class DmuStrats
 			{
 				var early = HasElementFirst(p);
 				if (early || crosses > 1)
-				{
 					step.Give(p, HasWater(p) ? WaterStatus : ForkedStatus);
-				}
 
 				if (bombs && (!early || crosses > 1))
-				{
 					step.Give(p, BombStatus);
-				}
 
 				if (Eye(p, false) || (crosses > 1 && Eye(p, true)))
-				{
 					step.Give(p, EyeStatus);
-				}
 			}
 		}
 
@@ -130,35 +120,29 @@ internal static partial class DmuStrats
 			.Case("Second cross is", Truth(Lies[1]));
 	}
 
-	#region What P4_Debuff_Reminder draws
+	// --- What P4_Debuff_Reminder draws
 
 	private const string Reminder = Scripts + "P4_Debuff_Reminder";
 	private const string FireAndWater = "Dmad P4 - Entropy/fluid in/out";
 
 	private static readonly Vector2 ReminderMiddle = new(99.61f, 99.88f);
 
-	/// <summary>What it writes in the chat as the debuffs of a Grand Cross arrive.</summary>
+	// What it writes in the chat as the debuffs of a Grand Cross arrive.
 	private static void CrossChat(CrossSet set, bool second, PartyPosition me, List<StratMark> m)
 	{
 		var lie = set.Lies[second ? 1 : 0];
 		var element = set.HasElementFirst(me) != second;
 		if (element && !set.Stacks(me))
-		{
 			m.Add(Chat(set.ElementIn(me, true) ? "LONG SPREAD on YOU" : "SHORT SPREAD on YOU", 0xFF7B1A));
-		}
 
 		if (set.Eye(me, second))
-		{
 			m.Add(Chat($"{(second ? "LONG" : "SHORT")} GAZE on YOU {(lie ? "(Look At)" : "(Look Away)")}", lie ? 0xE5004Fu : 0xDC0000u));
-		}
 
 		if (!element)
-		{
 			m.Add(lie ? Chat("Inverted acceleration bomb on YOU (MOVE)", 0xFFFF66) : Chat("Acceleration bomb on YOU (DON'T MOVE)", 0xE1C500));
-		}
 	}
 
-	/// <summary>Your stack or spread, and your bomb.</summary>
+	// Your stack or spread, and your bomb.
 	private static void ElementMarks(CrossSet set, bool second, string left, PartyPosition me, List<StratMark> m)
 	{
 		static StratMark Goal(Vector2 at, string text, uint ink) =>
@@ -168,19 +152,15 @@ internal static partial class DmuStrats
 			? Goal(new(IsSupport(me) ? 89f : 111f, 100f), $"Spread in {left}", 0xF5FF00)
 			: Goal(new(100f, IsSupport(me) ? 89f : 111f), $"Stack in {left}", 0x00FF1B));
 		if (set.ShortBomb(me) == second)
-		{
 			return;
-		}
 
 		var move = set.BombLie(me);
 		m.Add(Words(me, $"{(move ? "Move" : "Don't move")} in {left}", 0xFF00DE));
 		foreach (var way in (ReadOnlySpan<Vector2>)[new(-1f, -1f), new(1f, 1f), new(1f, -1f), new(-1f, 1f)])
-		{
 			m.Add(Around(move ? 0x00FF21u : 0xFF0000u, me, way * 0.5f, way * 2f) with { Thick = 4f, HeadAt = !move, HeadTo = move, Flash = true });
-		}
 	}
 
-	/// <summary>The players with an eye that runs out next, and where you look.</summary>
+	// The players with an eye that runs out next, and where you look.
 	private static void EyeMarks(CrossSet set, bool second, string left, StratStep step, PartyPosition me, List<StratMark> m)
 	{
 		var lie = set.Lies[second ? 1 : 0];
@@ -196,14 +176,10 @@ internal static partial class DmuStrats
 		var at = step.Spots[me];
 		m.Add(Wedge(0xFFF700, me, step.Looks.GetValueOrDefault(me, Bearing(at, Center)), 90f, 15f, 0.12f) with { Thick = 3f });
 		if (set.Eye(me, second))
-		{
 			m.Add(Band(Attention, ReminderMiddle, 4f, 4.5f) with { Fill = 0.5f, Thick = 6f, Tether = Vector2.Distance(at, ReminderMiddle) > 4f });
-		}
 	}
 
-	#endregion
-
-	/// <summary>Around Kefka, while there is nothing to dodge.</summary>
+	// Around Kefka, while there is nothing to dodge.
 	private static Vector2 KefkaWait(PartyPosition p) => p == MT ? new(100f, 95f) : Of(p, 0, 0, 102, 103, 98, 104, 102, 105, 99, 102, 101, 102, 97, 102, 103, 104);
 
 	private static StratScene CrossScene(Random random)
@@ -215,7 +191,7 @@ internal static partial class DmuStrats
 			var second = i == 1;
 			steps.Add(MagicStep(random, $"Ice and lightning {i + 1}"));
 			var step = new StratStep($"Grand Cross {i + 1}: {(set.Lies[i] ? "a lie" : "true")}", KefkaWait);
-			steps.Add(step.Draw(Kefka()).Rest());
+			steps.Add(step.Draw(Kefka()));
 			if (i == 2)
 			{
 				Wounds(step, set);
@@ -227,13 +203,11 @@ internal static partial class DmuStrats
 
 			var lie = second ? set.FluidLie : set.EntropyLie;
 			var chaos = new StratStep($"{(second ? "Tsunami" : "Inferno")}: {(lie ? "a lie" : "true")}", KefkaWait);
-			chaos.Draw(Kefka()).Rest().Script(Reminder, (_, m) => m.Add(second
+			chaos.Draw(Kefka()).Script(Reminder, (_, m) => m.Add(second
 				? lie ? Chat("- Water is AOE (fake)", 0xB38CFF) : Chat("- Water is Donut (real)", 0x5990FF)
 				: lie ? Chat("- Fire is Donut (fake)", 0xE9C29C) : Chat("- Fire is AOE (real)", 0xFFA666)));
 			foreach (var p in Everyone)
-			{
 				chaos.Give(p, second ? FluidP4 : EntropyP4);
-			}
 
 			steps.Add(chaos);
 		}
@@ -252,7 +226,7 @@ internal static partial class DmuStrats
 		}
 	}
 
-	/// <summary>In your half, 4 yalms from the middle line. White: the way to the white half.</summary>
+	// In your half, 4 yalms from the middle line. White: the way to the white half.
 	private static Vector2 FloodSpot(PartyPosition p, float white, bool toWhite) => Facing(Center, white, ((int)p - 3.5f) * 1.2f, toWhite ? 4f : -4f);
 
 	private static StratScene AntilightScene(Random random)
@@ -278,21 +252,19 @@ internal static partial class DmuStrats
 			.Case("White half", Compass8[(int)(white / 45f)]);
 	}
 
-	// Water and lightning, bombs, magic, eyes and Chaos's circle or ring: once with the short debuffs, once with the long. The
-	// seconds left are what the fight leaves between them.
+	// Water and lightning, bombs, magic, eyes and Chaos's circle or ring: once with the short debuffs, once with the long. The seconds left are what the fight leaves between them.
 	private static Vector2 GroupSpot(PartyPosition p) => new(100f, IsSupport(p) ? 91f : 109f);
 
-	/// <summary>Alone with a spread, on the side.</summary>
+	// Alone with a spread, on the side.
 	private static Vector2 SpreadSpot(PartyPosition p) => new(IsSupport(p) ? 89f : 111f, 100f);
 
-	/// <summary>Out of Chaos's circle, or inside of the ring.</summary>
+	// Out of Chaos's circle, or inside of the ring.
 	private static Vector2 ChaosSpot(PartyPosition p, bool circle) => circle ? GroupSpot(p) : At((int)p * 45f, 1f);
 
-	/// <summary>Clear of Chaos's circle in the middle, or well inside of the ring.</summary>
+	// Clear of Chaos's circle in the middle, or well inside of the ring.
 	private static bool ChaosMisses(Vector2 at, bool circle) => Vector2.Distance(at, Center) is var off && (circle ? off > 7.5f : off < 5f);
 
-	/// <summary>In a row through the middle for the eyes, supports in the north: whoever has one close to it, the others behind.</summary>
-	/// <param name="lane">The way the row goes, from either end.</param>
+	// In a row through the middle for the eyes, supports in the north: whoever has one close to it, the others behind. lane: The way the row goes, from either end.
 	private static Vector2 EyeSpot(PartyPosition p, bool eye, float lane) =>
 		At(MathF.IEEERemainder(lane, 180f) + (IsSupport(p) ? 0f : 180f), eye ? 3f : 7f);
 
@@ -317,9 +289,7 @@ internal static partial class DmuStrats
 			}
 
 			if (Bomb(p))
-			{
 				hit.Give(p, BombStatus, 5);
-			}
 		}
 
 		// Kefka lets go of what he charged: lightning first, ice the second time.
@@ -346,9 +316,7 @@ internal static partial class DmuStrats
 				dodge.Give(p, EyeStatus, second ? 8 : 3);
 			}
 			else
-			{
 				gaze.Looks[p] = (Bearing(gaze.Spots[p], Center) + (away ? 180f : 0f)) % 360f;
-			}
 		}
 
 		gaze.Script(Reminder, (me, m) => EyeMarks(set, second, "1.0", gaze, me, m));
@@ -361,9 +329,7 @@ internal static partial class DmuStrats
 		bait.Hold(_ => $"{name} ({(chaosLie ? "lie" : "true")})").Draw(Kefka()).Script(Reminder, (_, m) =>
 			m.Add(Band(Attention, ReminderMiddle, 3f, 3.5f, circle ? "Drop AOE in 5.0" : "Drop donut in 5.0").Led() with { Fill = 0.5f, Thick = 6f, Ink = 0xFF9400 }));
 		foreach (var p in Everyone)
-		{
 			bait.Give(p, second ? FluidP4 : EntropyP4, 5);
-		}
 
 		// The second one comes down together with everything Kefka still holds.
 		var release = Magic.Pick(random);

@@ -52,15 +52,12 @@ internal static partial class FruStrats
 				? new(PandoraSpot(w.Position, front), PandoraWords(w.Position))
 				: null);
 
-		// The first tower comes up northwest, northeast or south, the cast that tells light from dark 2s later. Everyone moves on once the first
-		// bait has been hit, a second after the tower.
+		// The first tower comes up northwest, northeast or south, the cast that tells light from dark 2s later. Everyone moves on once the first bait has been hit, a second after the tower.
 		static StratLive Paradise(float first, bool second) => new("P5 Paradise Regained", second ? "Safe part" : "First tower", Phase,
 			second ? first + 0.4f : first - 9.5f, second ? first + 7f : first + 0.4f, w =>
 		{
 			if (w.Effect(Appears, 51, 53, first - 15f) is not { } tower)
-			{
 				return null;
-			}
 
 			var way = tower switch { 51 => 300f, 52 => 60f, _ => 180f };
 			return Which(w, first - 15f, 40313, 40233) is { } light ? new(ParadisePlace(w.Position, way, light, second), ParadiseText(w.Position, light, second))

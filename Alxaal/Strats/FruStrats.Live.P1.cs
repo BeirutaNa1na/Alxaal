@@ -14,12 +14,12 @@ internal static partial class FruStrats
 	// How an image looks that will hit its lane.
 	private const byte RaisedSword = 4;
 
-	/// <summary>On whoever has a tether of Bound of Faith.</summary>
+	// On whoever has a tether of Bound of Faith.
 	private const uint FaithPrey = 1051;
 
 	private readonly record struct FaithTurn(int Side, int Lane, int Round, bool Fire);
 
-	/// <summary>Burnt Strike's towers: how many players each takes from north to south, and which side they're on.</summary>
+	// Burnt Strike's towers: how many players each takes from north to south, and which side they're on.
 	private readonly record struct FaithTowers(int North, int Middle, int South, float Side);
 
 	private static List<StratLive> LiveP1(bool na)
@@ -30,8 +30,8 @@ internal static partial class FruStrats
 		const string Towers = "P1 Towers";
 		const string Utopian = "P1 Utopian Sky";
 
-		// Aimed: when the first cones go to where everyone stands. They hit 0.6s later, but by then all have moved on; the others follow
-		// 2, 4 and 6 seconds after it. A mark comes a moment before, as nobody moves at once.
+		// Aimed: when the first cones go to where everyone stands. They hit 0.6s later, but by then all have moved on; the others follow 2, 4 and 6 seconds after it. A mark comes a moment before, as
+		// nobody moves at once.
 		static List<StratLive> Cones(float since, float aimed, uint pairs, uint spread)
 		{
 			const float Early = 0.45f;
@@ -52,14 +52,11 @@ internal static partial class FruStrats
 			? new(UtopianSpot(na, w.Position, lane, fire), fire ? "Safe lane: stack" : "Safe lane: spread")
 			: null;
 
-		// How the party finds the lane without Alxaal: whoever's image raises its sword walks in, then whoever sees the player across walk in. The
-		// two who still stand at the wall have the safe one.
+		// How the party finds the lane without Alxaal: whoever's image raises its sword walks in, then whoever sees the player across walk in. The two who still stand at the wall have the safe one.
 		StratCue? Clones(StratWorld w)
 		{
 			if (SafeLane(w) is not { } lane)
-			{
 				return null;
-			}
 
 			var start = UtopianStart(w.Position);
 			var way = Eighth(Bearing(Center, start));
@@ -76,9 +73,7 @@ internal static partial class FruStrats
 		static float? HaloSide(StratWorld w) => w.Keep<float>("halo side", static w =>
 		{
 			if (Which(w, 55f, 40150, 40151) is not { } fire)
-			{
 				return null;
-			}
 
 			var small = w.Objects.FindAll(o => o.Id == (fire ? HaloOfLevin : HaloOfFlame) && MathF.Abs(o.At.X - 100f) > 12f);
 			return small.Count == 0 ? null : small[0].At.X > 100f ? 1f : -1f;
@@ -91,8 +86,8 @@ internal static partial class FruStrats
 			return marked.Count == 2 && w.Clock > 64f ? HeavensNorth(na, w.Practice, w.Position, w.PositionOf(marked[0]), w.PositionOf(marked[1])) : null;
 		});
 
-		// The first line goes through the middle from west to east and gets wide. Until it's over everyone waits in the middle of the half
-		// they start in, as in kills: that shows who is marked, and so who has to swap.
+		// The first line goes through the middle from west to east and gets wide. Until it's over everyone waits in the middle of the half they start in, as in kills: that shows who is marked, and so
+		// who has to swap.
 		StratCue? FirstLine(StratWorld w)
 		{
 			var north = Math.Abs(MathF.IEEERemainder(Clock(w.Position), 360f)) < 100f && w.Position != OT;
@@ -110,25 +105,17 @@ internal static partial class FruStrats
 			var mine = ties.FindIndex(t => t.To == w.You.Id);
 			int side, place;
 			if (mine >= 0)
-			{
 				(side, place) = (mine % 2, -1);
-			}
 			else if (ties.Count == 4 && w.Keep("no tether", w => w.Whoever<int>(who =>
 				Array.IndexOf(Array.FindAll(FaithOrder(na), p => !ties.Exists(t => t.To == who(p).Id)), w.Position))) is { } free and >= 0)
-			{
 				(side, place) = (free / 2, free % 2);
-			}
 			else
-			{
 				return null;
-			}
 
 			var round = w.Clock > (side == 0 ? 107.6f : 110.7f) ? 1 : 0;
 			var front = (round * 2) + side;
 			if (ties.Count <= front)
-			{
 				return null;
-			}
 
 			var fire = ties[front].Id == FireTether;
 			return new(side, place < 0 ? mine / 2 == round ? 0 : 1 : fire ? 1 : 2 + place, round, fire);
@@ -157,9 +144,7 @@ internal static partial class FruStrats
 		StratCue? Strike(StratWorld w, bool second)
 		{
 			if (w.Keep("towers", Found) is not { } towers || Which(w, 130f, 40133, 40129) is not { } wide)
-			{
 				return null;
-			}
 
 			var lane = TowerLanes(na, [towers.North, towers.Middle, towers.South]).GetValueOrDefault(w.Position, 1);
 			return new(StrikeSpot(na, w.Position, lane, towers.Side, wide, second), StrikeWords(second, wide)) { Throw = second && !wide ? StrikeThrow(StrikeSpot(na, w.Position, lane, towers.Side, wide, second)) : null };
@@ -168,9 +153,7 @@ internal static partial class FruStrats
 		StratCue? InTower(StratWorld w)
 		{
 			if (w.Keep("towers", Found) is not { } towers)
-			{
 				return null;
-			}
 
 			var tank = IsTank(w.Position);
 			var lane = TowerLanes(na, [towers.North, towers.Middle, towers.South]).GetValueOrDefault(w.Position, 1);
@@ -197,7 +180,7 @@ internal static partial class FruStrats
 			new(Towers, "Line", Phase, 136.3f, 142.35f, w => Strike(w, false)),
 			new(Towers, "After", Phase, 142.35f, 144.5f, w => Strike(w, true)),
 			new(Towers, "Towers", Phase, 144.5f, 147.9f, InTower),
-			StratLive.Idle(Faith, "Back", Phase, 116.4f, 136.3f, static w => IsTank(w.Position) ? null : Near(Off(0f, 4.5f), w.Position)),
+			StratLive.Idle(Faith, "Back", Phase, 116.4f, 136.3f, static w => IsTank(w.Position) ? null : Near(Off(0f, 4.5f), w.Position), "Behind Fatebreaker"),
 		];
 	}
 }

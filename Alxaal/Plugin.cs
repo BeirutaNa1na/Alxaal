@@ -45,11 +45,13 @@ public sealed class Plugin : IDalamudPlugin
 		Svc.Framework.Update += OnUpdate;
 		_events = new GameEvents();
 		PartyPositionChat.Enable();
+		StratReader.Enable();
 	}
 
 	public void Dispose()
 	{
 		PartyPositionChat.Disable();
+		StratReader.Disable();
 		_events.Dispose();
 		Svc.Framework.Update -= OnUpdate;
 		Svc.PluginInterface.UiBuilder.Draw -= OnDraw;

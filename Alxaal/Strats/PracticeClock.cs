@@ -1,19 +1,13 @@
 // Copied from XIVA by Tools/sync_from_xiva.py: change it there.
 namespace Alxaal.Engine;
 
-/// <summary>
-/// Finds the place in a timeline from the casts and abilities seen so far, for a run that starts anywhere in the fight. Nothing in
-/// here knows the game.
-/// </summary>
+// Finds the place in a timeline from the casts and abilities seen so far, for a run that starts anywhere in the fight. Nothing in here knows the game.
 internal sealed class PracticeClock
 {
-	/// <summary>
-	/// A timeline row an enemy action can match. Ability: as it goes off, else as its cast begins. Start: a run begins with this one,
-	/// and none with the action's other rows.
-	/// </summary>
+	// A timeline row an enemy action can match. Ability: as it goes off, else as its cast begins. Start: a run begins with this one, and none with the action's other rows.
 	internal readonly record struct Row(int Index, string Phase, float Time, bool Ability, uint Oid, HashSet<uint> Actions, bool Start = false);
 
-	/// <summary>Something an enemy did. At: seconds on any clock that keeps running.</summary>
+	// Something an enemy did. At: seconds on any clock that keeps running.
 	internal readonly record struct Seen(bool Ability, uint Oid, uint Action, double At);
 
 	// How far off a row an action may come and still belong to it, and how far the clock may be off before it's moved.
@@ -30,8 +24,8 @@ internal sealed class PracticeClock
 	private readonly List<Seen> _seen = [];
 	private readonly Dictionary<(bool Ability, uint Oid, uint Action), double> _last = [];
 
-	// How many actions came when the clock expected them in this phase. It counts for the place the clock is in: small corrections on
-	// the way move the phase's start, and the earlier actions wouldn't fit that one anymore.
+	// How many actions came when the clock expected them in this phase. It counts for the place the clock is in: small corrections on the way move the phase's start, and the earlier actions wouldn't
+	// fit that one anymore.
 	private int _expected;
 	private string? _in;
 
@@ -42,7 +36,7 @@ internal sealed class PracticeClock
 		Clear();
 	}
 
-	/// <summary>A new run.</summary>
+	// A new run.
 	public void Clear()
 	{
 		_seen.Clear();
@@ -50,33 +44,23 @@ internal sealed class PracticeClock
 		(_expected, _in) = (0, null);
 	}
 
-	/// <summary>
-	/// Takes in what an enemy did. Returns the row it belongs to when the clock should move there; null when it's right already, or when
-	/// the action says nothing. Bosses also do things the timeline has no row for, so a place that fits is only left for a better one.
-	/// </summary>
-	/// <param name="phase">The phase the clock is in, or null while the place isn't known.</param>
-	/// <param name="start">When that phase began, on the same clock as the action.</param>
-	/// <param name="last">The row the clock was last set by, or -1.</param>
+	// Takes in what an enemy did. Returns the row it belongs to when the clock should move there; null when it's right already, or when the action says nothing. Bosses also do things the timeline has
+	// no row for, so a place that fits is only left for a better one. phase: The phase the clock is in, or null while the place isn't known. start: When that phase began, on the same clock as the
+	// action. last: The row the clock was last set by, or -1.
 	public Row? Add(Seen seen, string? phase, double start, int last)
 	{
 		var key = (seen.Ability, seen.Oid, seen.Action);
 		var again = _last.TryGetValue(key, out var before) && seen.At - before < Volley;
 		_last[key] = seen.At;
 		if (again || !_rows.Exists(r => Matches(r, seen)))
-		{
 			return null;
-		}
 
 		_seen.Add(seen);
 		if (_in != phase)
-		{
 			(_expected, _in) = (0, phase);
-		}
 
 		if (phase != null && _rows.Exists(r => r.Phase == phase && Matches(r, seen) && Math.Abs(seen.At - start - r.Time) < Close))
-		{
 			_expected++;
-		}
 
 		Row? best = null;
 		var most = 0f;
@@ -84,17 +68,12 @@ internal sealed class PracticeClock
 		foreach (var row in _rows)
 		{
 			if (!Matches(row, seen))
-			{
 				continue;
-			}
 
-			// The row the clock is at wins a draw, then the next one: a run that is slowed down doesn't fit any row's times.
-			// Else the first of the fight.
+			// The row the clock is at wins a draw, then the next one: a run that is slowed down doesn't fit any row's times. Else the first of the fight.
 			float fit = Fit(row.Phase, seen.At - row.Time);
 			if (phase == null ? row.Start : row.Phase == phase && Math.Abs(seen.At - start - row.Time) < Close)
-			{
 				fit += 0.5f;
-			}
 			else if (next && row.Phase == phase && row.Index > last)
 			{
 				fit += 0.25f;
@@ -102,21 +81,15 @@ internal sealed class PracticeClock
 			}
 
 			if (fit > most)
-			{
 				(best, most) = (row, fit);
-			}
 		}
 
 		if (best is not { } found || phase == null)
-		{
 			return best;
-		}
 
 		var ahead = found.Phase == phase ? found.Time - (seen.At - start) : double.NaN;
 		if (Math.Abs(ahead) < Close)
-		{
 			return null;
-		}
 
 		var fits = Fit(found.Phase, seen.At - found.Time);
 		if ((ahead > 0 && ahead < Skip && found.Index > last) || fits > Math.Max(Fit(phase, start), _expected))
@@ -135,9 +108,7 @@ internal sealed class PracticeClock
 		foreach (var seen in _seen)
 		{
 			if (_rows.Exists(r => r.Phase == phase && Matches(r, seen) && Math.Abs(seen.At - start - r.Time) < Fits))
-			{
 				count++;
-			}
 		}
 
 		return count;

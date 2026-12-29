@@ -20,7 +20,7 @@ internal static partial class DmuStrats
 
 	private const string GeneralCasts = "Dmad P1 - General Casts";
 
-	#region Mystery Magic
+	// --- Mystery Magic
 
 	// Ice hits two opposite quarters. Lightning hits every other one of four 10 yalm lanes along a diagonal.
 	private readonly record struct Magic(bool IceNorthEast, bool Ice, float Along, bool Near, bool Lightning)
@@ -28,7 +28,7 @@ internal static partial class DmuStrats
 		public static Magic Pick(Random random, bool ice = true, bool lightning = true) =>
 			new(random.Flip(), ice, random.Flip() ? 45f : 135f, random.Flip(), lightning);
 
-		/// <summary>The same with what isn't true turned around.</summary>
+		// The same with what isn't true turned around.
 		public Magic Lie(bool ice, bool lightning) => this with { IceNorthEast = IceNorthEast != ice, Near = Near != lightning };
 
 		private float IceBearing => IceNorthEast ? 45f : 135f;
@@ -51,13 +51,11 @@ internal static partial class DmuStrats
 			if (Lightning)
 			{
 				foreach (var (from, to) in Lanes())
-				{
 					step.Draw(Line(shown ? StratTone.Shown : StratTone.Lightning, from, to, 5f));
-				}
 			}
 		}
 
-		/// <summary>Splatoon shows what really hits, a lie or not.</summary>
+		// Splatoon shows what really hits, a lie or not.
 		public void Mark(StratStep step)
 		{
 			var magic = this;
@@ -70,13 +68,11 @@ internal static partial class DmuStrats
 				}
 
 				if (magic.Lightning)
-				{
 					m.AddRange(magic.LaneMarks(0x00FFF3));
-				}
 			});
 		}
 
-		/// <summary>The lightning's lanes in one of Splatoon's colors.</summary>
+		// The lightning's lanes in one of Splatoon's colors.
 		public StratMark[] LaneMarks(uint color, float fill = Filled) =>
 			Array.ConvertAll(Lanes(), lane => Strip(color, lane.From, lane.To, 5f, fill));
 
@@ -84,17 +80,14 @@ internal static partial class DmuStrats
 		{
 			var d = at - Center;
 			if (Ice && (MathF.Min(MathF.Abs(d.X), MathF.Abs(d.Y)) < margin || (d.X * d.Y < 0f) == IceNorthEast))
-			{
 				return false;
-			}
 
 			// The hit lanes are 20 apart: how far from the middle of the closest.
 			var across = Vector2.Dot(d, At(Along + 90f, 1f) - Center) - (Near ? 5f : -5f);
 			return !Lightning || MathF.Abs(across - (MathF.Round(across / 20f) * 20f)) > 5f + margin;
 		}
 
-		/// <summary>The safe spot closest to a point.</summary>
-		/// <param name="also">What else the spot has to be safe from.</param>
+		// The safe spot closest to a point. also: What else the spot has to be safe from.
 		public Vector2 Dodge(Vector2 from, Predicate<Vector2>? also = null)
 		{
 			var magic = this;
@@ -125,49 +118,41 @@ internal static partial class DmuStrats
 			_ = step.Layout($"Dmad P1 - False spread {(supports ? "TH" : "DPS")}", (me, m) =>
 			{
 				if (IsSupport(me) != supports)
-				{
 					return;
-				}
 
 				foreach (var on in lie ? (PartyPosition[])[me] : [H1, R1])
-				{
 					m.Add(Band(0x00FF1B, on, 5.5f, 6f, ">>> STACK <<<") with { Fill = 0.5f, Ink = 0x00FF15 });
-				}
 
 				foreach (var p in Everyone)
 				{
 					if (p != me && IsSupport(p) == supports)
-					{
 						m.Add(Ring(0x00FF3A, p, 0f).Led() with { Thick = 5f });
-					}
 				}
 			});
 		}
 	}
 
-	#endregion
-
-	/// <summary>Whoever holds Kefka stands in front of him, the others behind.</summary>
+	// Whoever holds Kefka stands in front of him, the others behind.
 	private static Vector2 BusterSpot(PartyPosition p, bool holds) => holds ? new(100f, 94f)
 		: Of(p, 100, 103, 100, 103, 98, 106, 97, 105, 102, 104, 103, 104, 102, 107, 104, 106);
 
-	/// <summary>Only for the tank who takes it: nobody else needs telling to stay behind.</summary>
+	// Only for the tank who takes it: nobody else needs telling to stay behind.
 	private static string? BusterWords(bool holds) => holds ? "Tankbuster on you" : null;
 
 	private static StratScene BusterScene(Random _)
 	{
 		static StratStep Ruin(string title) => new StratStep(title, static p => BusterSpot(p, p == MT)).Hold(static p => p == MT ? "Tankbuster" : null)
-			.Draw(Kefka(), Fan(StratTone.Danger, Center, 0f, 120f, 28f)).Guide("Ruin", static p => BusterWords(p == MT)).Rest(static p => p != MT);
+			.Draw(Kefka(), Fan(StratTone.Danger, Center, 0f, 120f, 28f)).Guide("Ruin", static p => BusterWords(p == MT));
 
-		var hyper = new StratStep("Hyperdrive", static p => BusterSpot(p, p == OT)).Guide("Hyperdrive", static p => BusterWords(p == OT)).Rest(static p => p != OT);
+		var hyper = new StratStep("Hyperdrive", static p => BusterSpot(p, p == OT)).Guide("Hyperdrive", static p => BusterWords(p == OT));
 		hyper.Hold(static p => p == OT ? "Tankbuster" : null).Draw(Kefka());
 		hyper.AddOn(StratTone.Danger, OT, 5f);
 		return new StratScene("P1 Tankbusters", [Ruin("Revolting Ruin III"), Ruin("Revolting Ruin III, second hit"), hyper]);
 	}
 
-	#region Graven Image 1
+	// --- Graven Image 1
 
-	/// <summary>Northeast and southwest are safe or the other two: the same spots, mirrored. Supports west, DPS east.</summary>
+	// Northeast and southwest are safe or the other two: the same spots, mirrored. Supports west, DPS east.
 	private static Vector2 FireSpot(PartyPosition p, bool stack, bool iceNorthEast)
 	{
 		var at = stack
@@ -176,24 +161,22 @@ internal static partial class DmuStrats
 		return iceNorthEast ? at with { Y = 200f - at.Y } : at;
 	}
 
-	/// <summary>The statue pushes 13 yalms, so those it pushes start that much closer to it.</summary>
+	// The statue pushes 13 yalms, so those it pushes start that much closer to it.
 	private static Vector2 PushStart(Vector2 land)
 	{
 		var at = Statue + (Vector2.Normalize(land - Statue) * (Vector2.Distance(land, Statue) - 13f));
 		return Vector2.Distance(at, Center) > 18f ? Center + (Vector2.Normalize(at - Center) * 18f) : at;
 	}
 
-	/// <summary>The lineup for Wave Cannon, west to east.</summary>
+	// The lineup for Wave Cannon, west to east.
 	private static readonly PartyPosition[] CannonOrder = [H2, H1, OT, MT, M1, M2, R1, R2];
 
 	private static Vector2 CannonLane(PartyPosition p) => new(100f + ((Array.IndexOf(CannonOrder, p) - 3.5f) * 5f), 100f);
 
 	private const float TowerRadius = 4f;
 
-	/// <summary>
-	/// Those Wave Cannon hit step out of the towers: a short way from where they stand, on the side of their trap spot. That spot itself
-	/// was in a tower in 23 of 30 recorded pulls for the supports. The whole ring of the mark is clear of the towers.
-	/// </summary>
+	// Those Wave Cannon hit step out of the towers: a short way from where they stand, on the side of their trap spot. That spot itself was in a tower in 23 of 30 recorded pulls for the supports. The
+	// whole ring of the mark is clear of the towers.
 	private static Vector2 CannonWait(PartyPosition p, Vector2 from, List<Vector2> towers)
 	{
 		var trap = FirstTrapSpot(p, false);
@@ -205,16 +188,14 @@ internal static partial class DmuStrats
 				var at = Center + new Vector2(x, y);
 				var cost = Vector2.Distance(at, from) + (0.35f * Vector2.Distance(at, trap));
 				if (cost < least && Vector2.Distance(at, Center) < 18f && towers.TrueForAll(t => Vector2.Distance(t, at) > TowerRadius + 1.4f))
-				{
 					(best, least) = (at, cost);
-				}
 			}
 		}
 
 		return best;
 	}
 
-	/// <summary>Where to stand in your tower: its middle, or as close to it as is well out of the towers next to it.</summary>
+	// Where to stand in your tower: its middle, or as close to it as is well out of the towers next to it.
 	private static Vector2 TowerSpot(Vector2 own, List<Vector2> towers) =>
 		StratMap.Nearest(own, at => Vector2.Distance(at, own) <= TowerRadius - 0.8f
 			&& towers.TrueForAll(t => t == own || Vector2.Distance(t, at) >= TowerRadius + 0.6f), 19.5f);
@@ -222,7 +203,7 @@ internal static partial class DmuStrats
 	// The first trap: supports west and DPS east, with the trap outside of the group.
 	private static Vector2 FirstTrapSpot(PartyPosition p, bool trap) => new(100f + ((IsSupport(p) ? -1f : 1f) * (trap ? 9f : 6f)), 100f);
 
-	/// <summary>Where the trap throws those next to whoever has it.</summary>
+	// Where the trap throws those next to whoever has it.
 	private static Vector2 TrapThrow(Vector2 holder, Vector2 group) => Push(holder, group, 14f);
 
 	private static string TrapWords(bool trap) => trap ? "Trap on you: outside" : "Get knocked by the trap";
@@ -257,9 +238,7 @@ internal static partial class DmuStrats
 		push.Layout("Dmad P1 - knockback tether", (me, m) =>
 		{
 			if (Tethered(me))
-			{
 				m.Add(Ring(0xE800FF, Statue, 0f).Led() with { HeadTo = true, Thick = 4f });
-			}
 		});
 		ice.Mark(push);
 		FireMarks(push, stack, fireLie);
@@ -271,15 +250,11 @@ internal static partial class DmuStrats
 		ice.Mark(hit);
 		FireMarks(hit, stack, fireLie);
 		if (stack)
-		{
 			hit.Draw(Circle(StratTone.Stack, Land(H1), 6f), Circle(StratTone.Stack, Land(R1), 6f));
-		}
 		else
 		{
 			foreach (var p in Everyone)
-			{
 				hit.AddOn(StratTone.Fire, p, 5f);
-			}
 		}
 
 		// The script's line, west to east; two supports and two DPS are hit, the others take the towers that appear in those lanes.
@@ -302,15 +277,11 @@ internal static partial class DmuStrats
 		var free = Array.FindAll(order, p => !lasers.Contains(p));
 		var hitOnes = Array.FindAll(order, p => lasers.Contains(p));
 		for (var i = 0; i < 4; i++)
-		{
 			towers[free[i]] = CannonLane(hitOnes[i]);
-		}
 
 		cannon.Hold(p => lasers.Contains(p) ? "Hit by Wave Cannon" : "Not hit");
 		foreach (var p in hitOnes)
-		{
 			cannon.Draw(Line(StratTone.Danger, Statue, Statue + (Vector2.Normalize(CannonLane(p) - Statue) * 70f), 3f));
-		}
 
 		var take = new StratStep("Towers", p => towers.TryGetValue(p, out var tower) ? tower : CannonWait(p, CannonLane(p), [.. towers.Values]));
 		take.Guide("Towers", p => towers.ContainsKey(p) ? null : "Stay out of the towers");
@@ -323,14 +294,10 @@ internal static partial class DmuStrats
 				m.Add(Goal(tower, "Tower"));
 			}
 			else
-			{
 				m.Add(Banner("BAIT Wave Cannon, do not soak"));
-			}
 		});
 		foreach (var tower in towers.Values)
-		{
 			take.Draw(Circle(StratTone.Tower, tower, 4f));
-		}
 
 		// Confetti: one support and one DPS hold it and knock their own four across.
 		PartyPosition[] traps = [s[random.Next(4)], d[random.Next(4)]];
@@ -366,15 +333,13 @@ internal static partial class DmuStrats
 				m.Add(Band(mine ? 0xFBFF00u : 0x0AFF00u, p, 5.5f, 6f, mine ? "!!! Knock Trap ON YOU !!!!" : "Knock Trap")
 					with { Fill = 0.5f, Thick = 2.5f, Ink = 0xFFFF00, Paper = 0xF000FF, Dim = 0.59f, Size = 1.25f });
 				if (!mine && Vector2.Distance(step.Spots[p], step.Spots[me]) <= 6f)
-				{
 					m.Add(Ring(0x0AFF00, p, 0f).Led() with { HeadTo = true });
-				}
 			}
 		});
 	}
 
-	// Ice and lightning at once, each true or a lie. Everyone goes to the closest safe spot, from the middle or from where they
-	// were. Stand: what is written in the chat. NearBoss: the safe spot closest to Kefka that is in reach.
+	// Ice and lightning at once, each true or a lie. Everyone goes to the closest safe spot, from the middle or from where they were. Stand: what is written in the chat. NearBoss: the safe spot
+	// closest to Kefka that is in reach.
 	private static StratStep MagicStep(Random random, string title = "Ice and lightning", Func<bool, bool, string>? stand = null)
 	{
 		var (iceLie, lightningLie) = (random.Flip(), random.Flip());
@@ -385,28 +350,22 @@ internal static partial class DmuStrats
 		magic.Draw(step);
 		magic.Mark(step);
 		if (stand is not null)
-		{
 			_ = step.Script(Scripts + "P4_Debuff_Reminder", (_, m) => m.Add(Chat(stand(iceLie, lightningLie), 0xFA89B6)));
-		}
 
 		return step;
 	}
 
-	#endregion
+	// --- Graven Image 2
 
-	#region Graven Image 2
-
-	/// <summary>North for the first shared puddles, on the side without ice, and south for the second. NA drops them further out.</summary>
+	// North for the first shared puddles, on the side without ice, and south for the second. NA drops them further out.
 	private static Vector2 GravitasSpot(bool na, bool second, bool? iceNorthEast) => second ? new(100f, na ? 112f : 110f)
 		: new(iceNorthEast switch { true => 99f, false => 101f, _ => 100f }, na ? 88f : 90f);
 
-	/// <summary>Where the puddles lie after that.</summary>
+	// Where the puddles lie after that.
 	private static Vector2 PuddleAt(bool na, bool south) => Center + new Vector2(0f, (na ? 12f : 11f) * (south ? 1f : -1f));
 
-	/// <summary>
-	/// Where the spreads go; the others wait in the middle. Everyone keeps their side of Kefka: he faces north for the first and south
-	/// for the second, where the party stacked, so west and east trade places.
-	/// </summary>
+	// Where the spreads go; the others wait in the middle. Everyone keeps their side of Kefka: he faces north for the first and south for the second, where the party stacked, so west and east trade
+	// places.
 	private static Vector2 VitrophyreSpot(PartyPosition p, bool second, bool spreads) => !spreads
 		? new Vector2(100f, second ? 100f : 105f)
 		: second ? Of(p, 92, 100, 108, 100, 88, 108, 112, 108, 92, 100, 108, 100, 88, 108, 112, 108)
@@ -414,21 +373,18 @@ internal static partial class DmuStrats
 
 	private static Vector2 CleaveSpot(bool east, bool holds) => new(east ? 97f : 103f, holds ? 97f : 104f);
 
-	/// <summary>The second half room hit: supports already north and DPS south, where the trap comes next (so in the recorded pulls, EU and NA).</summary>
+	// The second half room hit: supports already north and DPS south, where the trap comes next (so in the recorded pulls, EU and NA).
 	private static Vector2 SecondCleaveSpot(bool na, PartyPosition p, bool east) =>
 		na ? new(east ? 97f : 103f, IsSupport(p) ? 96f : 104f) : SecondTrapSpot(false, p, east, false);
 
-	/// <summary>
-	/// The second trap: supports north, DPS south. EU stays on the side the statue leaves alone, NA goes back to the line between the
-	/// puddles once it has hit (13 of 16 NA pulls, 1 of 12 EU ones).
-	/// </summary>
+	// The second trap: supports north, DPS south. EU stays on the side the statue leaves alone, NA goes back to the line between the puddles once it has hit (13 of 16 NA pulls, 1 of 12 EU ones).
 	private static Vector2 SecondTrapSpot(bool na, PartyPosition p, bool east, bool trap)
 	{
 		var way = IsSupport(p) ? -1f : 1f;
 		return Center + (na ? new Vector2(0f, way * (trap ? 5.5f : 4f)) : new Vector2(east ? -1f : 1f, way) * (trap ? 6f : 4.5f));
 	}
 
-	/// <summary>The trap throws supports south and DPS north into the puddles; the two who had it stay behind and take the other side.</summary>
+	// The trap throws supports south and DPS north into the puddles; the two who had it stay behind and take the other side.
 	private static Vector2 SoakSpot(bool na, PartyPosition p, bool trap) => Center + new Vector2(0f, (na ? 10f : 8f) * (IsSupport(p) != trap ? 1f : -1f));
 
 	private static Vector2 SecondRuinSpot(bool holds) => new(100f, holds ? 97f : 108f);
@@ -463,20 +419,14 @@ internal static partial class DmuStrats
 			foreach (var p in Everyone)
 			{
 				if (Spreads(p, second))
-				{
 					step.Tether(new Vector2(126f, 41.5f), p, StratTone.Spread);
-				}
 				else
-				{
 					step.Tether(new Vector2(102.5f, 27f), p, StratTone.Stack);
-				}
 			}
 
 			step.Draw(Circle(StratTone.Stack, at, 5f));
 			if (second)
-			{
 				step.Draw(Circle(StratTone.Tower, PuddleAt(na, false), 6f, "Puddles"));
-			}
 
 			return step.Layout(Tethers, (me, m) => m.Add(Spreads(me, second)
 				? Ring(0xFFFC9B, me, 5f, "AOE tether on YOU") with { Fill = 0.15f, Ink = 0xFFFD00 }
@@ -490,24 +440,18 @@ internal static partial class DmuStrats
 			step.Hold(p => Spreads(p, second) ? "Tether for Vitrophyre (AoE)" : "Nothing");
 			step.Draw(Circle(StratTone.Tower, PuddleAt(na, false), 6f, "Puddles"));
 			if (second)
-			{
 				step.Draw(Circle(StratTone.Tower, PuddleAt(na, true), 6f, "Puddles"));
-			}
 
 			foreach (var p in Everyone)
 			{
 				if (Spreads(p, second))
-				{
 					step.AddOn(StratTone.Spread, p, 5f);
-				}
 			}
 
 			return step.Layout(Tethers, (me, m) =>
 			{
 				if (Spreads(me, second))
-				{
 					m.Add(Ring(0xFF9B9B, me, 5f, "<<< GO AWAY >>>AOE tether on YOU") with { Fill = 0.15f, Ink = 0xFF0000 });
-				}
 				else
 				{
 					m.Add(Words(me, "^^^ Return to middle ^^^"));
@@ -524,7 +468,7 @@ internal static partial class DmuStrats
 				.Layout(GeneralCasts, (_, m) => m.Add(Strip(0xFF0000, new(x, 27f), new(x, 127f), 10f)));
 		}
 
-		var ruin = new StratStep("Revolting Ruin III", static p => SecondRuinSpot(p == MT)).Guide("Ruin", static p => BusterWords(p == MT)).Rest(static p => p != MT);
+		var ruin = new StratStep("Revolting Ruin III", static p => SecondRuinSpot(p == MT)).Guide("Ruin", static p => BusterWords(p == MT));
 		ruin.Hold(static p => p == MT ? "Tankbuster" : null).Draw(Fan(StratTone.Danger, Center, 0f, 120f, 28f), Kefka());
 
 		PartyPosition[] traps = [random.Shuffled(MT, OT, H1, H2)[0], random.Shuffled(M1, M2, R1, R2)[0]];
@@ -540,28 +484,24 @@ internal static partial class DmuStrats
 			.Case("Trap", p => traps.Contains(p) ? "On you" : "Not on you");
 	}
 
-	#endregion
-
-	#region Tele-trouncing
+	// --- Tele-trouncing
 
 	private static readonly string[] Compass4 = ["North", "East", "South", "West"];
 	private static readonly string[] Compass8 = ["North", "Northeast", "East", "Southeast", "South", "Southwest", "West", "Northwest"];
 	private static readonly string[] Arrows = ["↑", "→", "↓", "←"];
 
-	/// <summary>The trap after the arrows: supports northwest, DPS southeast.</summary>
+	// The trap after the arrows: supports northwest, DPS southeast.
 	private static Vector2 ArrowTrapSpot(PartyPosition p, bool trap) => Center + (new Vector2(1f, 1f) * (IsSupport(p) ? -1f : 1f) * (trap ? 6f : 4f));
 
 	// The arrows N, E, S, W. The second row: the one of two different arrows that goes in the corner.
 	private static readonly uint[] SideArrows = [4876, 4878, 4877, 4879];
 	private static readonly uint[] CornerArrows = [5079, 5081, 5080, 5082];
 
-	/// <summary>Whether an arrow goes in the corner where its side meets the one of the player's other arrow.</summary>
+	// Whether an arrow goes in the corner where its side meets the one of the player's other arrow.
 	private static bool InCorner(int arrow, int with) => arrow == (with + 1) % 4;
 
-	/// <summary>
-	/// Where a player drops an arrow. Clockwise box: north arrows run up the west side, east ones along the north. The same twice: the
-	/// two places in the middle of its side. Two that meet in a corner: one in it, the other just before it.
-	/// </summary>
+	// Where a player drops an arrow. Clockwise box: north arrows run up the west side, east ones along the north. The same twice: the two places in the middle of its side. Two that meet in a corner:
+	// one in it, the other just before it.
 	private static Vector2 ArrowSpot((int First, int Second) pair, bool second)
 	{
 		var (arrow, with) = second ? (pair.Second, pair.First) : (pair.First, pair.Second);
@@ -603,9 +543,7 @@ internal static partial class DmuStrats
 				var (a, b) = has[p];
 				step.Has[p] = second ? $"{Compass4[b]} arrow" : $"{Compass4[a]}, then {Compass4[b].ToLowerInvariant()}";
 				if (!second)
-				{
 					step.Give(p, InCorner(a, b) ? CornerArrows[a] : SideArrows[a], 8);
-				}
 
 				step.Give(p, InCorner(b, a) ? CornerArrows[b] : SideArrows[b], second ? 3 : 11);
 				step.Draw(Arrow(StratTone.Tether, step.Spots[p], step.Spots[p] + ((At((second ? b : a) * 90f, 1f) - Center) * 5f)));
@@ -615,9 +553,7 @@ internal static partial class DmuStrats
 			{
 				m.Add(Spot(has[me], second).Led() with { Color = Attention });
 				if (!second)
-				{
 					m.Add(Spot(has[me], true));
-				}
 			});
 		}
 
@@ -628,9 +564,7 @@ internal static partial class DmuStrats
 			.Case("Trap", p => traps.Contains(p) ? "On you" : "Not on you");
 	}
 
-	#endregion
-
-	#region Graven Image 3
+	// --- Graven Image 3
 
 	private static Vector2 BoxSpot(PartyPosition p) => Of(p, 100, 92, 92, 100, 100, 116, 116, 100, 100, 108, 108, 100, 100, 84, 84, 100);
 
@@ -643,14 +577,11 @@ internal static partial class DmuStrats
 		_ => Of(p, 89.6f, 96.2f, 96f, 90f, 97.7f, 116.7f, 116.8f, 97.6f, 96.9f, 102.9f, 102.6f, 97.1f, 83.2f, 102.4f, 102.7f, 83.2f),
 	};
 
-	/// <summary>
-	/// The same a step into the safe part. Northwest: the lanes go from there to the southeast. Other: the lightning is in the
-	/// other two of the four lanes.
-	/// </summary>
+	// The same a step into the safe part. Northwest: the lanes go from there to the southeast. Other: the lightning is in the other two of the four lanes.
 	private static Vector2 WakeSpot(PartyPosition p, bool stack, bool northwest, bool other = false) =>
 		StratMap.Nearest(WakeSpotEdge(p, stack, northwest), at => ClearOfWake(at, northwest, other, 0.94f), 19f);
 
-	/// <summary>Whether a place is at least this far next to the lightning's lanes, which are 10 yalms wide.</summary>
+	// Whether a place is at least this far next to the lightning's lanes, which are 10 yalms wide.
 	private static bool ClearOfWake(Vector2 at, bool northwest, bool other, float margin)
 	{
 		float[] lanes = (northwest, other) switch
@@ -663,12 +594,8 @@ internal static partial class DmuStrats
 		return !Array.Exists(lanes, lane => MathF.Abs((northwest ? at.X - at.Y : at.X + at.Y) - lane) < (5f + margin) * MathF.Sqrt(2f));
 	}
 
-	/// <summary>
-	/// The spread in EU, and of AsuMech's party in both regions. Melee and tanks near Kefka, ranged and healers on a side each at the
-	/// wall; in EU those whose group the arrows carried go one side further clockwise. Everyone makes way for the lightning and for those
-	/// placed before them.
-	/// </summary>
-	/// <param name="supportsSent">Whether supports or DPS were confused. Null: not known.</param>
+	// The spread in EU, and of AsuMech's party in both regions. Melee and tanks near Kefka, ranged and healers on a side each at the wall; in EU those whose group the arrows carried go one side
+	// further clockwise. Everyone makes way for the lightning and for those placed before them. supportsSent: Whether supports or DPS were confused. Null: not known.
 	private static Vector2 WakeSpread(bool na, PartyPosition p, bool northwest, bool other, bool? supportsSent)
 	{
 		const float Apart = 6f;
@@ -679,9 +606,7 @@ internal static partial class DmuStrats
 			foreach (var one in taken.Values)
 			{
 				if (Vector2.Distance(one, at) < Apart)
-				{
 					return false;
-				}
 			}
 
 			return ClearOfWake(at, northwest, other, 1.5f);
@@ -708,27 +633,18 @@ internal static partial class DmuStrats
 				: one switch { M1 => new Vector2(-5f, -5f), M2 => new(5f, -5f), OT => new(5f, 5f), _ => new(-5f, 5f) });
 			var at = StratMap.Nearest(place, Free);
 			if (Vector2.Distance(at, place) <= Aside)
-			{
 				taken[one] = at;
-			}
 			else
-			{
 				left.Add(one);
-			}
 		}
 
 		foreach (var one in left)
-		{
 			taken[one] = StratMap.Nearest(Center, Free);
-		}
 
 		return taken[p];
 	}
 
-	/// <summary>
-	/// Where AsuMech's party stacks instead: supports southeast and DPS northwest, in its LPDU version south and north. In lightning
-	/// they go a little to the side, else further out.
-	/// </summary>
+	// Where AsuMech's party stacks instead: supports southeast and DPS northwest, in its LPDU version south and north. In lightning they go a little to the side, else further out.
 	private static Vector2 PracticeWakeStack(bool na, PartyPosition p, bool northwest, bool other)
 	{
 		var way = Vector2.Normalize(na ? new Vector2(1f, 1f) : new Vector2(0f, 1f)) * (IsSupport(p) ? 1f : -1f);
@@ -738,15 +654,11 @@ internal static partial class DmuStrats
 		foreach (var sign in (float[])[1f, -1f])
 		{
 			for (var far = 1f; far <= 4f; far++)
-			{
 				spots.Add((way * first) + (side * (far * sign)));
-			}
 		}
 
 		for (var away = first + 1f; away <= 17f; away += 0.5f)
-		{
 			spots.Add(way * away);
-		}
 
 		var clear = spots.FindIndex(at => ClearOfWake(Center + at, northwest, other, 2f));
 		return Center + spots[Math.Max(clear, 0)];
@@ -764,19 +676,17 @@ internal static partial class DmuStrats
 			box.Give(p, Confused(p) ? ConfusedStatus : SleepStatus, 10);
 		}
 
-		var carried = new StratStep("The arrows carry the confused", p => Confused(p) ? At(Bearing(Center, BoxSpot(p)) + 90f, 12f) : BoxSpot(p)).Rest();
+		var carried = new StratStep("The arrows carry the confused", p => Confused(p) ? At(Bearing(Center, BoxSpot(p)) + 90f, 12f) : BoxSpot(p));
 		carried.Hold(p => Confused(p) ? "Confused" : "Asleep");
 		foreach (var p in Everyone)
 		{
 			carried.Give(p, Confused(p) ? ConfusedStatus : SleepStatus, 5);
 			if (Confused(p))
-			{
 				carried.Draw(Arrow(StratTone.Fire, BoxSpot(p), carried.Spots[p]));
-			}
 		}
 
-		// Two lanes from northwest to southeast, or from northeast to southwest. The script's spots are right at a lane's edge (and not those of EU's spread):
-		// the players stand a step into the safe part, so the map shows which side that is.
+		// Two lanes from northwest to southeast, or from northeast to southwest. The script's spots are right at a lane's edge (and not those of EU's spread): the players stand a step into the safe
+		// part, so the map shows which side that is.
 		var northwest = random.Flip();
 		var stack = random.Flip();
 		var fireLie = random.Flip();
@@ -788,20 +698,14 @@ internal static partial class DmuStrats
 		var end = new StratStep($"Gaze, lightning, {(stack ? "stacks" : "spread")}", p => !na && !stack ? WakeSpread(na, p, northwest, false, supportsConfused) : WakeSpot(p, stack, northwest))
 			.Guide("End", stack ? "Stack" : "Spread");
 		foreach (var (from, to) in lanes)
-		{
 			end.Draw(Line(StratTone.Lightning, from, to, 5f));
-		}
 
 		if (stack)
-		{
 			end.Draw(Circle(StratTone.Stack, end.Spots[H1], 6f), Circle(StratTone.Stack, end.Spots[R1], 6f));
-		}
 		else
 		{
 			foreach (var p in Everyone)
-			{
 				end.AddOn(StratTone.Fire, p, 5f);
-			}
 		}
 
 		// The heads are off the map: the eye is at its edge, on the way there.
@@ -817,9 +721,7 @@ internal static partial class DmuStrats
 		end.Layout(GeneralCasts, (_, m) =>
 		{
 			foreach (var (from, to) in lanes)
-			{
 				m.Add(Strip(0x00FFF3, from, to, 5f));
-			}
 		});
 		end.Script(Scripts + "P1_Graven3_FinalSpread", (me, m) =>
 		{
@@ -832,6 +734,4 @@ internal static partial class DmuStrats
 			.Case("Fire", $"{(stack ? "Stacks" : "Spread")} ({(fireLie ? "shown as the other" : "as shown")})")
 			.Case("Lightning", northwest ? "Northwest to southeast" : "Northeast to southwest");
 	}
-
-	#endregion
 }

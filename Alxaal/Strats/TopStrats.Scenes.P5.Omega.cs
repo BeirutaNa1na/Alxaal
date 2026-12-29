@@ -13,20 +13,17 @@ internal static partial class TopStrats
 {
 	// Both regions go to Omega-M's wall for sword and staff; the script's own spot is the one next to Omega-F.
 	private static ScriptValuesWant OmegaDodges() =>
-		Want("P5 Dynamis Omega", "P5_Dynamis_Omega_Safe_Guide", "P5_Dynamis_Omega_Safe_Guide.cs", "Sword and staff: at the wall next to Omega-M",
+		Want("P5 Dynamis Omega", "P5_Dynamis_Omega_Safe_Guide", "Sword and staff: at the wall next to Omega-M",
 			new JObject { ["SwordStaffSpot"] = 1 });
 
-	// The safe cardinal between the cones on Omega-F's side, and the opposite one on Omega-M's. Female: where she stands, he is
-	// opposite. Vertical: the cones go north and south.
+	// The safe cardinal between the cones on Omega-F's side, and the opposite one on Omega-M's. Female: where she stands, he is opposite. Vertical: the cones go north and south.
 	private static float OmegaSafe(float female, bool sword, bool staff, bool vertical)
 	{
 		var toward = sword && !staff ? female : female + 180f;
 		foreach (var side in (float[])[-45f, 45f])
 		{
 			if (MathF.Round((toward + side) / 90f) % 2f == 0f != vertical)
-			{
 				return (toward + side + 360f) % 360f;
-			}
 		}
 
 		return toward;
@@ -59,9 +56,7 @@ internal static partial class TopStrats
 		Vector2 ScriptSpot(int set)
 		{
 			if (Staff(set))
-			{
 				return At(Safe(set), Sword(set) ? 19f : 10f);
-			}
 
 			var toward = Sword(set) ? females[set] : females[set] + 180f;
 			var off = (((toward - Safe(set)) % 360f) + 540f) % 360f - 180f;
@@ -82,27 +77,19 @@ internal static partial class TopStrats
 			Vector2 Beside(Vector2 at, float bearing, float yalms) => at + (At(bearing, yalms) - Center);
 			step.Draw(Sword(set) ? Circle(StratTone.Danger, male, 10f) : Donut(StratTone.Danger, male, 10f, 40f));
 			if (Staff(set))
-			{
 				step.Draw(Line(StratTone.Danger, At(axis, 30f), At(axis + 180f, 30f), 5f), Line(StratTone.Danger, Beside(female, axis + 90f, 30f), Beside(female, axis - 90f, 30f), 5f));
-			}
 			else
 			{
 				foreach (var side in (float[])[90f, -90f])
-				{
 					step.Draw(Line(StratTone.Danger, Beside(At(axis, 30f), axis + side, 16f), Beside(At(axis + 180f, 30f), axis + side, 16f), 12f));
-				}
 			}
 
 			foreach (var half in (float[])[0f, 180f])
-			{
 				step.Draw(Fan(StratTone.Cone, Center, half + (Vertical(set) ? 0f : 90f), 120f, 20f));
-			}
 
 			step.Draw(Marker(StratTone.Boss, male, "M"), Marker(StratTone.Boss, female, "F"), Marker(StratTone.Boss, Center, "Final"));
 			if (set == 0)
-			{
 				step.Draw(Marker(StratTone.Shown, At(females[1] + 180f, 10f), "M"), Marker(StratTone.Shown, At(females[1], 10f), "F"));
-			}
 
 			step.Layout($"P5 D3 - M/F {(set == 0 ? "1st" : "2nd")} clones attacks", (_, m) =>
 			{
@@ -115,16 +102,12 @@ internal static partial class TopStrats
 				}
 
 				foreach (var side in (float[])[90f, -90f])
-				{
 					m.Add(Strip(0xFF0000, Beside(At(axis, 50f), axis + side, 16f), Beside(At(axis + 180f, 30f), axis + side, 16f), 12f, 0.39f));
-				}
 			});
 			step.Layout("P5 D3 Diffuse Wave Cannon", (_, m) =>
 			{
 				foreach (var half in (float[])[0f, 180f])
-				{
 					m.Add(Wedge(0xFF0000, Center, half + (Vertical(set) ? 0f : 90f), 120f, 20f));
-				}
 			});
 			step.Script(Scripts + "P5_Dynamis_Omega_Safe_Guide", (me, m) =>
 			{
@@ -133,9 +116,7 @@ internal static partial class TopStrats
 				m.Add(Words(me, text, 0xFFFFFF, 3f) with { Dim = 0.59f });
 				m.Add(Ring(Attention, ScriptSpot(set), 0.5f).Led() with { Thick = 12f, Fill = 1f });
 				if (set == 0)
-				{
 					m.Add(Ring(Attention, ScriptSpot(1), 0.5f) with { Thick = 12f, Fill = 1f });
-				}
 			});
 			steps.Add(step);
 		}
@@ -146,7 +127,7 @@ internal static partial class TopStrats
 			.Case("First cones", front ? "North and south" : "East and west");
 	}
 
-	#region Hello, World
+	// --- Hello, World
 
 	private enum OmegaRole : byte
 	{
@@ -175,7 +156,7 @@ internal static partial class TopStrats
 		_ => second ? new(19f, 0f) : new(0.2f, 19f),
 	};
 
-	/// <summary>Where to go in a round. Mirror: the first round with the monitors in the east. Beetle: where it is, for the second.</summary>
+	// Where to go in a round. Mirror: the first round with the monitors in the east. Beetle: where it is, for the second.
 	private static Vector2 OmegaWorldSpot(OmegaRole role, bool second, bool mirror, float beetle)
 	{
 		var spot = OmegaSpot(role, second);
@@ -222,7 +203,7 @@ internal static partial class TopStrats
 			values[$"Spread{set}BaitFar2Marker"] = 3;
 		}
 
-		return Want("P5 Omega: Hello, World", "P5_Dynamis_Omega_Hello_World", "P5_Dynamis_Omega_Hello_World.cs", "Binds take monitors and tethers, 1 and 4 distant world, 2 and 3 near world",
+		return Want("P5 Omega: Hello, World", "P5_Dynamis_Omega_Hello_World", "Binds take monitors and tethers, 1 and 4 distant world, 2 and 3 near world",
 			values, "Goes by the party's auto markers.") with
 		{ Moves = [.. moves] };
 
@@ -256,9 +237,7 @@ internal static partial class TopStrats
 			var second = step != spread;
 			step.Hold(p => OmegaNames[(int)Role(p, second)]);
 			if (!second)
-			{
 				step.Give(players[0], InLine[0]).Give(players[0], NearWorld, 1).Give(players[1], InLine[0]).Give(players[1], DistantWorld, 1);
-			}
 
 			var left2 = step == spread ? 18 : step == tethers ? 10 : 1;
 			step.Give(players[2], InLine[1]).Give(players[2], NearWorld, left2).Give(players[3], InLine[1]).Give(players[3], DistantWorld, left2);
@@ -272,9 +251,7 @@ internal static partial class TopStrats
 			step.Script(Scripts + "P5_Dynamis_Omega_Hello_World", (me, m) =>
 			{
 				if (!second)
-				{
 					m.Add(Separator());
-				}
 
 				m.Add(Goal(Spot(Role(me, second), second), 0.5f));
 			});
@@ -292,9 +269,7 @@ internal static partial class TopStrats
 			m.Add(WorldSpot(Off(18.18f * side, 3.68f), "NEAR BAITER", 0xB6B900, 0xADB400, 0));
 			m.Add(WorldSpot(Off(18f * side, -2.56f), "NEAR BAITER", 0xB6B900, 0xADB400, 0));
 			foreach (var z in (float[])[-9f, 9f])
-			{
 				m.Add(WorldSpot(Off(-9f * side, z), "MONITOR BAITER", 0xFF0000, 0xFF0000, 0));
-			}
 
 			m.Add(Separator());
 		});
@@ -307,9 +282,7 @@ internal static partial class TopStrats
 			{
 				step.Tether(boss, p);
 				if (step == end)
-				{
 					step.AddOn(StratTone.Danger, p, 15f);
-				}
 			}
 
 			step.Layout("P5 D3 Final spots 2 Sausage", (_, m) =>
@@ -334,6 +307,4 @@ internal static partial class TopStrats
 
 		static StratMark Separator() => Strip(0xFFFFFF, Off(0f, -20f), Off(0f, 20f)) with { Thick = 5f, Text = "MONITOR BAITER", Ink = 0, Paper = 0xFF0000, Dim = 1f };
 	}
-
-	#endregion
 }

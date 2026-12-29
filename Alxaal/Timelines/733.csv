@@ -1,0 +1,78 @@
+Phase,Name,Watch,OID,Arg,Time
+P1,Combat starts,CombatStart,0x1FDF,,0.0
+P1,Twister,CastStart,0x1FDF,9898,11.0
+P1,Fireball,Ability,0x1FDF,9900,16.2
+P1,Death Sentence,CastStart,0x1FDF,9897,20.3
+P1,Generate,CastStart,0x1FDF,9902,41.6
+P1,Death Sentence,CastStart,0x1FDF,9897,55.8
+P1,Twister (late second push),CastStart,0x1FDF,9898,68.4
+P1,Fireball,Ability,0x1FDF,9900,90.8
+P1,Death Sentence,CastStart,0x1FDF,9897,96.0
+P1,Twister,CastStart,0x1FDF,9898,111.3
+P1,Twintania disappears,Untargetable,0x1FDF,,126.5
+P2,Dalamud Dive,Ability,0x1FE1,9921,0.0
+P2,Nael Deus Darnus appears,Targetable,0x1FE1,,2.0
+P2,Bahamut's Claw,Ability,0x1FE1,9909,2.2
+P2,Bahamut's Favor,CastStart,0x1FE1,9922,8.3
+P2,Bahamut's Claw,Ability,0x1FE1,9909,38.8
+P2,Bahamut's Claw,Ability,0x1FE1,9909,75.1
+P2,Raven Dive,Ability,0x1FE1,9918,86.3
+P2,Ravensbeak,CastStart,0x1FE1,9910,110.5
+P2,Nael Deus Darnus disappears,Untargetable,0x1FE1,,116.6
+P3,Bahamut Prime appears,Targetable,0x1FE8,,0.0
+P3,Flatten,CastStart,0x1FE8,9941,10.3
+P3,Quickmarch Trio,CastStart,0x1FE8,9954,17.4
+P3,Bahamut Prime disappears,Untargetable,0x1FE8,,23.5
+P3,Megaflare Dive,CastStart,0x1FE8,9953,25.8
+P3,Bahamut Prime appears,Targetable,0x1FE8,,35.0
+P3,Flatten,CastStart,0x1FE8,9941,50.4
+P3,Blackfire Trio,CastStart,0x1FE8,9955,58.6
+P3,Bahamut Prime disappears,Untargetable,0x1FE8,,64.6
+P3,Megaflare Dive,CastStart,0x1FE8,9953,67.0
+P3,Bahamut Prime appears,Targetable,0x1FE8,,81.2
+P3,Gigaflare,CastStart,0x1FE8,9942,81.3
+P3,Fellruin Trio,CastStart,0x1FE8,9956,109.8
+P3,Bahamut Prime disappears,Untargetable,0x1FE8,,115.8
+P3,Aetheric Profusion,CastStart,0x1FDF,9905,125.2
+P3,Gigaflare,CastStart,0x1FE8,9942,132.4
+P3,Flatten,CastStart,0x1FE8,9941,148.9
+P3,Heavensfall Trio,CastStart,0x1FE8,9957,162.2
+P3,Bahamut Prime disappears,Untargetable,0x1FE8,,168.2
+P3,Megaflare Dive,CastStart,0x1FE8,9953,170.6
+P3,Heavensfall,CastStart,0x1FE1,9911,177.1
+P3,Bahamut Prime appears,Targetable,0x1FE8,,195.9
+P3,Gigaflare,CastStart,0x1FE8,9942,195.9
+P3,Tenstrike Trio,CastStart,0x1FE8,9958,223.5
+P3,Bahamut Prime disappears,Untargetable,0x1FE8,,229.5
+P3,Generate,CastStart,0x1FDF,9902,231.8
+P3,Generate,CastStart,0x1FDF,9902,236.0
+P3,Bahamut Prime appears,Targetable,0x1FE8,,248.9
+P3,Gigaflare,CastStart,0x1FE8,9942,256.1
+P3,Flatten,CastStart,0x1FE8,9941,269.2
+P3,Grand Octet,CastStart,0x1FE8,9959,280.5
+P3,Bahamut Prime disappears,Untargetable,0x1FE8,,286.5
+P3,Lunar Dive,CastStart,0x1FE1,9923,292.9
+P3,Megaflare Dive,CastStart,0x1FE8,9953,310.1
+P3,Twisting Dive,CastStart,0x1FDF,9906,319.1
+P4,Twintania appears,Targetable,0x1FDF,,1.4
+P4,Generate,CastStart,0x1FDF,9902,18.7
+P4,Twister,CastStart,0x1FDF,9898,23.9
+P4,Twister,CastStart,0x1FDF,9898,41.1
+P4,Megaflare,CastStart,0x1FE1,9914,49.1
+P4,Death Sentence,CastStart,0x1FDF,9897,58.2
+P4,Generate,CastStart,0x1FDF,9902,81.5
+P4,Nael Deus Darnus dies,Untargetable,0x1FE1,,93.5
+P5,Teraflare,Ability,0x1FE8,9961,0.0
+P5,Bahamut Prime appears,Targetable,0x1FE8,,44.9
+P5,Morn Afah,CastStart,0x1FE8,9964,45.0
+P5,Akh Morn,CastStart,0x1FE8,9962,53.3
+P5,Exaflare,CastStart,0x1FE8,9967,65.5
+P5,Akh Morn,CastStart,0x1FE8,9962,84.7
+P5,Morn Afah,CastStart,0x1FE8,9964,100.2
+P5,Exaflare,CastStart,0x1FE8,9967,114.4
+P5,Morn Afah,CastStart,0x1FE8,9964,133.6
+P5,Akh Morn,CastStart,0x1FE8,9962,147.7
+P5,Exaflare,CastStart,0x1FE8,9967,164.2
+P5,Morn Afah,CastStart,0x1FE8,9964,183.3
+P5,Akh Morn,CastStart,0x1FE8,9962,197.5
+P5,Teraflare kills everyone (raised at ~27),FakeDeath,,27,1.5

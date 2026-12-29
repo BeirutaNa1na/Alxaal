@@ -9,8 +9,7 @@ namespace Alxaal.Strats;
 // P2 and the crystals after it.
 internal static partial class FruStrats
 {
-	/// <summary>How far a light party runs around the arena from its knockback spot, clockwise in degrees.</summary>
-	/// <param name="shiva">Where her reflection stands, clockwise from north.</param>
+	// How far a light party runs around the arena from its knockback spot, clockwise in degrees. shiva: Where her reflection stands, clockwise from north.
 	private static float HolyTurn(bool na, float start, float shiva)
 	{
 		// EU always turns clockwise unless she is right there, NA away from her. On your own line you run on until the gaze, nearly to its other end.
@@ -26,27 +25,21 @@ internal static partial class FruStrats
 		};
 	}
 
-	/// <summary>Where to be once this many of Sinbound Holy's four puddles are down.</summary>
+	// Where to be once this many of Sinbound Holy's four puddles are down.
 	private static Vector2 HolySpot(float start, float turn, int down) => At(start + MathF.CopySign(down > 3 ? MathF.Abs(turn) : MathF.Min(22f * down, MathF.Abs(turn)), turn), 17.5f);
 
 	private static string HolyWords(float turn) => turn > 0f ? "Run clockwise" : "Run counterclockwise";
 
-	/// <summary>
-	/// Where to be for a cleave of Shiva's reflection, on ice that takes you 32 yalms at once: behind her, or anywhere else. The spot
-	/// you're on when it is safe, else the best one a slide away. Null: none.
-	/// </summary>
-	/// <param name="puddles">Holy's puddles that are still there: the way can't go through one.</param>
-	/// <param name="next">What is still there for the other cleave after this one, which must be in reach from there. Null: no matter.</param>
-	/// <param name="leave">Even when it's safe where you are.</param>
+	// Where to be for a cleave of Shiva's reflection, on ice that takes you 32 yalms at once: behind her, or anywhere else. The spot you're on when it is safe, else the best one a slide away. Null:
+	// none. puddles: Holy's puddles that are still there: the way can't go through one. next: What is still there for the other cleave after this one, which must be in reach from there. Null: no
+	// matter. leave: Even when it's safe where you are.
 	private static Vector2? SlideSpot(Vector2 from, float shiva, bool behind, List<Vector2>? puddles = null, List<Vector2>? next = null, bool leave = false)
 	{
 		const float Puddle = 6.4f;
 		var image = At(shiva, 10f);
 		float Off(Vector2 at) => MathF.Abs(MathF.IEEERemainder(Bearing(image, at) - shiva, 360f));
 		if (!leave && (behind ? Off(from) < 38f && Vector2.Distance(from, Center) > 11f : Off(from) > 55f))
-		{
 			return from;
-		}
 
 		// Already next to one: any way further out of it is fine.
 		float Close(Vector2 p) => MathF.Min(Puddle, Vector2.Distance(p, from) - 0.01f);
@@ -58,27 +51,21 @@ internal static partial class FruStrats
 			var to = from + ((At(way, 1f) - Center) * 32f);
 			if (Vector2.Distance(to, Center) > 19f || (behind ? Off(to) > 43f : Off(to) < 50f)
 				|| puddles?.Exists(p => ToLine(p, from, to) < Close(p)) == true || (next != null && SlideSpot(to, shiva, !behind, next) == null))
-			{
 				continue;
-			}
 
 			// The further from the cleave, the wall and the puddles, the better.
 			var room = MathF.Min(20f - Vector2.Distance(to, Center), (behind ? 45f - Off(to) : Off(to) - 45f) * 0.0175f * Vector2.Distance(to, image));
 			foreach (var p in puddles ?? [])
-			{
 				room = MathF.Min(room, MathF.Max(0.05f, ToLine(p, from, to) - Puddle + 0.4f));
-			}
 
 			if (room > most)
-			{
 				(best, most) = (to, room);
-			}
 		}
 
 		return best;
 	}
 
-	/// <summary>How far a point is from the way between two others.</summary>
+	// How far a point is from the way between two others.
 	private static float ToLine(Vector2 point, Vector2 from, Vector2 to)
 	{
 		var line = to - from;
@@ -86,18 +73,17 @@ internal static partial class FruStrats
 		return Vector2.Distance(point, from + (line * along));
 	}
 
-	/// <summary>Your way out at the first icicles: on their line if you're marked, else between them. All clockwise from north.</summary>
-	/// <param name="axis">The line the first two icicles are on.</param>
+	// Your way out at the first icicles: on their line if you're marked, else between them. All clockwise from north. axis: The line the first two icicles are on.
 	private static float DustWay(PartyPosition p, bool marked, float axis) => (Eighth(axis) % 90f < 1f) == marked ? Spots(p).Intercardinal * 45f : Spots(p).Cardinal * 45f;
 
 	private static float DustKick(bool circle, bool marked) => circle ? marked ? 19.5f : 16.5f : marked ? 3.5f : 2f;
 
 	private static float DustDrop(bool circle, bool marked) => circle ? marked ? 19.5f : 0.5f : marked ? 8.5f : 2f;
 
-	/// <summary>Which end of the first icicles' line your light party is thrown to: the first one has the one in the north to southwest half.</summary>
+	// Which end of the first icicles' line your light party is thrown to: the first one has the one in the north to southwest half.
 	private static float DustSide(PartyPosition p, float axis) => IsGroup1(p) == axis is 0f ? axis : axis + 180f;
 
-	/// <summary>That way, turned as far as needed to land clear of the needles from where the stones fell.</summary>
+	// That way, turned as far as needed to land clear of the needles from where the stones fell.
 	private static float ClearOfNeedles(float side, List<Vector2> stars)
 	{
 		float Room(float way)
@@ -124,9 +110,7 @@ internal static partial class FruStrats
 			foreach (var way in (ReadOnlySpan<float>)[side + turn, side - turn])
 			{
 				if (Room(way) > most + 0.05f)
-				{
 					(best, most) = (way, Room(way));
-				}
 			}
 		}
 
@@ -167,9 +151,7 @@ internal static partial class FruStrats
 		foreach (var p in Everyone)
 		{
 			if (IsSupport(p) == supportsMarked)
-			{
 				drop.AddOn(StratTone.Spread, p, 5f);
-			}
 		}
 
 		// Light party 1 has the end of the first icicles' axis in the north to southwest half.
@@ -182,9 +164,7 @@ internal static partial class FruStrats
 		{
 			m.Add(Goal(kick.Spots[me], circle ? 1f : 0.5f));
 			if (!circle && IsSupport(me) == supportsMarked)
-			{
 				m.Add(Predict(At(Direction(me), 8.5f), 0.5f));
-			}
 		});
 		drop.Script(Dust, (me, m) =>
 		{
@@ -201,9 +181,7 @@ internal static partial class FruStrats
 		var run = new StratStep("Sinbound Holy", p => HolySpot(Start(p), Turn(p), 2));
 		run.Guide("Run", p => HolyWords(Turn(p)), 14f).Draw(Marker(StratTone.Boss, image, "Shiva"));
 		if (!na)
-		{
 			run.Script(Dust, (me, m) => m.Add(Around(0xFFFD00, me, Vector2.Zero, At(Start(me) + (MathF.CopySign(110f, Turn(me))), 5f) - Center) with { HeadTo = true, Thick = 8f }));
-		}
 
 		foreach (var healer in (ReadOnlySpan<PartyPosition>)[H1, H2])
 		{
@@ -225,9 +203,7 @@ internal static partial class FruStrats
 			step.Guide(second ? "Slide again" : "Slide", p => SlideWords(before.Spots[p], step.Spots[p]));
 			step.Draw(Fan(StratTone.Danger, image, front ? shiva + 180f : shiva, front ? 270f : 90f, 30f), Marker(StratTone.Boss, image, "Reflection"));
 			foreach (var p in Everyone)
-			{
 				step.Give(p, 911);
-			}
 
 			return step;
 		}
@@ -240,9 +216,8 @@ internal static partial class FruStrats
 			.Case("Ice", stillness ? "Stillness: front first" : "Silence: back first");
 	}
 
-	// Where everyone stands around a mirror, or Shiva, for the four cones from it: degrees clockwise from the way out of the arena
-	// (for Shiva: away from the blue mirror), as in 8 EU and 8 NA kills. MT, OT, H1, H2, M1, M2, R1, R2. At the red ones it goes by
-	// which way round the two are, as in 11 EU and 19 NA kills: the healers' and ranged players' clockwise of the other one, or not.
+	// Where everyone stands around a mirror, or Shiva, for the four cones from it: degrees clockwise from the way out of the arena (for Shiva: away from the blue mirror), as in 8 EU and 8 NA kills.
+	// MT, OT, H1, H2, M1, M2, R1, R2. At the red ones it goes by which way round the two are, as in 11 EU and 19 NA kills: the healers' and ranged players' clockwise of the other one, or not.
 	private static readonly float[] FirstMirrorEU = [-20f, 35f, 142f, -140f, -90f, 100f, 105f, -105f];
 	private static readonly float[] FirstMirrorNA = [-33f, 38f, -103f, 107f, -93f, 90f, -138f, 138f];
 	private static readonly float[] RedClockwiseEU = [104f, -104f, 140f, -179f, 180f, -141f, 104f, -106f];
@@ -252,19 +227,18 @@ internal static partial class FruStrats
 
 	private static bool AtShiva(PartyPosition p) => IsTank(p) || IsMelee(p);
 
-	/// <summary>Your place in the donut's hole at the first two. Way: the way out of the arena from there.</summary>
+	// Your place in the donut's hole at the first two. Way: the way out of the arena from there.
 	private static Vector2 MirrorSpot(bool na, PartyPosition p, Vector2 at, float way) =>
 		at + (At(way + (na ? FirstMirrorNA : FirstMirrorEU)[(int)p], 2.4f) - Center);
 
-	/// <summary>The same at your own red mirror.</summary>
-	/// <param name="clockwise">Whether the healers' and ranged players' mirror is clockwise of the other one.</param>
+	// The same at your own red mirror. clockwise: Whether the healers' and ranged players' mirror is clockwise of the other one.
 	private static Vector2 RedMirrorSpot(bool na, PartyPosition p, float mirror, bool clockwise)
 	{
 		var turn = (na ? clockwise ? RedClockwiseNA : RedOtherNA : clockwise ? RedClockwiseEU : RedOtherEU)[(int)p];
 		return At(mirror, 20f) + (At(mirror + turn, 2.4f) - Center);
 	}
 
-	/// <summary>Your group's red mirror out of the two: the closer one, or clockwise when both are as far. All clockwise from north.</summary>
+	// Your group's red mirror out of the two: the closer one, or clockwise when both are as far. All clockwise from north.
 	private static float RedMirror(PartyPosition p, float blue, float one, float two)
 	{
 		var from = AtShiva(p) ? blue + 180f : blue;
@@ -279,12 +253,11 @@ internal static partial class FruStrats
 	private static readonly float[] AfterSpreadEU = [16.8f, 4.3f, 16.2f, -5.8f, 7.5f, 2.1f, 11.7f, -5f, 7.8f, 3.5f, 7f, -5.8f, 1.5f, 9f, 19.2f, -3.2f];
 	private static readonly float[] AfterSpreadNA = [16.7f, -4.6f, 17.2f, 4.1f, 13.2f, -7.9f, 4.2f, 2.8f, 6.6f, -3.5f, 8f, 4f, 2.9f, 13.7f, 18.2f, 1.5f];
 
-	/// <summary>Banish III right after the red mirrors, with each group still at its own.</summary>
-	/// <param name="clockwise">Whether the healers' and ranged players' mirror is clockwise of the other one.</param>
+	// Banish III right after the red mirrors, with each group still at its own. clockwise: Whether the healers' and ranged players' mirror is clockwise of the other one.
 	private static Vector2 AfterMirrorSpot(bool na, PartyPosition p, bool pairs, float mirror, bool clockwise)
 	{
-		// With the mirrors the other way round it is mirrored, to stay off the others: all of it in EU, in NA only the spread of the healers
-		// and ranged players. Those trade places where that keeps them on the side they stood on.
+		// With the mirrors the other way round it is mirrored, to stay off the others: all of it in EU, in NA only the spread of the healers and ranged players. Those trade places where that keeps
+		// them on the side they stood on.
 		var turned = !clockwise && (!na || (!pairs && !AtShiva(p)));
 		var place = !turned ? p : p switch { H1 => H2, H2 => H1, R1 when !na => R2, R2 when !na => R1, _ => p };
 		var spot = Of(place, pairs ? na ? AfterPairsNA : AfterPairsEU : na ? AfterSpreadNA : AfterSpreadEU);
@@ -318,9 +291,7 @@ internal static partial class FruStrats
 			spot.Y *= AtShiva(p) ? 1f : -1f;
 		}
 		else
-		{
 			spot = Of(p, pairs ? PracticePairsEU : PracticeSpreadEU);
-		}
 
 		return Center + (outward * spot.X) + (along * spot.Y);
 	}
@@ -342,9 +313,7 @@ internal static partial class FruStrats
 				// A donut around each of the two they stand at, and a cone from it at everyone.
 				var from = red ? At(Red(p), 20f) : AtShiva(p) ? shiva : At(blue, 20f);
 				if (p is MT or H1)
-				{
 					step.Draw(Donut(StratTone.Danger, from, 4f, 10f));
-				}
 
 				step.Draw(Cone(StratTone.Cone, from, step.Spots[p], 30f, 12f));
 			}
@@ -368,7 +337,7 @@ internal static partial class FruStrats
 			.Case("Banish III", pairs ? "Pairs" : "Spread");
 	}
 
-	private static string MirrorWords(PartyPosition p) => p == MT ? "Pull her here" : AtShiva(p) ? "At Shiva" : "At the blue mirror";
+	private static string MirrorWords(PartyPosition p) => p == MT ? "Pull Shiva here" : AtShiva(p) ? "At Shiva" : "At the blue mirror";
 
 	private static string BanishWords(bool pairs) => pairs ? "Pair up" : "Spread";
 
@@ -378,15 +347,13 @@ internal static partial class FruStrats
 		foreach (var p in Everyone)
 		{
 			if (!pairs || IsSupport(p))
-			{
 				step.AddOn(pairs ? StratTone.Stack : StratTone.Spread, p, 5f);
-			}
 		}
 
 		return step;
 	}
 
-	/// <summary>Banish III around Shiva: the clock spots, and for pairs the supports turn to the DPS of their waymark.</summary>
+	// Banish III around Shiva: the clock spots, and for pairs the supports turn to the DPS of their waymark.
 	private static Vector2 BanishSpot(PartyPosition p, bool pairs) => At(Clock(p) - (pairs && IsSupport(p) ? 45f : 0f), 9.5f);
 
 	private static StratScene RampantScene(bool na, Random random)
@@ -401,9 +368,7 @@ internal static partial class FruStrats
 			var step = new StratStep(end ? "Puddles down" : "Towers and puddles");
 			var spots = RampantTowers;
 			foreach (var at in spots)
-			{
 				step.Shapes.Add(Circle(StratTone.Tower, at, 4f));
-			}
 
 			for (var i = 0; i < 6; i++)
 			{
@@ -418,9 +383,7 @@ internal static partial class FruStrats
 				step.Spots[puddles[i]] = path[end ? ^1 : 0];
 				step.Has[puddles[i]] = "Puddles";
 				for (var k = 1; end && k < path.Length; k++)
-				{
 					step.Shapes.Add(Circle(StratTone.Spread, path[k - 1], 5f));
-				}
 			}
 
 			if (end)
@@ -453,14 +416,10 @@ internal static partial class FruStrats
 			var step = new StratStep(second ? "The other orbs" : "Stacks and the first orbs", p => OrbSpot(North(p), northFirst, second ? 2 : 1));
 			step.Guide(second ? "Orbs" : "Stacks", OrbWords(second ? 2 : 0));
 			for (var k = 0; k < 3; k++)
-			{
 				step.Draw(Circle(StratTone.Danger, At((northFirst != second ? 0f : 60f) + (k * 120f), 16f), 11f));
-			}
 
 			if (!second)
-			{
 				step.Draw(Circle(StratTone.Stack, OrbSpot(true, northFirst, 1), 5f), Circle(StratTone.Stack, OrbSpot(false, northFirst, 1), 5f));
-			}
 
 			steps.Add(step);
 		}
@@ -471,9 +430,7 @@ internal static partial class FruStrats
 		tower.Guide("Tower", p => LightTowerWords(low.Contains(p)));
 		tower.Hold(p => low.Contains(p) ? "Lightsteeped: 2 or fewer" : "Lightsteeped: 3 or more").Draw(Circle(StratTone.Tower, Center, 4f));
 		foreach (var p in Everyone)
-		{
 			tower.Give(p, Lightsteeped);
-		}
 
 		steps.Add(tower);
 		var pairs = random.Flip();
@@ -482,9 +439,7 @@ internal static partial class FruStrats
 		var house = new StratStep("House of Light", HouseSpot).Guide("House", "Your clock spot");
 		house.Draw(Marker(StratTone.Boss, Center, "Shiva"));
 		foreach (var p in Everyone)
-		{
 			house.Draw(Fan(StratTone.Cone, Center, Clock(p), 30f, 20f));
-		}
 
 		steps.Add(house);
 		steps.Insert(0, new StratStep("Before the tethers", RampantStart).Guide("Start", "Your start spot").Draw(Marker(StratTone.Boss, Center, "Shiva")));
@@ -496,7 +451,7 @@ internal static partial class FruStrats
 
 	private const uint Lightsteeped = 2257;
 
-	/// <summary>The ring everyone waits on until the tethers and puddles are given out: the same in 5 EU and 9 NA kills.</summary>
+	// The ring everyone waits on until the tethers and puddles are given out: the same in 5 EU and 9 NA kills.
 	private static Vector2 RampantStart(PartyPosition p) => At(22.5f + (45f * p switch
 	{
 		MT => 0,
@@ -509,10 +464,10 @@ internal static partial class FruStrats
 		_ => 7,
 	}), 8f);
 
-	/// <summary>The towers in the order the chain goes: northeast, south, northwest, southeast, north, southwest.</summary>
+	// The towers in the order the chain goes: northeast, south, northwest, southeast, north, southwest.
 	private static readonly Vector2[] RampantTowers = [new(114f, 92f), new(100f, 116f), new(86f, 92f), new(114f, 108f), new(100f, 84f), new(86f, 108f)];
 
-	/// <summary>The six with a chain, in the order of the towers they take: the same in 16 kills.</summary>
+	// The six with a chain, in the order of the towers they take: the same in 16 kills.
 	private static List<PartyPosition> Tethered(PartyPosition puddle, PartyPosition other)
 	{
 		var tethered = new List<PartyPosition> { H1, H2, MT, OT, M2, M1, R2, R1 };
@@ -526,17 +481,15 @@ internal static partial class FruStrats
 		return tethered;
 	}
 
-	/// <summary>
-	/// Whether you drop the puddles from the north (EU) or the west (NA), and not the other one with them. EU: supports north, and of two
-	/// supports or DPS the first in line. NA: whoever stood further west.
-	/// </summary>
+	// Whether you drop the puddles from the north (EU) or the west (NA), and not the other one with them. EU: supports north, and of two supports or DPS the first in line. NA: whoever stood further
+	// west.
 	private static bool DropsFirst(bool na, PartyPosition you, PartyPosition other)
 	{
 		PartyPosition[] order = na ? [R1, H1, R2, H2, M1, MT, M2, OT] : [H1, H2, MT, OT, R1, R2, M1, M2];
 		return Array.IndexOf(order, you) < Array.IndexOf(order, other);
 	}
 
-	/// <summary>Where to be for each of the five puddles: north and south at first in EU, west and east in NA.</summary>
+	// Where to be for each of the five puddles: north and south at first in EU, west and east in NA.
 	private static Vector2[] PuddlePath(bool na, bool first) => (na, first) switch
 	{
 		(false, true) => [new(100.6f, 91.2f), new(106f, 95.5f), new(108f, 101.5f), new(109f, 108f), new(105f, 117f)],
@@ -545,12 +498,8 @@ internal static partial class FruStrats
 		_ => [new(119.3f, 100f), new(112.5f, 100f), new(106f, 100.5f), new(107f, 107f), new(110f, 113f)],
 	};
 
-	/// <summary>
-	/// The stacks at the wall and then the orbs, which go off in threes: a bit clockwise of your end, and further once the stack has
-	/// hit when an orb is right there. Then to the nearest gap between the second three that no puddle still covers.
-	/// </summary>
-	/// <param name="northFirst">Whether one of the first three orbs is in the north.</param>
-	/// <param name="step">0: the stack, 1: the first three orbs, 2: the other three.</param>
+	// The stacks at the wall and then the orbs, which go off in threes: a bit clockwise of your end, and further once the stack has hit when an orb is right there. Then to the nearest gap between the
+	// second three that no puddle still covers. northFirst: Whether one of the first three orbs is in the north. step: 0: the stack, 1: the first three orbs, 2: the other three.
 	private static Vector2 OrbSpot(bool north, bool northFirst, int step)
 	{
 		var atYours = north == northFirst;
@@ -590,9 +539,7 @@ internal static partial class FruStrats
 		};
 		m.Add(Ring(0x10FF00, new Vector2(way[0], way[1]), 5f).Led() with { Thick = 4f });
 		for (var i = 2; i < way.Length; i += 4)
-		{
 			m.Add(Strip(0xFF0000, new(way[i], way[i + 1]), new(way[i + 2], way[i + 3])) with { Thick = 4f, HeadTo = true });
-		}
 	}
 
 	private static readonly Vector2 SlapSpot = new(100f, 95f);
@@ -604,7 +551,7 @@ internal static partial class FruStrats
 			// Both on the same tank, with an invulnerability; the others have nowhere to be.
 			var step = new StratStep(second ? "Quadruple Slap, second hit" : "Quadruple Slap",
 				p => p == MT ? SlapSpot : Of(p, 0, 0, 103, 98, 94.5f, 100, 100, 104.7f, 95.5f, 103.5f, 103.5f, 103, 95.8f, 96.3f, 104.8f, 96.4f));
-			step.Guide(second ? "Slap again" : "Slap", static p => p == MT ? "Tankbuster" : null).Rest(static p => p != MT);
+			step.Guide(second ? "Slap again" : "Slap", static p => p == MT ? "Tankbuster" : null);
 			step.Hold(static p => p == MT ? "Tankbuster" : null).Draw(Marker(StratTone.Boss, Center, "Shiva"));
 			step.Tether(Center, MT, StratTone.Danger);
 			return step;
@@ -623,15 +570,12 @@ internal static partial class FruStrats
 		return new StratScene("P2 Hallowed Ray", [step]).Case("Marked", p => p == target ? "You" : "Someone else");
 	}
 
-	/// <summary>Your crystal, clockwise from north: tanks and melee have the light ones, the others the dark ones.</summary>
+	// Your crystal, clockwise from north: tanks and melee have the light ones, the others the dark ones.
 	private static float Crystal(PartyPosition p) => p switch { M2 => 180f, H2 => 135f, M1 => 270f, H1 => 225f, _ => Clock(p) };
 
 	private static Vector2 ZeroSpot(PartyPosition p) => At(Crystal(p), 3.5f);
 
-	/// <summary>
-	/// At the light crystals, puddles make you change between their two sides. The dark ones' cones are baited outwards from right
-	/// behind them.
-	/// </summary>
+	// At the light crystals, puddles make you change between their two sides. The dark ones' cones are baited outwards from right behind them.
 	private static Vector2 CrystalSpot(bool na, PartyPosition p, bool second) => AtShiva(p) ? At(Crystal(p) + (second == (p == OT && !na) ? 13.8f : -13.8f), 17f) : At(Crystal(p), 10.6f);
 
 	private static string CrystalWords(PartyPosition p, bool second) => !AtShiva(p) ? "Behind the dark crystal" : second ? "To its other side" : "Your crystal";
@@ -640,9 +584,7 @@ internal static partial class FruStrats
 	{
 		var push = new StratStep("Knockback", ZeroSpot).Guide("Knockback", "Knockback from here").Throw(static p => At(Crystal(p), 13.5f));
 		foreach (var p in Everyone)
-		{
 			push.Draw(Arrow(StratTone.Ice, ZeroSpot(p), At(Crystal(p), 13.5f)));
-		}
 
 		StratStep Kill(bool second)
 		{
@@ -651,13 +593,9 @@ internal static partial class FruStrats
 			{
 				step.Draw(Marker(AtShiva(p) ? StratTone.Safe : StratTone.Boss, At(Crystal(p), AtShiva(p) ? 15f : 8f), AtShiva(p) ? "Light" : "Dark"));
 				if (!AtShiva(p))
-				{
 					step.Draw(Fan(StratTone.Cone, At(Crystal(p), 8f), Crystal(p), 20f, 12f));
-				}
 				else if (second)
-				{
 					step.Draw(Circle(StratTone.Danger, CrystalSpot(na, p, false), 4f));
-				}
 			}
 
 			return step;

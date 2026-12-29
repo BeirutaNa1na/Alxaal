@@ -6,27 +6,24 @@ using static Alxaal.Strats.PartyPosition;
 
 namespace Alxaal.Strats;
 
-/// <summary>The strats an Unending Coil party runs, as picked in the Strats window. Saved with the settings.</summary>
+// The strats an Unending Coil party runs, as picked in the Strats window. Saved with the settings.
 public sealed class UcobStratPicks : StratPicks
 {
-	/// <summary>What PF runs in a region when it says nothing else.</summary>
+	// What PF runs in a region when it says nothing else.
 	public static UcobStratPicks For(StratRegion region) => new() { Region = region };
 
 	public override bool Same(StratPicks other) => other is UcobStratPicks ucob && Region == ucob.Region;
 }
 
-/// <summary>
-/// The Unending Coil of Bahamut (Ultimate) strats per region and Party Finder text. NA is NAUR's guide (naurffxiv.com/ultimate/ucob), EU
-/// the one the AsuMech simulator plays with the Elemental markers. Where the bosses stand, the P3 sides and the safe spots were checked
-/// on 24 kills on FFLogs, 12 per region, December 2026; the logs won where the two disagreed.
-/// </summary>
+// The Unending Coil of Bahamut (Ultimate) strats per region and Party Finder text. NA is NAUR's guide (naurffxiv.com/ultimate/ucob), EU the one the AsuMech simulator plays with the Elemental markers.
+// Where the bosses stand, the P3 sides and the safe spots were checked on 24 kills on FFLogs, 12 per region, December 2026; the logs won where the two disagreed.
 internal static partial class UcobStrats
 {
 	public const uint Territory = 733;
 
 	private const string Scripts = "SplatoonScriptsOfficial.Duties.Stormblood@";
 
-	#region Party Finder text
+	// --- Party Finder text
 
 	// A mit sheet's name says nothing about the strats.
 	[GeneratedRegex(@"\bnaur\b(?!\s*mit)", RegexOptions.IgnoreCase)]
@@ -41,28 +38,23 @@ internal static partial class UcobStrats
 	[GeneratedRegex(@"aether\s*(?:way)?mark", RegexOptions.IgnoreCase)]
 	private static partial Regex AetherText();
 
-	/// <summary>The strats a Party Finder text names. What it leaves out is what its region usually runs.</summary>
-	/// <param name="home">The region to go by when the text doesn't tell.</param>
-	/// <param name="found">The words it went by, for the player to check; empty when it names no strat.</param>
+	// The strats a Party Finder text names. What it leaves out is what its region usually runs. home: The region to go by when the text doesn't tell. found: The words it went by, for the player to
+	// check; empty when it names no strat.
 	public static UcobStratPicks Read(string text, StratRegion home, out List<string> found)
 	{
 		found = [];
 		var na = NaurText().IsMatch(text) ? "NAUR (NA)" : AetherText().IsMatch(text) ? "Aether markers (NA)" : null;
 		var eu = LpduText().IsMatch(text) ? "LPDU (EU)" : TuuflessText().IsMatch(text) ? "Elemental markers (EU)" : null;
 		if ((na ?? eu) is { } name)
-		{
 			found.Add(name);
-		}
 
 		return UcobStratPicks.For(na != null ? StratRegion.NA : eu != null ? StratRegion.EU : home);
 	}
 
-	#endregion
-
-	/// <summary>Who takes the P3 Heavensfall towers, clockwise from the one at Nael.</summary>
+	// Who takes the P3 Heavensfall towers, clockwise from the one at Nael.
 	private static readonly PartyPosition[] TowerOrder = [OT, H2, M2, R2, R1, M1, H1, MT];
 
-	/// <summary>Who goes where, a line per mechanic.</summary>
+	// Who goes where, a line per mechanic.
 	public static string Lineups(UcobStratPicks picks)
 	{
 		var na = picks.Region == StratRegion.NA;
@@ -76,7 +68,7 @@ internal static partial class UcobStrats
 			"\nP5 Akh Morn: both tanks, then one alone twice, then both";
 	}
 
-	/// <summary>What Splatoon should be set to, for this position.</summary>
+	// What Splatoon should be set to, for this position.
 	public static List<SplatoonWant> Wants(UcobStratPicks picks, PartyPosition position)
 	{
 		var tower = Array.IndexOf(TowerOrder, position);
@@ -88,8 +80,7 @@ internal static partial class UcobStrats
 					["NaelTowerPos"] = 1,
 				},
 				$"{TowerNames[tower]}, counting clockwise from the tower at Nael",
-				null,
-				TowerPage),
+				null),
 		];
 	}
 }

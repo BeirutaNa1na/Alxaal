@@ -77,9 +77,7 @@ internal static partial class TeaStrats
 					m.Add(Banner($"Your number: {Number(me)}"));
 					m.Add(Banner(($"Phase: {phases[phase]}", 0xB3B3B3u)));
 					if (ScriptSpot(phase, Number(me), four, mirrored, turn) is { } spot)
-					{
 						m.Add(Ring(Attention, spot, 0.5f).Led() with { Thick = 4f });
-					}
 				});
 			}
 
@@ -92,9 +90,7 @@ internal static partial class TeaStrats
 			}
 
 			if (i is >= 2 and <= 7)
-			{
 				Soaks(step, i, Number, mirrored, turn);
-			}
 		}
 
 		// Chakrams from the north and from Brute Justice's side.
@@ -119,13 +115,9 @@ internal static partial class TeaStrats
 			var (x, z) = i switch { 1 or 5 => one, 2 or 6 => two, 3 or 7 => three, _ => last };
 			var spot = T(x, z);
 			if (i % 2 == 1)
-			{
 				step.Draw(Fan(StratTone.Cone, spot, Bearing(Center, spot), 90f, 12f), Marker(StratTone.Boss, spot + ((Center - spot) * 0.12f), "CC"));
-			}
 			else
-			{
 				step.Draw(Line(StratTone.Cone, T(-x, z), T(x * 1.5f, z), 5f), Marker(StratTone.Boss, T(-x, z), "CC"));
-			}
 		}
 
 		return new StratScene("P3 Wormhole", [.. steps])
@@ -134,7 +126,7 @@ internal static partial class TeaStrats
 			.Case("Your number", p => $"{Number(p)}");
 	}
 
-	/// <summary>The script's own spot. It forgets to turn the soak spots when Alexander is in the north, and so does this.</summary>
+	// The script's own spot. It forgets to turn the soak spots when Alexander is in the north, and so does this.
 	private static Vector2? ScriptSpot(int phase, int number, bool four, bool mirrored, float turn)
 	{
 		Vector2 T(float x, float z) => Turn(Off(x, z), turn);
@@ -177,9 +169,7 @@ internal static partial class TeaStrats
 			step.Layout($"TEA Wormhole soak {n}", (me, m) =>
 			{
 				if (number(me) != n)
-				{
 					return;
-				}
 
 				// Turned by half a circle, the two holes only trade places.
 				var west = n % 2 == 1;

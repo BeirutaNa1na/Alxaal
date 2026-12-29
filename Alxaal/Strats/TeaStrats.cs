@@ -7,29 +7,29 @@ using static Alxaal.Strats.StratRoles;
 
 namespace Alxaal.Strats;
 
-/// <summary>A side of the map, or of a boss for whoever looks at it.</summary>
+// A side of the map, or of a boss for whoever looks at it.
 public enum TeaSide : byte
 {
 	Left,
 	Right,
 }
 
-/// <summary>The strats an Epic of Alexander party runs, as picked in the Strats window. Saved with the settings.</summary>
+// The strats an Epic of Alexander party runs, as picked in the Strats window. Saved with the settings.
 public sealed class TeaStratPicks : StratPicks
 {
-	/// <summary>H2 waits with the bosses during the P1 Jagd Dolls, not alone in the southeast.</summary>
+	// H2 waits with the bosses during the P1 Jagd Dolls, not alone in the southeast.
 	public bool DollHealerWithBosses { get; set; }
 
-	/// <summary>Which boss the House Arrest pair takes in P3 Temporal Stasis ("Christmas"). The pair without a debuff takes the other.</summary>
+	// Which boss the House Arrest pair takes in P3 Temporal Stasis ("Christmas"). The pair without a debuff takes the other.
 	public TeaSide Christmas { get; set; } = TeaSide.Right;
 
-	/// <summary>The off tank takes the first and far Flarethrower of P3 Inception, not the main tank.</summary>
+	// The off tank takes the first and far Flarethrower of P3 Inception, not the main tank.
 	public bool OffTankFirst { get; set; } = true;
 
-	/// <summary>Where the tanks stand for the P3 Sacrament, looking at the True Heart from the middle.</summary>
+	// Where the tanks stand for the P3 Sacrament, looking at the True Heart from the middle.
 	public TeaSide Tanks { get; set; } = TeaSide.Right;
 
-	/// <summary>What PF runs in a region when it says nothing else: NAUR in NA, LPDU in EU.</summary>
+	// What PF runs in a region when it says nothing else: NAUR in NA, LPDU in EU.
 	public static TeaStratPicks For(StratRegion region) => region == StratRegion.NA
 		? new() { Region = region, OffTankFirst = false, Tanks = TeaSide.Left }
 		: new() { Region = region };
@@ -39,19 +39,15 @@ public sealed class TeaStratPicks : StratPicks
 		&& DollHealerWithBosses == tea.DollHealerWithBosses;
 }
 
-/// <summary>
-/// The Epic of Alexander (Ultimate) strats per region and Party Finder text. NA from NAUR's guide (naurffxiv.com/ultimate/tea), EU
-/// from LPDU's strats as the AsuMech simulator plays them; Limit Cut (1256) and Temporal Stasis checked in 24 kills on FFLogs, 12
-/// per region, December 2026. Phases are the ones PF and Splatoon count: P3 is Alexander Prime, P4 Perfect Alexander.
-/// </summary>
+// The Epic of Alexander (Ultimate) strats per region and Party Finder text. NA from NAUR's guide (naurffxiv.com/ultimate/tea), EU from LPDU's strats as the AsuMech simulator plays them; Limit Cut
+// (1256) and Temporal Stasis checked in 24 kills on FFLogs, 12 per region, December 2026. Phases are the ones PF and Splatoon count: P3 is Alexander Prime, P4 Perfect Alexander.
 internal static partial class TeaStrats
 {
 	public const uint Territory = 887;
 
-	private const string Files = "https://github.com/PunishXIV/Splatoon/raw/main/SplatoonScripts/Duties/Shadowbringers/The%20Epic%20Of%20Alexander/";
 	private const string Scripts = "SplatoonScriptsOfficial.Duties.Shadowbringers.The_Epic_Of_Alexander@";
 
-	#region Party Finder text
+	// --- Party Finder text
 
 	// A mit sheet's name says nothing about the strats.
 	[GeneratedRegex(@"\bnaur\b(?!\s*mit)", RegexOptions.IgnoreCase)]
@@ -78,9 +74,8 @@ internal static partial class TeaStrats
 	[GeneratedRegex(@"tanks?\s*right|right\s*tanks?|party\s*left", RegexOptions.IgnoreCase)]
 	private static partial Regex TanksRightText();
 
-	/// <summary>The strats a Party Finder text names. What it leaves out is what its region usually runs.</summary>
-	/// <param name="home">The region to go by when the text doesn't tell.</param>
-	/// <param name="found">The words it went by, for the player to check; empty when it names no strat.</param>
+	// The strats a Party Finder text names. What it leaves out is what its region usually runs. home: The region to go by when the text doesn't tell. found: The words it went by, for the player to
+	// check; empty when it names no strat.
 	public static TeaStratPicks Read(string text, StratRegion home, out List<string> found)
 	{
 		found = [];
@@ -88,9 +83,7 @@ internal static partial class TeaStrats
 		var lpdu = LpduText().IsMatch(text);
 		var picks = TeaStratPicks.For(naur ? StratRegion.NA : lpdu ? StratRegion.EU : home);
 		if (naur || lpdu)
-		{
 			found.Add(naur ? "NAUR (NA)" : "LPDU (EU)");
-		}
 
 		if (ChristmasLeftText().IsMatch(text))
 		{
@@ -128,9 +121,7 @@ internal static partial class TeaStrats
 		return picks;
 	}
 
-	#endregion
-
-	/// <summary>Who goes where, a line per mechanic.</summary>
+	// Who goes where, a line per mechanic.
 	public static string Lineups(TeaStratPicks picks)
 	{
 		var na = picks.Region == StratRegion.NA;
@@ -150,15 +141,15 @@ internal static partial class TeaStrats
 			$"\nP4 Temporal Prison: {Names(Prisoners(na))}";
 	}
 
-	/// <summary>Who takes the first and the second Flarethrower.</summary>
+	// Who takes the first and the second Flarethrower.
 	private static (PartyPosition First, PartyPosition Second) Flames(TeaStratPicks picks) => picks.OffTankFirst ? (OT, MT) : (MT, OT);
 
 	// The last one is still free when the fight ends.
 	private static PartyPosition[] Prisoners(bool na) => na ? [H1, H2, MT, OT, R1, R2, M1] : [H2, H1, MT, OT, R1, M2, R2];
 
-	#region Splatoon
+	// --- Splatoon
 
-	/// <summary>The Splatoon settings for these strats on this position.</summary>
+	// The Splatoon settings for these strats on this position.
 	public static List<SplatoonWant> Wants(TeaStratPicks picks, PartyPosition position) => [Stasis(picks, position)];
 
 	// The script's spots: west 0, east 1, left boss north 2 and south 3, right boss north 4 and south 5, Brute Justice's wall 6.
@@ -176,14 +167,11 @@ internal static partial class TeaStrats
 				["BlueTetherBaitPosition"] = west ? 0 : 1,
 			},
 			$"House Arrest {Boss(right)}, no debuff {Boss(!right)}, Restraining Order {(west ? "west" : "east")}",
-			na ? "Restraining Order goes to the closer side in NA. Splatoon only knows one side: if the other player is closer to it, take the other one." : null,
-			Files + "TEA%20P2%20Temporal%20Stasis.cs");
+			na ? "Restraining Order goes to the closer side in NA. Splatoon only knows one side: if the other player is closer to it, take the other one." : null);
 
 		string Boss(bool east) => $"{(east ? "right" : "left")} boss {(south == 0 ? "north" : "south")}";
 	}
 
 	// EU sends the DPS west. NA goes by who is closer; without that, healers and tanks go west as on NAUR's board.
 	private static bool FarWest(bool na, PartyPosition p) => na == IsSupport(p);
-
-	#endregion
 }

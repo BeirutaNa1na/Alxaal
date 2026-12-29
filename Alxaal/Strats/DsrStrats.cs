@@ -7,34 +7,34 @@ using static Alxaal.Strats.StratRoles;
 
 namespace Alxaal.Strats;
 
-/// <summary>Where everyone with an arrow looks for P3 Dive from Grace.</summary>
+// Where everyone with an arrow looks for P3 Dive from Grace.
 public enum DsrHogg : byte
 {
-	/// <summary>"Westhogg", NA: up arrow in the east, down arrow in the west.</summary>
+	// "Westhogg", NA: up arrow in the east, down arrow in the west.
 	West,
 
-	/// <summary>"Easthogg", EU: up arrow in the west, down arrow in the east.</summary>
+	// "Easthogg", EU: up arrow in the west, down arrow in the east.
 	East,
 }
 
-/// <summary>How the party shares P7 Akh Morn's Edge.</summary>
+// How the party shares P7 Akh Morn's Edge.
 public enum DsrAkhMorn : byte
 {
-	/// <summary>NA: 3 / 3 / 2 for the first one, then six in one tower and a tank in each of the others.</summary>
+	// NA: 3 / 3 / 2 for the first one, then six in one tower and a tank in each of the others.
 	Six,
 
-	/// <summary>EU: light parties left and right, tanks in the back, every time.</summary>
+	// EU: light parties left and right, tanks in the back, every time.
 	Three,
 }
 
-/// <summary>The strats a Dragonsong's Reprise party runs, as picked in the Strats window. Saved with the settings.</summary>
+// The strats a Dragonsong's Reprise party runs, as picked in the Strats window. Saved with the settings.
 public sealed class DsrStratPicks : StratPicks
 {
 	public DsrHogg Hogg { get; set; } = DsrHogg.East;
 
 	public DsrAkhMorn AkhMorn { get; set; } = DsrAkhMorn.Three;
 
-	/// <summary>What PF runs in a region when it says nothing else: NAUR in NA, LPDU in EU.</summary>
+	// What PF runs in a region when it says nothing else: NAUR in NA, LPDU in EU.
 	public static DsrStratPicks For(StratRegion region) => region == StratRegion.NA
 		? new() { Region = region, Hogg = DsrHogg.West, AkhMorn = DsrAkhMorn.Six }
 		: new() { Region = region };
@@ -43,18 +43,15 @@ public sealed class DsrStratPicks : StratPicks
 		&& Region == dsr.Region && Hogg == dsr.Hogg && AkhMorn == dsr.AkhMorn;
 }
 
-/// <summary>
-/// The Dragonsong's Reprise (Ultimate) strats per region and Party Finder text, as settings for Splatoon's scripts: NA from
-/// NAUR's guide (naurffxiv.com/ultimate/dsr), EU from LPDU's strats as the AsuMech simulator plays them, December 2026.
-/// </summary>
+// The Dragonsong's Reprise (Ultimate) strats per region and Party Finder text, as settings for Splatoon's scripts: NA from NAUR's guide (naurffxiv.com/ultimate/dsr), EU from LPDU's strats as the
+// AsuMech simulator plays them, December 2026.
 internal static partial class DsrStrats
 {
 	public const uint Territory = 968;
 
-	private const string Files = "https://github.com/PunishXIV/Splatoon/raw/main/SplatoonScripts/Duties/Endwalker/Dragonsong's%20Reprise/";
 	private const string Scripts = "SplatoonScriptsOfficial.Duties.Endwalker.Dragonsong_s_Reprise@";
 
-	#region Party Finder text
+	// --- Party Finder text
 
 	// A mit sheet's name says nothing about the strats.
 	[GeneratedRegex(@"\bnaur\b(?!\s*mit)", RegexOptions.IgnoreCase)]
@@ -75,9 +72,8 @@ internal static partial class DsrStrats
 	[GeneratedRegex(@"\b3\s*[-/]?\s*3\s*[-/]?\s*2\b", RegexOptions.IgnoreCase)]
 	private static partial Regex ThreeText();
 
-	/// <summary>The strats a Party Finder text names. What it leaves out is what its region usually runs.</summary>
-	/// <param name="home">The region to go by when the text doesn't tell.</param>
-	/// <param name="found">The words it went by, for the player to check; empty when it names no strat.</param>
+	// The strats a Party Finder text names. What it leaves out is what its region usually runs. home: The region to go by when the text doesn't tell. found: The words it went by, for the player to
+	// check; empty when it names no strat.
 	public static DsrStratPicks Read(string text, StratRegion home, out List<string> found)
 	{
 		found = [];
@@ -85,9 +81,7 @@ internal static partial class DsrStrats
 		var lpdu = LpduText().IsMatch(text);
 		var picks = DsrStratPicks.For(naur ? StratRegion.NA : lpdu ? StratRegion.EU : home);
 		if (naur || lpdu)
-		{
 			found.Add(naur ? "NAUR (NA)" : "LPDU (EU)");
-		}
 
 		if (WestText().IsMatch(text))
 		{
@@ -114,9 +108,7 @@ internal static partial class DsrStrats
 		return picks;
 	}
 
-	#endregion
-
-	/// <summary>Who goes where, a line per mechanic.</summary>
+	// Who goes where, a line per mechanic.
 	public static string Lineups(DsrStratPicks picks)
 	{
 		var na = picks.Region == StratRegion.NA;
@@ -128,12 +120,12 @@ internal static partial class DsrStrats
 			"\nP7 Trinity: M1 M2, then R1 R2, then H1 H2";
 	}
 
-	#region Splatoon
+	// --- Splatoon
 
-	private static ScriptValuesWant Want(string title, string script, string file, string shown, JObject values, string? note = null) =>
-		new(title, Scripts + script, values, shown, note, Files + file);
+	private static ScriptValuesWant Want(string title, string script, string shown, JObject values, string? note = null) =>
+		new(title, Scripts + script, values, shown, note);
 
-	/// <summary>The Splatoon settings for these strats on this position.</summary>
+	// The Splatoon settings for these strats on this position.
 	public static List<SplatoonWant> Wants(DsrStratPicks picks, PartyPosition position)
 	{
 		var na = picks.Region == StratRegion.NA;
@@ -145,22 +137,15 @@ internal static partial class DsrStrats
 
 		// The script sends the first two divers clockwise from the north, LPDU counts from the northwest.
 		if (na)
-		{
 			wants.Add(MirageDives(position));
-		}
-
 
 		// It goes by a fixed order in the row. LPDU has none, so its spots would be someone else's.
 		if (na)
-		{
 			wants.Add(Death());
-		}
 
 		// Which of the two in the front trades depends on the other pair, and the script can't tell.
 		if (position is not (M1 or M2))
-		{
 			wants.Add(Breath(na, position));
-		}
 
 		wants.Add(Wroth());
 		return wants;
@@ -168,7 +153,7 @@ internal static partial class DsrStrats
 
 	// 0: away from the Dark Knight, 1: next to him. The list is who to swap with.
 	private static ScriptValuesWant Plunge(PartyPosition p) =>
-		Want("P2 Sanctity of the Ward 1", "P2_Sanctity_Of_The_Ward_First", "P2%20Sanctity%20Of%20The%20Ward%20First.cs",
+		Want("P2 Sanctity of the Ward 1", "P2_Sanctity_Of_The_Ward_First",
 			$"{(IsFirst(p) ? "Away from" : "Next to")} the Dark Knight, swap with {Partner(p)}", new JObject
 			{
 				["ResolvePosition"] = IsFirst(p) ? 0 : 1,
@@ -195,18 +180,18 @@ internal static partial class DsrStrats
 			// Until the first towers it draws lines to those next to wherever you are, up to three. See-through hides them.
 			["PredictBaitColor"] = new JObject { ["X"] = 0.0, ["Y"] = 0.0, ["Z"] = 0.0, ["W"] = 0.0 },
 		};
-		return Want("P2 Sanctity of the Ward 2", "P2_Sanctity_Of_The_Ward_Second", "P2%20Sanctity%20Of%20The%20Ward%20Second.cs",
+		return Want("P2 Sanctity of the Ward 2", "P2_Sanctity_Of_The_Ward_Second",
 			$"{Side(home)}, meteors north and south", values);
 	}
 
 	private static ScriptValuesWant Dives(DsrHogg hogg) =>
-		Want("P3 Dive from Grace", "P3_Dive_from_Grace_Neo", "P3%20Dive%20from%20Grace%20Neo.cs",
+		Want("P3 Dive from Grace", "P3_Dive_from_Grace_Neo",
 			hogg == DsrHogg.West ? "Westhogg: up arrow east, down arrow west" : "Easthogg: up arrow west, down arrow east",
 			new JObject { ["Invert"] = hogg == DsrHogg.East });
 
 	// The script's corners: northwest 1, northeast 2, southeast 3, southwest 4; 0 for none.
 	private static ScriptValuesWant MirageDives(PartyPosition p) =>
-		Want("P4 Mirage Dive", "P4_Dives", "P4%20Dives.cs",
+		Want("P4 Mirage Dive", "P4_Dives",
 			p switch { R1 => "Northwest", H1 => "Northeast", H2 => "Southeast", R2 => "Southwest", _ => "In the eye, you swap in" }, new JObject
 			{
 				["Initial"] = p switch { R1 => 1, H1 => 2, H2 => 3, R2 => 4, _ => 0 },
@@ -218,7 +203,7 @@ internal static partial class DsrStrats
 	private static readonly PartyPosition[] DeathOrder = [H1, R1, M1, MT, OT, M2, R2, H2];
 
 	private static ScriptValuesWant Death() =>
-		Want("P5 Death of the Heavens", "P5_Death_of_the_Heavens", "P5%20Death%20of%20the%20Heavens.cs",
+		Want("P5 Death of the Heavens", "P5_Death_of_the_Heavens",
 			$"Left to right: {Names(DeathOrder)}, dooms north", new JObject
 			{
 				["PriorityData"] = Priority(DeathOrder),
@@ -229,7 +214,7 @@ internal static partial class DsrStrats
 				["LockFace"] = false,
 			}, "Go by its spots only until the lightning. After that it sends the two outer players without doom to the sides, where they would get the circles that the outer dooms need.");
 
-	/// <summary>The pairs of the P6 Wyrmsbreath triangle: southwest, southeast, front.</summary>
+	// The pairs of the P6 Wyrmsbreath triangle: southwest, southeast, front.
 	private static PartyPosition[] BreathPair(bool na, int pair) => (na, pair) switch
 	{
 		(true, 0) => [H1, R1],
@@ -242,7 +227,7 @@ internal static partial class DsrStrats
 	private static ScriptValuesWant Breath(bool na, PartyPosition p)
 	{
 		PartyPosition[] order = [.. BreathPair(na, 0), .. BreathPair(na, 1), .. BreathPair(na, 2), MT, OT];
-		return Want("P6 Wyrmsbreath 1", "P6_Wyrmsbreath_First", "P6%20Wyrmsbreath%20First.cs",
+		return Want("P6 Wyrmsbreath 1", "P6_Wyrmsbreath_First",
 			$"Southwest {Names(BreathPair(na, 0))}, southeast {Names(BreathPair(na, 1))}, front {Names(BreathPair(na, 2))}", new JObject
 			{
 				["PriorityData"] = Priority(order),
@@ -255,10 +240,10 @@ internal static partial class DsrStrats
 			});
 	}
 
-	// Its own order puts the spreads in the east, where these strats stack. The spots by party markers are right.
-	// With Hraesvelgr in the middle both corners are safe: the one next to Nidhogg, in the kills of both regions.
+	// Its own order puts the spreads in the east, where these strats stack. The spots by party markers are right. With Hraesvelgr in the middle both corners are safe: the one next to Nidhogg, in the
+	// kills of both regions.
 	private static ScriptValuesWant Wroth() =>
-		Want("P6 Wroth Flames", "P6_Wroth_Flames", "P6%20Wroth%20Flames.cs", "Spreads west 1 to 4, stacks east", new JObject
+		Want("P6 Wroth Flames", "P6_Wroth_Flames", "Spreads west 1 to 4, stacks east", new JObject
 		{
 			["Priority"] = Priority(H1, H2, MT, OT, M1, M2, R1, R2),
 			["UsingAMs"] = 0,
@@ -272,6 +257,4 @@ internal static partial class DsrStrats
 
 	// Sanctity of the Ward 2: tanks and ranged north and south, healers and melee west and east.
 	private static float HomeCardinal(PartyPosition p) => p switch { MT or R1 => 0f, OT or R2 => 180f, H1 or M1 => 270f, _ => 90f };
-
-	#endregion
 }

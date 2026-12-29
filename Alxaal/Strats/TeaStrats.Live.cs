@@ -5,8 +5,8 @@ using static Alxaal.Strats.StratRoles;
 
 namespace Alxaal.Strats;
 
-// Alxaal's own marks in The Epic of Alexander, for the steps of the scenes with the same mechanic and key. The times are the timeline's
-// phase clock, which counts phases as FFLogs does. Checked against 12 EU and 12 NA kills; both regions stand in the same places in P1.
+// Alxaal's own marks in The Epic of Alexander, for the steps of the scenes with the same mechanic and key. The times are the timeline's phase clock, which counts phases as FFLogs does. Checked against
+// 12 EU and 12 NA kills; both regions stand in the same places in P1.
 internal static partial class TeaStrats
 {
 	private const uint LivingLiquid = 11335;
@@ -19,7 +19,7 @@ internal static partial class TeaStrats
 	private const byte PrayerForm = 19;
 	private const byte PartingForm = 20;
 
-	/// <summary>The steps Alxaal marks in the fight, in the order they're asked: the first one with a spot is shown.</summary>
+	// The steps Alxaal marks in the fight, in the order they're asked: the first one with a spot is shown.
 	public static List<StratLive> Live(TeaStratPicks picks)
 	{
 		List<StratLive> all = [.. LiveP1(picks), .. LiveLimitCut(), .. LiveRobots(), .. LiveStasis(picks), .. LivePrime(picks), .. LivePerfect(picks)];
@@ -30,7 +30,7 @@ internal static partial class TeaStrats
 
 	private static Vector2 Ahead(Vector2 from, float bearing, float distance) => from + (At(bearing, distance) - Center);
 
-	#region P1
+	// --- P1
 
 	private static List<StratLive> LiveP1(TeaStratPicks picks)
 	{
@@ -46,21 +46,15 @@ internal static partial class TeaStrats
 		static float? Open(StratWorld w, bool second) => w.Keep<float>(second ? "open again" : "open", w =>
 		{
 			if (second && w.Clock < 91.5f)
-			{
 				return null;
-			}
 
 			var three = w.Objects.FindAll(static o => o.Id == LiquidRage && Vector2.Distance(o.At, Center) is > 13f and < 17f);
 			if (three.Count != 3)
-			{
 				return null;
-			}
 
 			var sum = Vector2.Zero;
 			foreach (var rage in three)
-			{
 				sum += rage.At - Center;
-			}
 
 			return Eighth(Bearing(Center, Center - sum));
 		});
@@ -72,9 +66,7 @@ internal static partial class TeaStrats
 			foreach (var ball in w.Objects.FindAll(static o => o.Id == Embolus))
 			{
 				for (var ahead = 0f; ahead <= 4f; ahead += 2f)
-				{
 					pools.Add((Ahead(ball.At, ball.Bearing, ahead), 2.4f));
-				}
 			}
 
 			return new(at, text) { Pools = pools };
@@ -83,16 +75,12 @@ internal static partial class TeaStrats
 		static StratCue? Spot(StratWorld w, bool second, float[] spots, Func<PartyPosition, string?> words)
 		{
 			if (Open(w, second) is not { } way || words(w.Position) is not { } text)
-			{
 				return null;
-			}
 
 			// A doll comes right there when the open side is a corner: the first healer stands on its other side.
 			var off = Of(w.Position, spots);
 			if (w.Position == H1 && spots == SplitSpots && way % 90f != 0f)
-			{
 				off.X = -off.X;
-			}
 
 			return Dry(w, Turn(Center + off, way), text);
 		}
@@ -119,15 +107,11 @@ internal static partial class TeaStrats
 		static StratCue? ToMiddle(StratWorld w, uint id, float[] rest, string text)
 		{
 			if (Open(w, false) is not { } way)
-			{
 				return null;
-			}
 
 			var at = Turn(Center + Of(w.Position, rest), way);
 			if (w.Clock < 52f && w.Object(id) is { } boss && Vector2.Distance(boss.At, Center) > 2f)
-			{
 				at = Center + (Vector2.Normalize(Center - boss.At) * Reach(boss));
-			}
 
 			return Dry(w, at, text);
 		}
@@ -138,9 +122,7 @@ internal static partial class TeaStrats
 		static StratCue? Doll(StratWorld w)
 		{
 			if (Open(w, false) is not { } way || IsSupport(w.Position))
-			{
 				return null;
-			}
 
 			var side = MathF.Floor(((DollOrder(w.Position) * 90f) + way) / 90f) * 90f;
 			return Dry(w, StratMap.At(side + 67.5f, 7f), "Your doll");
@@ -152,29 +134,21 @@ internal static partial class TeaStrats
 			var dolls = Yours(w);
 			// They run at a healer until someone hits them.
 			if (dolls.Count == 0 || IsSupport(w.Position) || Open(w, false) is not { } way)
-			{
 				return null;
-			}
 
 			var ranged = w.Position is R1 or R2;
 			if (w.Clock < (ranged ? 50.1f : 39.4f) || dolls.Exists(static d => d.Hp >= 0.25f))
-			{
 				return Dry(w, Turn(Center + Of(w.Position, DollHold), way), "Hold your doll here");
-			}
 
 			StratObject? best = null;
 			foreach (var boss in w.Objects)
 			{
 				if (boss.Id is LivingLiquid or LiquidHand && (best is not { } b || Vector2.Distance(boss.At, w.You.At) < Vector2.Distance(b.At, w.You.At) - 1f))
-				{
 					best = boss;
-				}
 			}
 
 			if (best is not { } to)
-			{
 				return null;
-			}
 
 			var side = Bearing(to.At, w.You.At);
 			var off = MathF.IEEERemainder(side - to.Bearing, 360f);
@@ -188,9 +162,7 @@ internal static partial class TeaStrats
 			foreach (var ball in w.Objects)
 			{
 				if (ball.Id == Embolus && Vector2.Distance(ball.At, Center) > 2f)
-				{
 					clear = MathF.Min(clear, Beside(at, ball.At, Ahead(ball.At, ball.Bearing, 26f)));
-				}
 			}
 
 			return clear;
@@ -211,9 +183,7 @@ internal static partial class TeaStrats
 					if (Vector2.Distance(at, Center) <= within
 						&& (swings is not { } boss || MathF.Abs(MathF.IEEERemainder(Bearing(boss.At, at) - boss.Bearing, 360f)) > 70f)
 						&& (10f * MathF.Min(Clear(w, at), keep)) - Vector2.Distance(at, near) is var value && value > score)
-					{
 						(best, score) = (at, value);
-					}
 				}
 			}
 
@@ -229,14 +199,10 @@ internal static partial class TeaStrats
 			{
 				var gap = 180f;
 				foreach (var other in others)
-				{
 					gap = MathF.Min(gap, MathF.Abs(MathF.IEEERemainder(other - way, 360f)));
-				}
 
 				if (gap > widest)
-				{
 					(best, widest) = (way, gap);
-				}
 			}
 
 			return best;
@@ -245,9 +211,7 @@ internal static partial class TeaStrats
 		static StratCue? Hand(StratWorld w)
 		{
 			if (Open(w, true) is not { } way)
-			{
 				return null;
-			}
 
 			var tank = IsTank(w.Position);
 			var together = w.Clock < 118.8f ? null : w.Keep<bool>("hand", static w => Together(w, 118.5f));
@@ -259,9 +223,7 @@ internal static partial class TeaStrats
 
 			// Both balls are there from 119.6 and aim at the bosses.
 			if (w.Clock < 119.8f)
-			{
 				return null;
-			}
 
 			if (together == false)
 			{
@@ -273,28 +235,20 @@ internal static partial class TeaStrats
 			if (w.Clock > 126f && w.Object(LivingLiquid) is { } liquid)
 			{
 				if (!tank)
-				{
 					return Dry(w, w.Keep("hand party late", w => (Vector2?)Safest(w, w.You.At, 4.5f, 8f, liquid)) ?? Center, "Wait here");
-				}
 
 				if (w.Position == OT)
-				{
 					return Dry(w, Ahead(liquid.At, liquid.Bearing + 180f, 4f), "Behind Living Liquid");
-				}
 
 				return w.Keep("turned", w => (Vector2?)Ahead(liquid.At, Widest(w, liquid.At), Reach(liquid) - 1f)) is { } away ? Dry(w, away, "Turn it away") : null;
 			}
 
 			if (!tank)
-			{
 				return Dry(w, w.Keep("hand party", static w => (Vector2?)Near(Safest(w, Center, 4.5f, 8f), w.Position)) ?? Center, "Wait here");
-			}
 
 			var (own, other) = w.Position == MT ? (LivingLiquid, LiquidHand) : (LiquidHand, LivingLiquid);
 			if (w.Object(own) is not { } yours || w.Object(other) is not { } theirs)
-			{
 				return null;
-			}
 
 			// AsuMech's tank goes its own way with its boss: yours follows that.
 			var meet = w.Practice ? theirs.At : w.Keep("meet", w => (Vector2?)Safest(w, (yours.At + theirs.At) / 2f, 5.5f, 8f)) ?? Center;
@@ -346,6 +300,4 @@ internal static partial class TeaStrats
 			new(Hands, "Hand", Phase, 115f, 134f, Hand) { If = LiquidIsThere },
 		];
 	}
-
-	#endregion
 }

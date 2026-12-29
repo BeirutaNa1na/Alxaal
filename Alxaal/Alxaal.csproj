@@ -25,6 +25,7 @@
 
 	<ItemGroup>
 		<Using Include="System.Numerics" />
+		<Using Include="System.Reflection" />
 		<Using Include="Dalamud.Interface" />
 		<Using Include="Dalamud.Bindings.ImGui" />
 		<Using Include="Newtonsoft.Json" />

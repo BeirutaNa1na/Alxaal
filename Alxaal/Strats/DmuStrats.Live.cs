@@ -4,8 +4,8 @@ using static Alxaal.Strats.StratMap;
 
 namespace Alxaal.Strats;
 
-// Alxaal's own marks in the fight, for the steps of the scenes with the same mechanic and key. The times are the timeline's phase
-// clock, the spots the scenes' own; what the game picks is read from its real casts, tethers, marks and debuffs.
+// Alxaal's own marks in the fight, for the steps of the scenes with the same mechanic and key. The times are the timeline's phase clock, the spots the scenes' own; what the game picks is read from its
+// real casts, tethers, marks and debuffs.
 internal static partial class DmuStrats
 {
 	private const uint KefkaP1 = 0x4C30;
@@ -22,7 +22,7 @@ internal static partial class DmuStrats
 	private const uint AwayHead = 2015166;
 	private const uint LookHead = 2015167;
 
-	/// <summary>An arrow of Tele-trouncing after it dropped.</summary>
+	// An arrow of Tele-trouncing after it dropped.
 	private const uint ArrowOnFloor = 2015267;
 
 	// Where the statue's tethers start.
@@ -40,18 +40,18 @@ internal static partial class DmuStrats
 	private const string ShownSpread = "m0462trg_a0";
 	private const string ShownStack = "m0462trg_b0";
 
-	/// <summary>Several places, to remember them as one.</summary>
+	// Several places, to remember them as one.
 	private readonly record struct Spots(List<Vector2> All);
 
-	#region Reading the fight
+	// --- Reading the fight
 
 	private static readonly uint[] RealIce = [47768, 47774];
 	private static readonly uint[] RealLightning = [47775, 47777];
 
-	/// <summary>Whether the ice that really comes hits northeast and southwest, or the other two quarters. Null: no ice yet.</summary>
+	// Whether the ice that really comes hits northeast and southwest, or the other two quarters. Null: no ice yet.
 	private static bool? IceNorthEast(StratWorld w) => w.Cast(RealIce) is { } ice ? MathF.Abs(MathF.IEEERemainder(ice.Bearing - 45f, 180f)) < 30f : null;
 
-	/// <summary>Whether the fire is stacks: as shown over the players, or the other when Kefka lies about it.</summary>
+	// Whether the fire is stacks: as shown over the players, or the other when Kefka lies about it.
 	private static bool? FireStacks(StratWorld w)
 	{
 		const float Recent = 8f;
@@ -60,8 +60,7 @@ internal static partial class DmuStrats
 		return stack == spread || lie == truth ? null : stack != lie;
 	}
 
-	/// <summary>The closest spot without the ice and lightning that really come. Null: they aren't cast yet.</summary>
-	/// <param name="also">What else the spot has to be safe from.</param>
+	// The closest spot without the ice and lightning that really come. Null: they aren't cast yet. also: What else the spot has to be safe from.
 	private static Vector2? MagicDodge(StratWorld w, Vector2 from, Predicate<Vector2>? also = null)
 	{
 		// Both are cast at once, but not in the same frame.
@@ -83,20 +82,18 @@ internal static partial class DmuStrats
 
 	private static float Diagonal(float bearing) => (MathF.Floor(bearing / 90f) * 90f) + 45f;
 
-	/// <summary>The way to a crystal of P3's elements, kept for later: it can be gone after its element.</summary>
+	// The way to a crystal of P3's elements, kept for later: it can be gone after its element.
 	private static float? CrystalWay(StratWorld w, uint crystal) => w.Keep($"crystal {crystal}", w =>
 		w.Object(crystal)?.At is { } at && Vector2.Distance(at, Center) > 4f ? Diagonal(Bearing(Center, at)) : (float?)null);
 
-	/// <summary>The way to P3's wind crystal, where Exdeath stands for Vacuum Wave.</summary>
+	// The way to P3's wind crystal, where Exdeath stands for Vacuum Wave.
 	private static float? WindWay(StratWorld w)
 	{
 		var at = w.Object(WindCrystal)?.At ?? w.Cast(47891)?.At;
 		return at is { } crystal && Vector2.Distance(crystal, Center) > 4f ? Diagonal(Bearing(Center, crystal)) : null;
 	}
 
-	#endregion
-
-	/// <summary>The steps Alxaal marks in the fight, in the order they're asked: the first one with a spot is shown.</summary>
+	// The steps Alxaal marks in the fight, in the order they're asked: the first one with a spot is shown.
 	public static List<StratLive> Live(DmuStratPicks picks)
 	{
 		var na = picks.Region == StratRegion.NA;
@@ -106,7 +103,7 @@ internal static partial class DmuStrats
 		return [.. LiveP1(na), .. later.ConvertAll(static live => live with { Cue = w => live.Cue(w) is { } cue ? cue with { Always = true } : null })];
 	}
 
-	#region P1
+	// --- P1
 
 	private static List<StratLive> LiveP1(bool na)
 	{
@@ -144,23 +141,18 @@ internal static partial class DmuStrats
 		static List<Vector2> Others(StratWorld w, bool yours) =>
 			w.Party.FindAll(p => !p.You && !p.Dead && p.Position is { } at && (IsSupport(at) == IsSupport(w.Position)) == yours).ConvertAll(static p => p.At);
 
-		// AsuMech sends the statue's tethers before the statue is there, so the game drops them. Its party still goes by them: those
-		// with one go north at once.
+		// AsuMech sends the statue's tethers before the statue is there, so the game drops them. Its party still goes by them: those with one go north at once.
 		static bool? PracticeKnocked(StratWorld w)
 		{
 			var (yours, theirs) = (Others(w, true), Others(w, false));
 			if (yours.Count < 2 || theirs.Count < 2)
-			{
 				return null;
-			}
 
 			static float MeanY(List<Vector2> spots)
 			{
 				var sum = 0f;
 				foreach (var at in spots)
-				{
 					sum += at.Y;
-				}
 
 				return sum / spots.Count;
 			}
@@ -177,9 +169,7 @@ internal static partial class DmuStrats
 			{
 				var widest = spots.Count < 2 ? 3.5f : 0f;
 				foreach (var at in spots)
-				{
 					widest = MathF.Max(widest, MathF.Abs(at.X - Center.X));
-				}
 
 				return widest;
 			}
@@ -204,9 +194,7 @@ internal static partial class DmuStrats
 		{
 			var knocked = Knocked(w) == true;
 			if (w.Keep("one ice", IceNorthEast) is not { } northEast)
-			{
 				return knocked ? new(new(IsSupport(w.Position) ? 96f : 104f, 87f), "Knockback: wait north") : OwnSide(w);
-			}
 
 			var stacks = w.Keep("one fire", FireStacks);
 			var land = FireSpot(w.Position, stacks ?? true, northEast);
@@ -217,21 +205,17 @@ internal static partial class DmuStrats
 			? new(FireSpot(w.Position, stacks, northEast), stacks ? "Stack" : "Spread")
 			: null;
 
-		// The tethers are dropped in practice, but what they come from is there: one for each player, the supports' first, at the statue
-		// of their tether. The second ones come at 97.4, after the first in the list, which stay.
+		// The tethers are dropped in practice, but what they come from is there: one for each player, the supports' first, at the statue of their tether. The second ones come at 97.4, after the first
+		// in the list, which stay.
 		static bool? PracticeRocks(StratWorld w, bool second)
 		{
 			if (w.Clock < (second ? 98.5f : 81.5f))
-			{
 				return null;
-			}
 
 			var statues = w.Objects.FindAll(static o => o.Id == GravenImage
 				&& (Vector2.Distance(o.At, SpreadTether) < 1f || Vector2.Distance(o.At, PuddleTether) < 1f));
 			if (w.Keep<int>("two statues", w => w.Clock < 97f && statues.Count > 0 ? statues.Count : null) is not { } before)
-			{
 				return null;
-			}
 
 			var first = second ? before : 0;
 			return first < statues.Count ? Vector2.Distance(statues[first].At, SpreadTether) < 1f == IsSupport(w.Position) : null;
@@ -260,9 +244,7 @@ internal static partial class DmuStrats
 			if (Spreads(w, second, true) is not { } spreads)
 			{
 				if (w.Practice)
-				{
 					return null;
-				}
 
 				spreads = false;
 			}
@@ -282,9 +264,7 @@ internal static partial class DmuStrats
 		static (bool Northwest, bool Other)? WakeLanes(StratWorld w)
 		{
 			if (w.Cast(RealLightning) is not { } bolt)
-			{
 				return null;
-			}
 
 			var northwest = MathF.Abs(MathF.IEEERemainder(bolt.Bearing - 135f, 180f)) < 30f;
 			var off = bolt.At - Center;
@@ -307,9 +287,7 @@ internal static partial class DmuStrats
 		StratCue? Wake(StratWorld w)
 		{
 			if (w.Keep("three lanes", WakeLanes) is not { } lanes || w.Keep("three fire", FireStacks) is not { } stacks)
-			{
 				return null;
-			}
 
 			var at = w.Practice && stacks ? PracticeWakeStack(na, w.Position, lanes.Northwest, lanes.Other)
 				: !stacks && (w.Practice || !na)
@@ -337,9 +315,7 @@ internal static partial class DmuStrats
 					{
 						yours.Add((i, left));
 						if (w.You.Twice.Contains(id))
-						{
 							return (i, i);
-						}
 					}
 				}
 			}
@@ -351,15 +327,11 @@ internal static partial class DmuStrats
 		static StratCue? DropArrow(StratWorld w, bool second)
 		{
 			if (w.Keep("arrows", Arrows) is not { } pair)
-			{
 				return null;
-			}
 
 			var left = 0;
 			foreach (var id in (uint[])[.. SideArrows, .. CornerArrows])
-			{
 				left += !w.You.Statuses.ContainsKey(id) ? 0 : w.You.Twice.Contains(id) ? 2 : 1;
-			}
 
 			return left != (second ? 1 : 2) ? null : new(ArrowSpot(pair, second), ArrowWords(pair, second)) { Avoid = Dropped(w) };
 		}
@@ -384,9 +356,7 @@ internal static partial class DmuStrats
 		{
 			_ = CannonHit(w);
 			foreach (var p in CannonOrder)
-			{
 				_ = CannonAt(w, p);
-			}
 
 			return new(CannonLane(w.Position), "Wave Cannon: your lane") { Always = true };
 		}
@@ -396,24 +366,18 @@ internal static partial class DmuStrats
 		{
 			var group = Array.FindAll(CannonOrder, p => IsSupport(p) == IsSupport(w.Position));
 			if (Array.Exists(group, p => !w.Party.Exists(one => one.Position == p)))
-			{
 				return null;
-			}
 
 			var hit = Array.FindAll(group, p => CannonAt(w, p) != null);
 			var place = Array.IndexOf(Array.FindAll(group, p => !hit.Contains(p)), w.Position);
 			if (place < 0 || place >= hit.Length || CannonAt(w, hit[place]) is not { } at)
-			{
 				return null;
-			}
 
 			var tower = towers[0];
 			foreach (var other in towers)
 			{
 				if (Vector2.Distance(other, at) < Vector2.Distance(tower, at))
-				{
 					tower = other;
-				}
 			}
 
 			return Vector2.Distance(tower, at) < TowerRadius ? tower : null;
@@ -422,19 +386,13 @@ internal static partial class DmuStrats
 		static StratCue? Tower(StratWorld w)
 		{
 			if (Towers(w) is not { } towers)
-			{
 				return null;
-			}
 
 			if (CannonHit(w))
-			{
 				return new(w.Keep("cannon wait", w => (Vector2?)CannonWait(w.Position, w.You.At, towers)) ?? w.You.At, "Cannon hit you: no tower");
-			}
 
 			if (w.Keep("your tower", w => YourTower(w, towers)) is not { } own)
-			{
 				return null;
-			}
 
 			var spot = TowerSpot(own, towers);
 			var moved = spot != own;
@@ -445,14 +403,10 @@ internal static partial class DmuStrats
 		static List<Vector2[]> TowerDanger(StratWorld w)
 		{
 			if (Towers(w) is not { } towers)
-			{
 				return [];
-			}
 
 			if (CannonHit(w))
-			{
 				return towers.ConvertAll(static t => Disc(t, TowerRadius));
-			}
 
 			List<Vector2[]> both = [];
 			for (var i = 0; i < towers.Count; i++)
@@ -460,9 +414,7 @@ internal static partial class DmuStrats
 				for (var j = i + 1; j < towers.Count; j++)
 				{
 					if (Overlap(towers[i], towers[j], TowerRadius) is { } area)
-					{
 						both.Add(area);
-					}
 				}
 			}
 
@@ -516,20 +468,18 @@ internal static partial class DmuStrats
 		];
 	}
 
-	/// <summary>The safe spot for ice and lightning, chosen once.</summary>
+	// The safe spot for ice and lightning, chosen once.
 	private static StratCue? Kept(StratWorld w, string name, Vector2 from) =>
 		w.Keep(name, w => MagicDodge(w, from)) is { } at ? new(at, "Safe spot") : null;
 
-	#endregion
-
-	#region P2
+	// --- P2
 
 	// Over the heads during Forsaken.
 	private const string StackSign = "m0462trg_c07c";
 	private const string SpreadSign = "m0462trg_c08c";
 	private const string ConeSign = "m0462trg_c09c";
 
-	/// <summary>The four who take the towers, and what they have.</summary>
+	// The four who take the towers, and what they have.
 	private readonly record struct TowerDebuffs(Dictionary<PartyPosition, string> All);
 
 	private readonly record struct TowerGroup(PartyPosition[] All);
@@ -539,20 +489,18 @@ internal static partial class DmuStrats
 	// When the towers go off, from the first to the eighth.
 	private static readonly float[] TowerHits = [51f, 61f, 72.1f, 82.1f, 93.1f, 103.1f, 114.2f, 124.2f];
 
-	/// <summary>The ways of a set's two towers, in eighths from north, the left one first. Null: not there yet.</summary>
+	// The ways of a set's two towers, in eighths from north, the left one first. Null: not there yet.
 	private static (int Left, int Right)? TowerWays(StratWorld w, int set)
 	{
 		var towers = w.Appeared(1, 8, 38f);
 		if (towers.Count < set * 2)
-		{
 			return null;
-		}
 
 		var (one, other) = ((int)towers[(set * 2) - 2] - 1, (int)towers[(set * 2) - 1] - 1);
 		return (other + 2) % 8 == one ? (one, other) : (other, one);
 	}
 
-	/// <summary>Who takes a set's towers: 1 to 3 and 8 the two who get the stacks first and their partners, 4 to 7 the others.</summary>
+	// Who takes a set's towers: 1 to 3 and 8 the two who get the stacks first and their partners, 4 to 7 the others.
 	private static PartyPosition[]? TowerTakers(StratWorld w, int set)
 	{
 		var first = w.Keep<TowerGroup>("tower group", static w =>
@@ -568,9 +516,7 @@ internal static partial class DmuStrats
 	{
 		const float Late = 3f;
 		if (TowerTakers(w, set) is not { } takers)
-		{
 			return null;
-		}
 
 		var last = set switch { 1 or 4 => 0f, 8 => TowerHits[2], _ => TowerHits[set - 2] };
 		var debuffs = new Dictionary<PartyPosition, string>();
@@ -579,9 +525,7 @@ internal static partial class DmuStrats
 			// Someone who died gets none.
 			var sign = w.Who(p) is { } player ? w.LastMark(player, last, StackSign, SpreadSign, ConeSign) : null;
 			if (sign == null && w.Clock < last + Late)
-			{
 				return null;
-			}
 
 			debuffs[p] = sign switch { StackSign => Stack, SpreadSign => Spread, ConeSign => Cone, _ => string.Empty };
 		}
@@ -593,9 +537,7 @@ internal static partial class DmuStrats
 	{
 		var (na, odd, me) = (picks.Region == StratRegion.NA, set % 2 == 1, w.Position);
 		if (TowerWays(w, set) is not { } ways || TowerTakers(w, set) is not { } takers)
-		{
 			return null;
-		}
 
 		if (!takers.Contains(me))
 		{
@@ -611,18 +553,14 @@ internal static partial class DmuStrats
 			if (DebuffsFor(w, i) is not { } debuffs || TowerWays(w, i) is not { } then)
 			{
 				if (i == set)
-				{
 					return null;
-				}
 
 				continue;
 			}
 
 			var lefts = new Dictionary<PartyPosition, bool>();
 			foreach (var (p, debuff) in debuffs)
-			{
 				lefts[p] = TowerLeft(picks, p, debuff, i, debuffs, lastLeft, lastSpot);
-			}
 
 			foreach (var (p, left) in lefts)
 			{
@@ -647,16 +585,14 @@ internal static partial class DmuStrats
 	private const uint TrineEast = 2015154;
 	private const uint TrineWest = 2015155;
 
-	/// <summary>The triangles in the order they came, which is the order they go off in.</summary>
+	// The triangles in the order they came, which is the order they go off in.
 	private static List<Trine> TrinesSoFar(StratWorld w)
 	{
 		var all = w.Keep<Trines>("trines", static _ => new Trines([]))!.Value.All;
 		foreach (var thing in w.Objects)
 		{
 			if (thing.Id is TrineEast or TrineWest && !all.Exists(t => Vector2.Distance(t.At, thing.At) < 1f))
-			{
 				all.Add(new(thing.At, thing.Id == TrineEast));
-			}
 		}
 
 		return all;
@@ -711,7 +647,6 @@ internal static partial class DmuStrats
 
 		static StratCue? Run(StratWorld w) => TrinesSoFar(w) is { Count: >= 3 } trines ? new(TrineSpot(w.Position, trines), TrineWords(w.Position)) : null;
 
-
 		// Splatoon's script tells the debuffs by statuses of which AsuMech only gives the stack's, so its spots are wrong there.
 		StratLive Take(int set, float from, float to) => new(Towers, $"Tower {set}", Phase, from, to, w => Tower(w, picks, set)) { WrongInPractice = FixedPartner };
 		static StratLive End(int set, float from, float to) => new(Towers, $"Bait {set}", Phase, from, to, w => EndBait(w, set)) { WrongInPractice = FixedPartner };
@@ -743,9 +678,7 @@ internal static partial class DmuStrats
 		];
 	}
 
-	#endregion
-
-	#region P3
+	// --- P3
 
 	private static List<StratLive> LiveP3(bool na, DmuStratPicks picks)
 	{
@@ -763,22 +696,18 @@ internal static partial class DmuStrats
 		static StratCue? Thunder(StratWorld w, bool second)
 		{
 			if (!StratRoles.IsTank(w.Position) || w.Keep("wind", WindWay) is not { } wind)
-			{
 				return null;
-			}
 
 			var mine = w.Keep("thunder first", static w => (bool?)w.Holds(ExdeathP3)) != second;
 			return new(ThunderSpot(mine, wind), mine ? second ? "Second tankbuster" : "First tankbuster" : second ? "Out" : "Swap in after the first");
 		}
 
-		// The crystals of the element that runs out next, by the debuffs that are left. NA's two ranged each have a side there, and
-		// not every group the same one: with the other already on yours, the other side is yours.
+		// The crystals of the element that runs out next, by the debuffs that are left. NA's two ranged each have a side there, and not every group the same one: with the other already on yours, the
+		// other side is yours.
 		Vector2? Element(StratWorld w, bool fire, bool first)
 		{
 			if (CrystalWay(w, FireCrystal) is not { } fireWay || CrystalWay(w, WaterCrystal) is not { } waterWay || w.Keep("wind", WindWay) is not { } wind)
-			{
 				return null;
-			}
 
 			Vector2 Of(PartyPosition p) => BowelsSpot(na, fire, first, p, fireWay, waterWay, wind);
 			var mine = Of(w.Position);
@@ -786,9 +715,7 @@ internal static partial class DmuStrats
 			{
 				// AsuMech's healers don't go by east and west: H1 is always counterclockwise from the crystal.
 				if (w.Practice)
-				{
 					return At(waterWay + (w.Position == H1 ? -22.5f : 22.5f), 18f);
-				}
 
 				var others = Of(w.Position == H1 ? H2 : H1);
 				return w.Party.Exists(p => p is { You: false, Dead: false, Healer: true } && Vector2.Distance(p.At, mine) < 4f)
@@ -796,9 +723,7 @@ internal static partial class DmuStrats
 			}
 
 			if (!na || !IsRanged(w.Position))
-			{
 				return mine;
-			}
 
 			var other = Of(w.Position == R1 ? R2 : R1);
 			return IsTaken(w, mine, 4f) && Vector2.Distance(w.You.At, mine) > 4f ? other : mine;
@@ -830,9 +755,7 @@ internal static partial class DmuStrats
 		{
 			var soonest = float.MaxValue;
 			foreach (var p in w.Party)
-			{
 				soonest = p.Statuses.TryGetValue(status, out var left) ? MathF.Min(soonest, left) : soonest;
-			}
 
 			return soonest;
 		}
@@ -854,9 +777,7 @@ internal static partial class DmuStrats
 		StratCue? NextElement(StratWorld w)
 		{
 			if (StratRoles.IsTank(w.Position) || w.Keep("first element", NextIsFire) is not { } first)
-			{
 				return null;
-			}
 
 			var fire = w.Keep("second element", _ => (bool?)!first) ?? !first;
 			return Element(w, fire, false) is { } at
@@ -873,17 +794,13 @@ internal static partial class DmuStrats
 		StratCue? Wave(StratWorld w)
 		{
 			if (w.Keep("wind", WindWay) is not { } wind)
-			{
 				return null;
-			}
 
 			var from = w.Keep("wave", static w => w.Cast(47891)?.At) ?? At(wind, WaveDistance);
 			var at = w.Keep("wave spot", w => w.Cast(47891) is null ? null : (Vector2?)WaveFrom(from, WaveSpot(na, w.Position, wind), wind)) ?? WaveSpot(na, w.Position, wind);
 			var away = w.Has(1602);
 			if (!away && !w.Has(1603))
-			{
 				return new(at, "Knockback from here") { Throw = Push(from, at, 10f) };
-			}
 
 			return new(at, away ? "Knockback from here, look away from Exdeath" : "Knockback from here, look at Exdeath")
 			{
@@ -892,8 +809,7 @@ internal static partial class DmuStrats
 			};
 		}
 
-		// He isn't always where he should be: then as close to your spot as you still get thrown back into the arena, and out of
-		// Umbra Smash, which lands across a moment before.
+		// He isn't always where he should be: then as close to your spot as you still get thrown back into the arena, and out of Umbra Smash, which lands across a moment before.
 		static Vector2 WaveFrom(Vector2 exdeath, Vector2 usual, float wind)
 		{
 			const float Pushed = 10f;
@@ -902,9 +818,7 @@ internal static partial class DmuStrats
 				&& Vector2.Distance(at + (Vector2.Normalize(at - exdeath) * Pushed), Center) < 13f;
 			var ideal = exdeath + (usual - At(wind, WaveDistance));
 			if (Fits(ideal))
-			{
 				return ideal;
-			}
 
 			var found = StratMap.Nearest(ideal, Fits);
 			return Fits(found) ? found : usual;
@@ -942,9 +856,7 @@ internal static partial class DmuStrats
 		];
 	}
 
-	#endregion
-
-	#region P4
+	// --- P4
 
 	private const uint ChaosP4 = 0x4C33;
 	private const uint NeoExdeath = 0x4C36;
@@ -955,7 +867,7 @@ internal static partial class DmuStrats
 	internal const uint ExdeathLies = 1121;
 	internal const uint ExdeathTrue = 1122;
 
-	/// <summary>A debuff of the Grand Crosses. End: when it runs out, on the phase's clock. Lie: null if it wasn't seen.</summary>
+	// A debuff of the Grand Crosses. End: when it runs out, on the phase's clock. Lie: null if it wasn't seen.
 	private readonly record struct CrossDebuff(uint Status, float End, bool? Lie);
 
 	private static List<StratLive> LiveP4()
@@ -980,9 +892,7 @@ internal static partial class DmuStrats
 			foreach (var status in statuses)
 			{
 				if (w.You.Statuses.TryGetValue(status, out var left) && left > 0f)
-				{
 					return new(status, w.Clock + left, w.Got(w.You, status) is { } got ? CrossLie(w, got > 36f) : null);
-				}
 			}
 
 			return null;
@@ -992,9 +902,7 @@ internal static partial class DmuStrats
 		static StratCue? Shared(StratWorld w, bool late)
 		{
 			if (w.Keep("element", static w => Yours(w, WaterStatus, ForkedStatus)) is not { } element || element.End > 92f != late)
-			{
 				return new(GroupSpot(w.Position), "Stack");
-			}
 
 			return element.Lie is not { } lie ? null
 				: (element.Status == WaterStatus) == lie ? new(SpreadSpot(w.Position), "Spread: alone") : new(GroupSpot(w.Position), "Stack");
@@ -1004,9 +912,7 @@ internal static partial class DmuStrats
 		static StratCue Bombed(StratWorld w, StratCue cue, bool late)
 		{
 			if (w.Keep("bomb", static w => Yours(w, BombStatus)) is not { Lie: { } lie } bomb || bomb.End > 92f != late || w.Clock > bomb.End + 0.3f)
-			{
 				return cue;
-			}
 
 			var now = w.Clock > bomb.End - 1f;
 			return cue with
@@ -1020,9 +926,7 @@ internal static partial class DmuStrats
 		static StratCue? Elements(StratWorld w, bool late)
 		{
 			if (Shared(w, late) is not { } cue)
-			{
 				return null;
-			}
 
 			// The second time ice comes right after it: a step aside from the same spot is safe from both.
 			return Bombed(w, late && w.Keep("ice", w => MagicDodge(w, cue.At)) is { } safe ? cue with { At = safe } : cue, late);
@@ -1038,23 +942,17 @@ internal static partial class DmuStrats
 			Vector2? spot = late ? EyeSpot(w.Position, yours, 0f)
 				: w.Keep("lightning", w => w.Cast(RealLightning) is { } lane ? MagicDodge(w, EyeSpot(w.Position, yours, lane.Bearing)) : null);
 			if (spot is not { } at)
-			{
 				return null;
-			}
 
 			var words = yours ? "Eye on you" : "Behind the eye";
 			if (!look || CrossLie(w, late) is not { } lie)
-			{
 				return new(at, words);
-			}
 
 			var way = Vector2.Zero;
 			foreach (var other in w.Party)
 			{
 				if (!other.You && !other.Dead && HasEye(w, other, late) && Vector2.Distance(other.At, at) > 0.1f)
-				{
 					way += Vector2.Normalize(other.At - at);
-				}
 			}
 
 			var to = way.Length() > 0.1f ? Bearing(Center, Center + way) : Bearing(at, Center);
@@ -1089,9 +987,7 @@ internal static partial class DmuStrats
 			// The hit takes the wound and gives another one: the side is the one from before.
 			if (w.Keep("flood", static w => w.Cast(50068)) is not { } white
 				|| w.Keep<bool>("flood side", static w => w.Has(5541, 4887, 5542, 4888) ? w.Has(5541, 4887) != w.Has(FieldStatus) : null) is not { } toWhite)
-			{
 				return null;
-			}
 
 			// Its middle is half its length away; he comes from any of eight ways. With Allagan Field you go to the half that isn't your wound's color.
 			var middle = white.At + ((At(white.Bearing, 1f) - Center) * 20f);
@@ -1119,13 +1015,11 @@ internal static partial class DmuStrats
 			new(Second, "Eyes", Phase, 110.3f, 113f, static w => Eyes(w, true, true)),
 			new(Second, "Chaos", Phase, 118.2f, 124.2f, static w => Chaos(w, true)),
 			new(Second, "Bait", Phase, 113f, 120f, static w => Bait(w, true)),
-			StratLive.Idle(Second, "Wait", Phase, 124.2f, 130f, static w => KefkaWait(w.Position)),
+			StratLive.Idle(Second, "Wait", Phase, 124.2f, 130f, static w => KefkaWait(w.Position), "Behind Kefka"),
 		];
 	}
 
-	#endregion
-
-	#region P5
+	// --- P5
 
 	private static List<StratLive> LiveP5(bool na)
 	{
@@ -1146,9 +1040,7 @@ internal static partial class DmuStrats
 		StratCue? Closest(StratWorld w, float from)
 		{
 			if (StratRoles.IsTank(w.Position))
-			{
 				return new(TankShare, SecondWords(w.Position, false));
-			}
 
 			// Those who weren't hit, from west to east as they stand. It takes a moment until everyone's debuff is there.
 			var place = w.Keep($"closest {from}", w =>
@@ -1156,9 +1048,7 @@ internal static partial class DmuStrats
 				var others = w.Party.FindAll(static p => !p.Tank && !p.Dead);
 				var free = others.FindAll(static p => !p.Statuses.ContainsKey(JustHit));
 				if (others.Count - free.Count < 3 && w.Clock < from + 0.9f)
-				{
 					return (int?)null;
-				}
 
 				free.Sort(static (a, b) => a.At.X.CompareTo(b.At.X));
 				var mine = free.FindIndex(static p => p.You);
@@ -1181,9 +1071,7 @@ internal static partial class DmuStrats
 			for (var i = 0; i < Math.Min(west.Count, east.Count); i++)
 			{
 				if (i == 2 || w.Clock - west[i].Start <= PairLasts)
-				{
 					return new(LaneSpots[west[i].Lane][east[i].Lane], "Safe spot");
-				}
 			}
 
 			return null;
@@ -1201,9 +1089,7 @@ internal static partial class DmuStrats
 			{
 				var at = ForsakenStacks[stack].At;
 				if (w.Clock < hit - 1f || (w.Clock < hit + 1.3f && !w.Casts.Exists(c => c.Action == 47928 && Vector2.Distance(c.At, at) < 7f)))
-				{
 					break;
-				}
 
 				stack++;
 			}
@@ -1234,6 +1120,4 @@ internal static partial class DmuStrats
 			new("P5 Forsaken", "Forsaken", Phase, 178.9f, 226f, Forsaken),
 		];
 	}
-
-	#endregion
 }

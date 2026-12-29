@@ -16,7 +16,7 @@ internal static partial class DsrStrats
 
 	private static void King(StratStep step) => step.Draw(Marker(StratTone.Boss, Center, "Dragon-king"), Arrow(StratTone.Boss, Center, Off(0f, -5f)));
 
-	/// <summary>His sword: ice hits everything outside of his hitbox, flames everything inside.</summary>
+	// His sword: ice hits everything outside of his hitbox, flames everything inside.
 	private static void Sword(StratStep step, bool ice)
 	{
 		step.Draw(ice ? Donut(StratTone.Danger, Center, 8f, 50f) : Circle(StratTone.Danger, Center, 8f));
@@ -25,39 +25,39 @@ internal static partial class DsrStrats
 			: Ring(0xFF0000, Center, 8f) with { Fill = 0.39f }));
 	}
 
-	private static string InOrOut(bool ice) => ice ? "Ice: inside his hitbox" : "Flames: outside his hitbox";
+	private static string InOrOut(bool ice) => ice ? "Ice: inside Thordan's hitbox" : "Flames: outside Thordan's hitbox";
 
-	/// <summary>A spot around him, for the way he looks. Turn: clockwise from his front.</summary>
+	// A spot around him, for the way he looks. Turn: clockwise from his front.
 	private static Vector2 Turned(float faces, float turn, float distance) => At(faces + turn, distance);
 
-	/// <summary>Where to wait for the first exaflares: at the edge of the one behind him, on his left or right side.</summary>
+	// Where to wait for the first exaflares: at the edge of the one behind him, on his left or right side.
 	private static Vector2 ExaStart(float faces, bool right, bool ice) => Turned(faces, right ? 125f : -125f, ice ? 7f : 9.3f);
 
-	private static string ExaStartWords(bool ice) => ice ? "Ice: inside his hitbox" : "Flames: outside his hitbox";
+	private static string ExaStartWords(bool ice) => ice ? "Ice: inside Thordan's hitbox" : "Flames: outside Thordan's hitbox";
 
-	private const string ExaInWords = "Into the one behind him";
+	private const string ExaInWords = "Into the one behind Thordan";
 	private const string ExaOutWords = "Straight back";
 
 	private static readonly PartyPosition[][] Baits = [[M1, M2], [R1, R2], [H1, H2]];
 
 	private static Vector2 TrinityTank(float faces, bool front, bool right) => front ? Turned(faces, 0f, 8.5f) : Turned(faces, right ? 52f : -52f, 9f);
 
-	private static string TrinityWords(bool front) => front ? "In front of him" : "In front, to the side";
+	private static string TrinityWords(bool front) => front ? "In front of Thordan" : "In front, to the side";
 
 	private const string BaitWords = "Your Trinity: in the middle";
-	private const string BehindWords = "Behind him, wait";
+	private const string BehindWords = "Behind Thordan, wait";
 
 	// The towers: 0 in front of him to the left, 1 to the right, 2 behind him.
 	private static float TowerTurn(int tower) => tower switch { 0 => -60f, 1 => 60f, _ => 180f };
 
-	private static string TowerWords(int tower) => tower switch { 0 => "His front left", 1 => "His front right", _ => "Behind him" };
+	private static string TowerWords(int tower) => tower switch { 0 => "Thordan's front left", 1 => "Thordan's front right", _ => "Behind Thordan" };
 
-	/// <summary>Which tower of the first, second or third Akh Morn's Edge. NAUR's tanks each stand behind him once.</summary>
+	// Which tower of the first, second or third Akh Morn's Edge. NAUR's tanks each stand behind him once.
 	private static int MornTower(DsrAkhMorn akhMorn, int time, PartyPosition p) => akhMorn == DsrAkhMorn.Six && time > 0
 		? IsTank(p) ? (p == OT) == (time == 1) ? 2 : 1 : 0
 		: IsTank(p) ? 2 : IsFirst(p) ? 0 : 1;
 
-	/// <summary>Which tower of Morn Afah's Edge. Null: in the middle.</summary>
+	// Which tower of Morn Afah's Edge. Null: in the middle.
 	private static int? AfahTower(bool na, bool second, PartyPosition p) => (na, second, p) switch
 	{
 		(_, true, R1) => 0,
@@ -73,7 +73,7 @@ internal static partial class DsrStrats
 		_ => null,
 	};
 
-	private static string GigaWords(int blast) => blast == 0 ? "Across from the first one" : "Around him, not through";
+	private static string GigaWords(int blast) => blast == 0 ? "Across from the first one" : "Around Thordan, not through";
 
 	private static StratScene ExaflareScene(Random random)
 	{
@@ -85,9 +85,7 @@ internal static partial class DsrStrats
 		do
 		{
 			for (var i = 0; i < 3; i++)
-			{
 				ways[i] = random.Next(8) * 45f;
-			}
 		}
 		while (Array.TrueForAll([0, 1, 2], i => Reaches(starts[i], i)));
 
@@ -98,9 +96,7 @@ internal static partial class DsrStrats
 				for (var hit = 1; hit < 6; hit++)
 				{
 					if (i != but && Array.Exists(Hits(i, hit), at => Vector2.Distance(at, start) < 6f))
-					{
 						return true;
-					}
 				}
 			}
 
@@ -109,8 +105,8 @@ internal static partial class DsrStrats
 
 		Vector2[] Hits(int start, int hit) => hit == 0 ? [starts[start]]
 			: Array.ConvertAll([-90f, 0f, 90f], turn => starts[start] + ((At(ways[start] + turn, 7f) - Center) * hit));
-		var first = new StratStep($"{(ice ? "Ice: start just inside his hitbox" : "Flames: start just outside his hitbox")}, at the edge of the exaflare behind him", p => Near(ExaStart(0f, false, ice), p)).Guide("Start", ExaStartWords(ice));
-		var second = new StratStep("As soon as it hits, into the middle of the one behind him", p => Near(Off(0f, 8f), p)).Guide("In", ExaInWords);
+		var first = new StratStep($"{(ice ? "Ice: start just inside Thordan's hitbox" : "Flames: start just outside Thordan's hitbox")}, at the edge of the exaflare behind Thordan", p => Near(ExaStart(0f, false, ice), p)).Guide("Start", ExaStartWords(ice));
+		var second = new StratStep("As soon as it hits, into the middle of the one behind Thordan", p => Near(Off(0f, 8f), p)).Guide("In", ExaInWords);
 		var third = new StratStep("As soon as the next ones hit, straight south between the two blue diamonds", p => Near(Off(0f, 13.5f), p)).Guide("Back", ExaOutWords);
 		StratStep[] steps = [first, second, third];
 		for (var hit = 0; hit < 3; hit++)
@@ -119,16 +115,12 @@ internal static partial class DsrStrats
 			for (var i = 0; i < 3; i++)
 			{
 				foreach (var at in Hits(i, hit))
-				{
 					steps[hit].Draw(Circle(StratTone.Danger, at, 6f));
-				}
 
 				if (hit == 0)
 				{
 					foreach (var turn in (float[])[-90f, 0f, 90f])
-					{
 						first.Draw(Arrow(StratTone.Shown, starts[i], starts[i] + ((At(ways[i] + turn, 1f) - Center) * 4f)));
-					}
 				}
 			}
 		}
@@ -159,9 +151,7 @@ internal static partial class DsrStrats
 				for (var i = 0; i < 3; i++)
 				{
 					foreach (var at in Hits(i, hit))
-					{
 						m.Add(Ring(0xFF0000, at, 6f) with { Fill = 0.31f });
-					}
 				}
 			});
 		}
@@ -179,14 +169,12 @@ internal static partial class DsrStrats
 		var steps = new List<StratStep>();
 		foreach (var bait in baits)
 		{
-			var step = new StratStep(bait == baits[0] ? $"{bait} takes the first one in the middle, tanks apart" : $"Then {bait} goes in. After it the tanks trade him",
+			var step = new StratStep(bait == baits[0] ? $"{bait} takes the first one in the middle, tanks apart" : $"Then {bait} goes in. After it the tanks trade Thordan",
 				p => p == bait ? Center : IsTank(p) ? TrinityTank(0f, p == front, true) : Near(Off(0f, 10.5f), p))
 				.Guide(bait == baits[0] ? "First" : "Second", p => p == bait ? BaitWords : IsTank(p) ? TrinityWords(p == front) : BehindWords);
 			King(step);
 			foreach (var p in (PartyPosition[])[MT, OT, bait])
-			{
 				step.AddOn(StratTone.Spread, p, 3f);
-			}
 
 			steps.Add(step);
 		}
@@ -201,12 +189,12 @@ internal static partial class DsrStrats
 
 		// Closer in with ice, still in the tower.
 		Vector2 In(int time, PartyPosition p) => Near(At(TowerTurn(MornTower(akhMorn, time, p)), ice ? 7f : 9.3f), p);
-		var three = new StratStep(akhMorn == DsrAkhMorn.Six ? "The first time: light parties in front, tanks behind him" : "Every time: light parties in front, tanks behind him",
+		var three = new StratStep(akhMorn == DsrAkhMorn.Six ? "The first time: light parties in front, tanks behind Thordan" : "Every time: light parties in front, tanks behind Thordan",
 			p => In(0, p)).Guide("Towers", p => TowerWords(MornTower(akhMorn, 0, p)));
 		List<StratStep> steps = [three];
 		if (akhMorn == DsrAkhMorn.Six)
 		{
-			steps.Add(new StratStep(third ? "The third time the tanks change: the main tank with an invulnerability behind him" : "The second time: six front left, the off tank with an invulnerability behind him",
+			steps.Add(new StratStep(third ? "The third time the tanks change: the main tank with an invulnerability behind Thordan" : "The second time: six front left, the off tank with an invulnerability behind Thordan",
 				p => In(third ? 2 : 1, p)).Guide("Next towers", p => TowerWords(MornTower(akhMorn, third ? 2 : 1, p))));
 		}
 
@@ -237,19 +225,15 @@ internal static partial class DsrStrats
 		for (var i = 0; i < 3; i++)
 		{
 			var way = order[i];
-			var step = new StratStep(i switch { 0 => $"Opposite of the first one. {InOrOut(ice)}", 1 => "Around him, opposite of the second one", _ => "On in the same direction, opposite of the third one" },
+			var step = new StratStep(i switch { 0 => $"Opposite of the first one. {InOrOut(ice)}", 1 => "Around Thordan, opposite of the second one", _ => "On in the same direction, opposite of the third one" },
 				p => Tight(At(way + 180f, i == 0 && ice ? 7f : 10f), p)).Guide(Blasts[i], GigaWords(i));
 			King(step);
 			step.Draw(Circle(StratTone.Danger, At(way, 14f), 20f));
 			for (var next = i + 1; next < 3; next++)
-			{
 				step.Draw(Circle(StratTone.Shown, At(order[next], 14f), 2f, (next + 1).ToString()));
-			}
 
 			if (i == 0)
-			{
 				Sword(step, ice);
-			}
 
 			steps.Add(step);
 		}
@@ -265,7 +249,7 @@ internal static partial class DsrStrats
 		var first = new StratStep("Healers and the main tank take the first towers and die", p => Spot(false, p))
 			.Guide("First", p => AfahTower(na, false, p) is { } tower ? TowerWords(tower) : "Out of the towers");
 		var second = new StratStep("Ranged and the off tank take the second ones", p => Spot(true, p))
-			.Guide("Second", p => p is MT or H1 or H2 ? null : AfahTower(na, true, p) is { } tower ? TowerWords(tower) : "Out of the towers").Rest(p => p is MT or H1 or H2);
+			.Guide("Second", p => p is MT or H1 or H2 ? null : AfahTower(na, true, p) is { } tower ? TowerWords(tower) : "Out of the towers");
 		foreach (var step in (StratStep[])[first, second])
 		{
 			King(step);

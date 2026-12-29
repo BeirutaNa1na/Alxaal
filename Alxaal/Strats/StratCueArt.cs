@@ -4,12 +4,9 @@ using Dalamud.Interface.Utility;
 
 namespace Alxaal.UI;
 
-/// <summary>
-/// Alxaal's own mark for a spot, the same in the fight and in the strats preview, so it can't be taken for one of Splatoon's: a
-/// turning reticle, the one of the Gold Saucer's Air Force One, a dashed line that runs to it, and the words on a dark plate that starts
-/// with Alxaal's name. Gold on the way, green once you are there, red while you look the wrong way or move when you mustn't. A knockback
-/// from there is a row of the game's own arrows that run where it takes you.
-/// </summary>
+// Alxaal's own mark for a spot, the same in the fight and in the strats preview, so it can't be taken for one of Splatoon's: a turning reticle, the one of the Gold Saucer's Air Force One, a dashed line
+// that runs to it, and the words on a dark plate that starts with Alxaal's name. Gold on the way, green once you are there, red while you look the wrong way or move when you mustn't. A knockback from
+// there is a row of the game's own arrows that run where it takes you.
 internal static class StratCueArt
 {
 	private const int Sides = 40;
@@ -30,11 +27,10 @@ internal static class StratCueArt
 		_ => Gold,
 	};
 
-	/// <summary>Where you must not stand: red areas on the floor.</summary>
-	/// <param name="areas">Their outlines, without dents.</param>
+	// Where you must not stand: red areas on the floor. areas: Their outlines, without dents.
 	public static void DrawDanger(ImDrawListPtr dl, List<Vector2[]> areas, Func<Vector2, Vector2?> screen) => DrawAreas(dl, areas, screen, Red);
 
-	/// <summary>What you have to touch: the same in gold.</summary>
+	// What you have to touch: the same in gold.
 	public static void DrawTouch(ImDrawListPtr dl, List<Vector2[]> areas, Func<Vector2, Vector2?> screen) => DrawAreas(dl, areas, screen, Gold);
 
 	private static void DrawAreas(ImDrawListPtr dl, List<Vector2[]> areas, Func<Vector2, Vector2?> screen, Vector4 color)
@@ -46,24 +42,18 @@ internal static class StratCueArt
 			if (Array.TrueForAll(points, static p => p != null))
 			{
 				foreach (var point in points)
-				{
 					dl.PathLineTo(point!.Value);
-				}
 
 				dl.PathFillConvex(Ui.U32(color, 0.3f));
 			}
 
 			for (var i = 0; i < points.Length; i++)
-			{
 				Stroke(dl, points[i], points[(i + 1) % points.Length], Ui.U32(color, 0.95f), 3f * scale);
-			}
 		}
 	}
 
-	/// <summary>The ring, the way there and the way to look. A new ring grows while it spins fast, then keeps turning slowly.</summary>
-	/// <param name="screen">From yalms on the floor to the screen; null for what is behind the camera.</param>
-	/// <param name="radius">The ring's, in yalms.</param>
-	/// <param name="age">For how many seconds the spot has been up.</param>
+	// The ring, the way there and the way to look. A new ring grows while it spins fast, then keeps turning slowly. screen: From yalms on the floor to the screen; null for what is behind the camera.
+	// radius: The ring's, in yalms. age: For how many seconds the spot has been up.
 	public static void DrawSpot(ImDrawListPtr dl, StratCue cue, StratCueState state, Vector2 me, Func<Vector2, Vector2?> screen, float radius, float age, float alpha = 1f)
 	{
 		const float Entrance = 0.8f;
@@ -81,27 +71,19 @@ internal static class StratCueArt
 
 		// No way there while you must stand still.
 		if (!cue.Still && Vector2.Distance(me, cue.At) > radius)
-		{
 			DrawWay(dl, StratWalk.Way(me, cue), screen, radius, scale, main, alpha);
-		}
 
 		if (cue.Throw is { } lands)
-		{
 			DrawThrow(dl, cue.At, lands, screen, radius, main, alpha * (1f - left));
-		}
 
 		var ring = new Vector2?[Sides];
 		for (var i = 0; i < Sides; i++)
-		{
 			ring[i] = screen(Around(cue.At, 360f * i / Sides, grown));
-		}
 
 		if (Array.TrueForAll(ring, static p => p != null))
 		{
 			foreach (var point in ring)
-			{
 				dl.PathLineTo(point!.Value);
-			}
 
 			dl.PathFillConvex(Ui.U32(main, (state == StratCueState.Go ? 0.15f : 0.3f) * alpha));
 		}
@@ -125,14 +107,10 @@ internal static class StratCueArt
 			if (reticle == null)
 			{
 				for (var i = 0; i < Sides; i++)
-				{
 					Stroke(dl, ring[i], ring[(i + 1) % Sides], color, thick);
-				}
 
 				for (var turn = 45f; turn < 360f; turn += 90f)
-				{
 					Stroke(dl, screen(Around(cue.At, turn + spin, grown)), screen(Around(cue.At, turn + spin, grown * 0.5f)), color, thick);
-				}
 			}
 
 			// The way to look doesn't turn with the ring.
@@ -156,9 +134,7 @@ internal static class StratCueArt
 		var length = Vector2.Distance(from, to);
 		var start = radius * BladesSize;
 		if (!(length - start > 1f) || StratCueTextures.Chevron is not { } chevron)
-		{
 			return;
-		}
 
 		var way = (to - from) / length;
 		var half = radius * 1.1f;
@@ -168,15 +144,11 @@ internal static class StratCueArt
 		{
 			var seen = Math.Clamp(MathF.Min(at, room - at) / gap, 0f, 1f) * alpha;
 			foreach (var (color, larger) in ((uint, float)[])[(Ui.U32(Dark, 0.6f * seen), 1.12f), (Ui.U32(main, seen), 1f)])
-			{
 				DrawFlat(dl, chevron, from + (way * (start + at)), way * half * larger, new Vector2(-way.Y, way.X) * half * larger, screen, color, 2);
-			}
 		}
 	}
 
-	/// <summary>A picture flat on the floor. In parts, as a single one bends wrongly when seen at an angle.</summary>
-	/// <param name="right">From its middle to its right edge.</param>
-	/// <param name="down">From its middle to its lower edge.</param>
+	// A picture flat on the floor. In parts, as a single one bends wrongly when seen at an angle. right: From its middle to its right edge. down: From its middle to its lower edge.
 	private static void DrawFlat(ImDrawListPtr dl, IDalamudTextureWrap picture, Vector2 middle, Vector2 right, Vector2 down, Func<Vector2, Vector2?> screen, uint color, int parts)
 	{
 		var points = new Vector2?[(parts + 1) * (parts + 1)];
@@ -196,22 +168,18 @@ internal static class StratCueArt
 			{
 				var i = (y * (parts + 1)) + x;
 				if (points[i] is { } a && points[i + 1] is { } b && points[i + parts + 2] is { } c && points[i + parts + 1] is { } d)
-				{
 					dl.AddImageQuad(picture.Handle, a, b, c, d, Uv(x, y), Uv(x + 1, y), Uv(x + 1, y + 1), Uv(x, y + 1), color);
-				}
 			}
 		}
 	}
 
-	/// <summary>The words, under the ring; inside the view when the spot is out of it.</summary>
+	// The words, under the ring; inside the view when the spot is out of it.
 	public static void DrawWords(ImDrawListPtr dl, StratCue cue, StratCueState state, Vector2 me, Func<Vector2, Vector2?> screen, float radius, Vector2 min, Vector2 max, float alpha = 1f)
 	{
 		// The ring's lowest point on the screen, or yours when the ring is behind the camera.
 		var under = Lowest(cue.At, screen, radius) ?? Lowest(me, screen, radius);
 		if (under is not { } anchor)
-		{
 			return;
-		}
 
 		const string Name = "Alxaal";
 		var main = ColorOf(state);
@@ -229,6 +197,30 @@ internal static class StratCueArt
 		dl.AddText(at + new Vector2(split + pad.X, pad.Y), Ui.U32(Vector4.One, alpha), cue.Text);
 	}
 
+	// Lines in a red box in the upper middle of the screen.
+	public static void DrawWarning(ImDrawListPtr dl, List<string> lines, Vector2 screen, Vector2 size)
+	{
+		var pad = new Vector2(12f, 6f) * ImGuiHelpers.GlobalScale;
+		var words = Vector2.Zero;
+		foreach (var line in lines)
+		{
+			var one = ImGui.CalcTextSize(line);
+			words = new(MathF.Max(words.X, one.X), words.Y + one.Y);
+		}
+
+		var red = ColorOf(StratCueState.Wrong);
+		var at = screen + new Vector2((size.X - words.X) * 0.5f, size.Y * 0.16f);
+		var round = 4f * ImGuiHelpers.GlobalScale;
+		dl.AddRectFilled(at - pad, at + words + pad, Ui.U32(Dark, 0.88f), round);
+		dl.AddRect(at - pad, at + words + pad, Ui.U32(red, 1f), round, ImDrawFlags.None, 2f * ImGuiHelpers.GlobalScale);
+		foreach (var line in lines)
+		{
+			var one = ImGui.CalcTextSize(line);
+			dl.AddText(at + new Vector2((words.X - one.X) * 0.5f, 0f), Ui.U32(Vector4.One, 1f), line);
+			at.Y += one.Y;
+		}
+	}
+
 	private static (uint Color, float Thick)[] Strokes(float scale, Vector4 main, float alpha) =>
 		[(Ui.U32(Dark, 0.75f * alpha), 6f * scale), (Ui.U32(main, alpha), 3f * scale)];
 
@@ -244,9 +236,7 @@ internal static class StratCueArt
 		for (var turn = 0f; turn < 360f; turn += 30f)
 		{
 			if (screen(Around(at, turn, radius)) is { } point && (lowest is not { } low || point.Y > low.Y))
-			{
 				lowest = point;
-			}
 		}
 
 		return lowest is { } y && screen(at) is { } middle ? middle with { Y = y.Y } : lowest;
@@ -255,9 +245,7 @@ internal static class StratCueArt
 	private static void Stroke(ImDrawListPtr dl, Vector2? from, Vector2? to, uint color, float thick)
 	{
 		if (from is { } a && to is { } b)
-		{
 			dl.AddLine(a, b, color, thick);
-		}
 	}
 
 	// Dashes that run towards the ring and stop at its edge.
@@ -265,9 +253,7 @@ internal static class StratCueArt
 	{
 		var length = -radius;
 		for (var i = 1; i < way.Count; i++)
-		{
 			length += Vector2.Distance(way[i - 1], way[i]);
-		}
 
 		// Longer dashes on a longer way, so there are never very many.
 		var dash = MathF.Max(radius * 0.8f, length / 40f);
@@ -279,9 +265,7 @@ internal static class StratCueArt
 			{
 				var (from, to) = (MathF.Max(0f, at), MathF.Min(length, at + dash));
 				if (to > from)
-				{
 					Stroke(dl, screen(Along(way, from)), screen(Along(way, to)), color, thick);
-				}
 			}
 		}
 	}
@@ -292,9 +276,7 @@ internal static class StratCueArt
 		{
 			var part = Vector2.Distance(way[i - 1], way[i]);
 			if (distance <= part)
-			{
 				return Vector2.Lerp(way[i - 1], way[i], part > 0f ? distance / part : 0f);
-			}
 
 			distance -= part;
 		}

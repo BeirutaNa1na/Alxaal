@@ -22,7 +22,7 @@ internal static partial class TopStrats
 
 	private static Vector2 ScreenStack(bool left) => Off(left ? -4.8f : 4.8f, 13.5f);
 
-	/// <summary>On the way from the line to the stack, inside of the wave repeater's third ring.</summary>
+	// On the way from the line to the stack, inside of the wave repeater's third ring.
 	private static Vector2 ScreenDuck(PartyPosition[] order, bool left, PartyPosition p)
 	{
 		var from = Bearing(Center, ScreenHome(order, p));
@@ -63,17 +63,13 @@ internal static partial class TopStrats
 			}
 
 			foreach (var p in targets[round])
-			{
 				stacks.Draw(Line(StratTone.Stack, Center, At(Bearing(Center, stacks.Spots[p]), 20f), 3f));
-			}
 
 			stacks.Hold(p => targets[now].Contains(p) ? "Stack" : null);
 			lines.Layout("P4 Wave Cannon", (_, m) =>
 			{
 				foreach (var p in Everyone)
-				{
 					m.Add(Strip(0x00FFFF, Center, At(Bearing(Center, Home(p)), 20f), 3f, 0.27f));
-				}
 			});
 			stacks.Script(Scripts + "BSOD_Adjuster", (me, m) =>
 				m.Add(Ring(0x42FF00, Left(now, me) ? new Vector2(95.74f, 112.62f) : new Vector2(103.92f, 112.46f), 0.3f).Led() with { Thick = 5f }));
@@ -89,7 +85,7 @@ internal static partial class TopStrats
 			steps.Add(stacks);
 		}
 
-		var screen = new StratStep("Blue Screen: together, limit break", p => ScreenClump[Array.IndexOf(order, p)]).Rest();
+		var screen = new StratStep("Blue Screen: together, limit break", p => ScreenClump[Array.IndexOf(order, p)]);
 		screen.Draw(Circle(StratTone.Stack, Off(0f, 8f), 6f));
 		steps.Add(screen);
 		foreach (var step in steps)

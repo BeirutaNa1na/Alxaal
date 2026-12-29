@@ -1,6 +1,7 @@
 using System.Globalization;
 using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Game.ClientState.Objects.Enums;
+using Dalamud.Game.ClientState.Objects.SubKinds;
 using ECommons.DalamudServices;
 using FFXIVClientStructs.FFXIV.Client.Game.UI;
 
@@ -172,6 +173,11 @@ internal static class FightClock
 		var practice = InPractice;
 		if (practice ? !InCombat : !FightActive())
 		{
+			if (practice && Phase != null)
+			{
+				LeavePractice();
+			}
+
 			Reset();
 			return;
 		}
@@ -180,6 +186,7 @@ internal static class FightClock
 		TrackEnemies();
 		if (practice)
 		{
+			ResumePractice();
 			FollowPractice();
 			if (Phase == null)
 			{
@@ -327,6 +334,83 @@ internal static class FightClock
 		return true;
 	}
 
+	// Where the run was when combat dropped. "Run to end" goes on with the next part from there, with everyone where they stood.
+	private static (string Phase, DateTime Start, int LastSync, DateTime Left, Dictionary<uint, Vector3> Spots)? _left;
+	private static DateTime _backInCombat;
+	private static DateTime _resumedAt;
+
+	private const double PartGapSeconds = 2;
+	private const double PartSettleSeconds = 0.1;
+	private const float PartMovedYalms = 1.5f;
+
+	// AsuMech loads the bosses again for the next part and they flicker: a boss that leaves this soon after doesn't count.
+	private const double PartLoadSeconds = 1;
+
+	private static Dictionary<uint, Vector3> PartySpots()
+	{
+		var spots = new Dictionary<uint, Vector3>();
+		foreach (var thing in Svc.Objects)
+		{
+			if (thing is IPlayerCharacter player)
+			{
+				spots[player.EntityId] = player.Position;
+			}
+		}
+
+		return spots;
+	}
+
+	private static void LeavePractice()
+	{
+		_left = Phase is { } phase && Sync.Exists(r => PracticeRows.GoesOn(r.Oid, phase)) ? (phase, _phaseStart, _lastSync, DateTime.Now, PartySpots()) : null;
+		_backInCombat = default;
+	}
+
+	// The next part of the same run keeps the clock. A run that starts over puts its party back at their first places, so it doesn't.
+	private static void ResumePractice()
+	{
+		if (_left is not { } left)
+		{
+			return;
+		}
+
+		var now = DateTime.Now;
+		if (Phase != null || (now - left.Left).TotalSeconds > PartGapSeconds || left.LastSync >= Sync.Count)
+		{
+			_left = null;
+			return;
+		}
+
+		if (_backInCombat == default)
+		{
+			_backInCombat = now;
+		}
+
+		if ((now - _backInCombat).TotalSeconds < PartSettleSeconds)
+		{
+			return;
+		}
+
+		_left = null;
+		var still = 0;
+		foreach (var (id, spot) in PartySpots())
+		{
+			if (left.Spots.TryGetValue(id, out var before) && Vector3.Distance(before, spot) < PartMovedYalms)
+			{
+				still++;
+			}
+		}
+
+		if (still < 5)
+		{
+			return;
+		}
+
+		(Phase, _phaseStart) = (left.Phase, left.Start);
+		(_lastSync, _lastSyncAt, _resumedAt) = (left.LastSync, now, now);
+		Svc.Log.Debug($"[Clock] AsuMech: the next part goes on from {Phase} {Time:F1}s");
+	}
+
 	private static double Seconds(DateTime at) => at.Ticks / (double)TimeSpan.TicksPerSecond;
 
 	#endregion
@@ -454,7 +538,7 @@ internal static class FightClock
 				case "CombatStart" or "Targetable" when npc.IsTargetable && !npc.IsDead:
 					return true;
 				case "Untargetable" when !npc.IsTargetable && !npc.IsDead && LeftAt.TryGetValue(npc.GameObjectId, out var at)
-					&& (DateTime.Now - at).TotalSeconds < LeftKeepSeconds:
+					&& (DateTime.Now - at).TotalSeconds < LeftKeepSeconds && !(InPractice && (at - _resumedAt).TotalSeconds < PartLoadSeconds):
 					_ = LeftAt.Remove(npc.GameObjectId);
 					return true;
 			}

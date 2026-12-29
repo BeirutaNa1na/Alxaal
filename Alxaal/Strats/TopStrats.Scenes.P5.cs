@@ -12,7 +12,7 @@ internal static partial class TopStrats
 	private const uint NearWorld = 3442;
 	private const uint DistantWorld = 3443;
 
-	/// <summary>Where a line from one point through another leaves the floor.</summary>
+	// Where a line from one point through another leaves the floor.
 	private static Vector2 Edge(Vector2 from, Vector2 through, float radius = 20.5f)
 	{
 		var d = Vector2.Normalize(through - from);
@@ -23,21 +23,18 @@ internal static partial class TopStrats
 		return root <= 0f ? through : from + (d * (MathF.Sqrt(root) - b));
 	}
 
-	/// <summary>The two "world" debuffs: a wide hit on their holders, a small one on the two players each of them jumps to.</summary>
+	// The two "world" debuffs: a wide hit on their holders, a small one on the two players each of them jumps to.
 	private static void Worlds(StratStep step, PartyPosition near, PartyPosition far, params PartyPosition[] jumps)
 	{
 		step.AddOn(StratTone.Danger, near, 8f);
 		step.AddOn(StratTone.Danger, far, 8f);
 		foreach (var p in jumps)
-		{
 			step.AddOn(StratTone.Spread, p, 4f);
-		}
 	}
 
-	#region Delta's spots
+	// --- Delta's spots
 
-	// With the eye in the north, so Beetle Omega in the west and Final Omega in the east. Seats: inner and outer blue, inner and outer
-	// green, the first of each pair in the north.
+	// With the eye in the north, so Beetle Omega in the west and Final Omega in the east. Seats: inner and outer blue, inner and outer green, the first of each pair in the north.
 	private static Vector2[] DeltaLines(bool na) => na
 		? [Off(-6f, -3f), Off(-6f, 3f), Off(-10f, -7f), Off(-10f, 7f), Off(4f, -6f), Off(4f, 6f), Off(9.5f, -10f), Off(9.5f, 10f)]
 		: [Off(-7.5f, -3.7f), Off(-7.5f, 3.7f), Off(-12.2f, -2.2f), Off(-12.2f, 2.2f), Off(6.7f, -3.7f), Off(6.7f, 3.7f), Off(11.5f, -9f), Off(11.5f, 9f)];
@@ -57,8 +54,7 @@ internal static partial class TopStrats
 
 	private static Vector2 DeltaLanded(bool na, int seat) => DeltaReady(na, seat < 4 && (seat & 2) == DeltaEarly(na) ? seat ^ 2 : seat);
 
-	// The arms from the northwest clockwise by pairs. Outer blue take those next to Beetle Omega, inner green the ones in line with the
-	// eye, outer green those next to Final Omega.
+	// The arms from the northwest clockwise by pairs. Outer blue take those next to Beetle Omega, inner green the ones in line with the eye, outer green those next to Final Omega.
 	private static readonly Vector2[] DeltaArms = [Off(-17.32f, -10f), Off(-17.32f, 10f), Off(0f, -20f), Off(0f, 20f), Off(17.32f, -10f), Off(17.32f, 10f)];
 
 	private static int? DeltaArm(int seat) => seat < 2 ? null : seat - 2;
@@ -83,8 +79,7 @@ internal static partial class TopStrats
 	private static string DeltaMonitorWords(int seat, bool hit, bool monitor) =>
 		seat > 3 ? "Bait a monitor" : hit ? "Out of the stack" : monitor ? "Stack, monitor out" : "Stack";
 
-	// Open: the side Beetle Omega leaves, 1 for the south. Inner greens catch the near world, outer greens the distant one; whoever is
-	// on that side already stays there.
+	// Open: the side Beetle Omega leaves, 1 for the south. Inner greens catch the near world, outer greens the distant one; whoever is on that side already stays there.
 	private static Vector2 DeltaWorlds(int seat, bool near, bool far, float open) => near ? Off(0f, 6f * open)
 		: far ? Off(0f, 19f * open)
 		: seat < 4 ? Off(9.5f, 17f * open)
@@ -99,8 +94,6 @@ internal static partial class TopStrats
 		: "Bait distant world";
 
 	private static Vector2 DeltaEnd(int seat, float open) => seat < 6 ? Off(0f, 7f * open) : Off(seat == (open > 0f ? 7 : 6) ? 4f : -4f, 2.6f * open);
-
-	#endregion
 
 	private static StratScene DeltaScene(bool na, Random random)
 	{
@@ -126,14 +119,10 @@ internal static partial class TopStrats
 		var swapGreen = yellow[4] == yellow[6];
 		bool Fist(PartyPosition p) => yellow[Array.IndexOf(start, p)];
 		if (swapBlue)
-		{
 			(seats[0], seats[1]) = (seats[1], seats[0]);
-		}
 
 		if (swapGreen)
-		{
 			(seats[4], seats[5]) = (seats[5], seats[4]);
-		}
 
 		int Seat(PartyPosition p) => Array.IndexOf(seats, p);
 		bool Blue(PartyPosition p) => Seat(p) < 4;
@@ -161,9 +150,7 @@ internal static partial class TopStrats
 			var step = new StratStep(title, spot);
 			step.Hold(p => $"{(Inner(p) ? "Inner" : "Outer")} {(Blue(p) ? "blue" : "green")}{(p == near ? ", near world" : p == far ? ", distant world" : string.Empty)}");
 			foreach (var p in Everyone)
-			{
 				step.Give(p, Blue(p) ? active ? 1673u : 3504u : active ? 1672u : 3440u, active ? 0 : seconds);
-			}
 
 			return step.Give(near, NearWorld, seconds + 22).Give(far, DistantWorld, seconds + 22)
 				.Draw(Marker(StratTone.Boss, beetle, "Beetle"), Marker(StratTone.Boss, final, "Final"));
@@ -172,9 +159,7 @@ internal static partial class TopStrats
 		void Tethers(StratStep step, params int[] pairs)
 		{
 			foreach (var pair in pairs)
-			{
 				step.Tether(step.Spots[seats[pair]], seats[pair + 1]);
-			}
 		}
 
 		var script = Scripts + "Dynamis_Delta";
@@ -207,9 +192,7 @@ internal static partial class TopStrats
 		{
 			var swap = Inner(me) && (Blue(me) ? swapBlue : swapGreen);
 			if (swap)
-			{
 				m.Add(Call(me, "Swap to other side!", 0xE268A8) with { When = StratWhen.Before });
-			}
 
 			var when = swap ? StratWhen.After : StratWhen.Always;
 			m.Add(Call(me, Blue(me) ? "Prepare to break tether then stack!" : "Stack together", 0x000000) with { When = when });
@@ -275,9 +258,7 @@ internal static partial class TopStrats
 		monitors.Draw(Arrow(StratTone.Cone, monitors.Spots[monitorPlayer], monitors.Spots[monitorPlayer] + (At(shot, 8f) - Center)));
 		monitors.Draw(Circle(StratTone.Stack, V(0f, safe), 6f));
 		foreach (var p in seats[4..])
-		{
 			monitors.AddOn(StratTone.Spread, p, 7f);
-		}
 
 		monitors.Script(script, (me, m) =>
 		{
@@ -285,25 +266,19 @@ internal static partial class TopStrats
 				: me == hit ? Call(me, "AVOID STACK AND MONITORS", 0xB33333)
 				: Call(me, "Stack in middle", 0x00CC22));
 			if (me == hit)
-			{
 				m.Add(Ring(0x0000FF, beetle, 0f).Led() with { Thick = 3f });
-			}
 		});
 		monitors.Layout("P5 D1 Oversampled Wave Cannon", (me, m) =>
 		{
 			m.Add(Strip(0xFFFF00, V(20f, -10f * safe), V(-20f, -10f * safe), 10f, 0.59f) with { Thick = 3f });
 			m.Add(Strip(0xFF0000, V(5f, 12f * safe), V(-10f, 12f * safe), 5f));
 			if (me == monitorPlayer)
-			{
 				m.Add(Wedge(0xFF00FF, me, shot, 180f, 4.5f) with { Thick = 5f });
-			}
 		});
 		monitors.Layout("P5 D1 - Oversampled Wave Cannon explosion", (me, m) =>
 		{
 			if (!Blue(me))
-			{
 				m.Add(Ring(0xE1FF00, me, 7f) with { Fill = 0.27f });
-			}
 		});
 
 		var worlds = Step("Beetle cleaves: near and distant world", p => Turn(DeltaWorlds(Seat(p), p == near, p == far, open), turn), true, 0)
@@ -314,22 +289,16 @@ internal static partial class TopStrats
 		worlds.Script(script, (me, m) =>
 		{
 			if (me == near || me == far)
-			{
 				m.Add(me == near ? Call(me, "NEAR WORLD", 0x00CC22) : Call(me, "FAR WORLD", 0x0070FF));
-			}
 			else if (Blue(me))
-			{
 				m.Add(Call(me, "Bait near world", 0x000000));
-			}
 			else if (Inner(me))
 			{
 				m.Add(Call(me, "Break - go CLOSE!", 0xFF0000) with { When = StratWhen.Before });
 				m.Add(Call(me, "Go to chill spot", 0x000000) with { When = StratWhen.After });
 			}
 			else
-			{
 				m.Add(Call(me, "Far - maintain tether, bait far world", 0x00CC22));
-			}
 		});
 		worlds.Layout("P5 D1 Hello near/far world distance check", (_, m) =>
 		{
@@ -343,9 +312,7 @@ internal static partial class TopStrats
 		end.Script(script, (me, m) =>
 		{
 			if (Seat(me) is 6 or 7)
-			{
 				m.Add(Call(me, "Break - go CLOSE!", 0xFF0000));
-			}
 		});
 		end.Statuses.Clear();
 		end.Give(seats[6], 1672).Give(seats[7], 1672);

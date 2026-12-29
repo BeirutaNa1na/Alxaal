@@ -29,9 +29,7 @@ internal static partial class TeaStrats
 		static Vector2? Fight(StratWorld w)
 		{
 			if (IsTank(w.Position))
-			{
 				return HoldsPerfect(w) ? Off(0.4f, -8.4f) : Off(5.4f, -8.2f);
-			}
 
 			return Center + Of(w.Position, [0f, 0f, 0f, 0f, 2.2f, 5.1f, 0.6f, 7.3f, -2f, 7.3f, -6.6f, 4.9f, -4.1f, 3.2f, -0.9f, 8.7f]);
 		}
@@ -40,9 +38,7 @@ internal static partial class TeaStrats
 		static StratCue? Tanks(StratWorld w, float cast, bool shared)
 		{
 			if (!IsTank(w.Position))
-			{
 				return null;
-			}
 
 			var holder = w.Keep<bool>($"holds {cast}", w => w.Clock > cast + 0.5f ? HoldsPerfect(w) : null) ?? HoldsPerfect(w);
 			if (w.Clock < cast + 8.3f)
@@ -55,7 +51,7 @@ internal static partial class TeaStrats
 				: new(Off(shared ? 5.4f : 1.5f, shared ? -8.2f : -8.8f), "Provoke") { Lead = 0.4f };
 		}
 
-		StratLive Fighting(string mechanic, float from, float to) => StratLive.Idle(mechanic, "Fight", Phase, from, to, Fight);
+		StratLive Fighting(string mechanic, float from, float to) => StratLive.Idle(mechanic, "Fight", Phase, from, to, Fight, "Behind Alexander");
 		StratLive Capital(string key, float cast, bool shared) => new(Punish, key, Phase, cast - 1f, cast + 12f, w => Tanks(w, cast, shared));
 
 		return
@@ -96,24 +92,20 @@ internal static partial class TeaStrats
 	private static bool HoldsPerfect(StratWorld w)
 	{
 		if (w.Objects.Exists(static o => o.Id == PerfectAlexander && o.OnYou))
-		{
 			return true;
-		}
 
 		// Nobody's target while he casts in the middle: the last one stays.
 		return w.Position == MT && !w.Objects.Exists(static o => o.Id == PerfectAlexander && Vector2.Distance(o.At, Center) < 3f);
 	}
 
-	#region The Final Word
+	// --- The Final Word
 
 	private static readonly uint[] FinalWords = [LightBeacon, DarkBeacon, LightFollower, DarkFollower];
 
 	private static StratCue? FinalWord(StratWorld w)
 	{
 		if (w.Keep<Vector2>("final word", FinalSpot) is not { } at)
-		{
 			return null;
-		}
 
 		var move = w.Began(Motion, 16f) ? true : w.Began(Stillness, 16f) ? false : (bool?)null;
 		var before = w.Clock < 21.6f;
@@ -128,17 +120,13 @@ internal static partial class TeaStrats
 	{
 		var word = Array.FindIndex(FinalWords, id => w.Has(id));
 		if (word < 0)
-		{
 			return null;
-		}
 
 		var place = 0;
 		foreach (var p in Everyone)
 		{
 			if (p < w.Position && w.Who(p) is { } other && other.Statuses.ContainsKey(FinalWords[word]))
-			{
 				place++;
-			}
 		}
 
 		return word switch
@@ -154,9 +142,7 @@ internal static partial class TeaStrats
 	private static StratCue? Marched(StratWorld w)
 	{
 		if (w.Keep<Vector2>("final word", FinalSpot) is not { } from)
-		{
 			return null;
-		}
 
 		var beacon = MathF.Abs(from.Y - Center.Y) > 14f;
 		var at = beacon ? from : from - new Vector2(0f, 20f);
@@ -168,53 +154,39 @@ internal static partial class TeaStrats
 		};
 	}
 
-	#endregion
-
 	private static StratCue? OpticalSight(StratWorld w, bool na, float since, float marks)
 	{
 		if (w.Began(18570, since))
-		{
 			return new(Center + Of(w.Position, OpticalSpread(na)), "Spread");
-		}
 
 		var marked = w.MarkedOnes("com_share0c", marks > 45f ? marks - 5f : since);
 		if (!w.Began(18571, since) || marked.Count < 2)
-		{
 			return null;
-		}
 
 		var (one, two) = (w.PositionOf(marked[0]), w.PositionOf(marked[1]));
 		return new(OpticalStack(na, w.Position, one < two ? one : two, one < two ? two : one), "Stack: your group");
 	}
 
-	/// <summary>Which of the eight clones is yours, in the order the game made them: that decides everything it does.</summary>
+	// Which of the eight clones is yours, in the order the game made them: that decides everything it does.
 	private static int? CloneOf(StratWorld w, float since) => w.Clock < since ? null : w.Keep<int>($"clone {since}", w =>
 	{
 		var clones = w.Objects.FindAll(static o => o.Id == FateProjection);
 		if (clones.Count < 6)
-		{
 			return null;
-		}
 
 		clones.Sort(static (a, b) => a.Key.CompareTo(b.Key));
 		var tied = w.Links.Find(l => l.Id == FateTether && l.To == w.You.Id);
 		if (tied.Id == FateTether)
-		{
 			return clones.FindIndex(c => Vector2.Distance(c.At, tied.From) < 0.3f) is >= 0 and var mine ? mine + 8 - clones.Count : null;
-		}
 
 		// AsuMech's tethers don't always reach the game. Its clones appear on their players.
 		if (!w.Practice || w.Clock > since + 2.2f)
-		{
 			return null;
-		}
 
 		float Away(int i) => Vector2.Distance(clones[i].At, w.You.At);
 		var (nearest, next) = (0, float.MaxValue);
 		for (var i = 1; i < clones.Count; i++)
-		{
 			(nearest, next) = Away(i) < Away(nearest) ? (i, Away(nearest)) : (nearest, MathF.Min(next, Away(i)));
-		}
 
 		return w.Clock > since + 0.9f && Away(nearest) < 0.6f && next - Away(nearest) > 0.25f ? nearest : null;
 	});
@@ -229,9 +201,7 @@ internal static partial class TeaStrats
 	private static StratCue? FateAlpha(StratWorld w)
 	{
 		if (CloneOf(w, 65.2f) is not { } clone)
-		{
 			return null;
-		}
 
 		// The one that shows motion or stillness is the one without Sacrament.
 		var way = w.Keep<float>("safe clone", static w =>
@@ -242,9 +212,7 @@ internal static partial class TeaStrats
 			return tells.Count > 0 ? CloneBearing(Bearing(Center, tells[0].At) is > 180f ? 1 : 2) : null;
 		});
 		if (way is not { } safe)
-		{
 			return null;
-		}
 
 		var (first, second) = (Shown(w, 19213, 19214), Shown(w, 18585, 18586));
 		var card = clone switch { 7 => 1, 6 => 0, >= 3 => clone + 2, _ => clone + 2 };
@@ -266,7 +234,7 @@ internal static partial class TeaStrats
 		static bool? Shown(StratWorld w, uint motion, uint still) => w.HitsFrom(motion, 60f).Count > 0 ? true : w.HitsFrom(still, 60f).Count > 0 ? false : null;
 	}
 
-	#region Fate Calibration β
+	// --- Fate Calibration β
 
 	private static readonly BetaPart[] BetaOrder =
 		[BetaPart.LightFar, BetaPart.DarkFar, BetaPart.LightNear, BetaPart.DarkNear, BetaPart.LightShared, BetaPart.Dark, BetaPart.LightBeacon, BetaPart.DarkBeacon];
@@ -288,15 +256,11 @@ internal static partial class TeaStrats
 	private static StratCue? BetaJumps(StratWorld w)
 	{
 		if (BetaOf(w) is not { } part)
-		{
 			return null;
-		}
 
 		// The beacons hold still while the others march.
 		if (part is BetaPart.LightBeacon or BetaPart.DarkBeacon && w.Clock < 186.9f)
-		{
 			return new(BetaBefore(part), "Stay while the others march");
-		}
 
 		return new(BetaJump(part), part is BetaPart.DarkBeacon or BetaPart.DarkFar or BetaPart.Dark ? "Jump: to the wall" : "Together in the north") { Lead = 0.3f };
 	}
@@ -304,9 +268,7 @@ internal static partial class TeaStrats
 	private static StratCue? BetaSight(StratWorld w)
 	{
 		if (BetaOf(w) is not { } part)
-		{
 			return null;
-		}
 
 		var spread = w.HitsFrom(18592, 158f).Count > 0;
 		return !spread && w.HitsFrom(18593, 158f).Count == 0 ? null
@@ -316,16 +278,12 @@ internal static partial class TeaStrats
 	private static StratCue? BetaUnder(StratWorld w)
 	{
 		if (BetaOf(w) is not { } part || w.HitsFrom(18590, 158f) is not { Count: > 0 } shown)
-		{
 			return null;
-		}
 
 		// The jump in the east, the south or the west: he lands where that player waited.
 		var place = shown[0].X - Center.X is var x && x > 12f ? Off(18.4f, 0f) : x < -12f ? Off(-18.3f, 0.2f) : Off(-0.2f, 18.2f);
 		if (w.Objects.Find(o => o.Id == PerfectAlexander && Vector2.Distance(o.At, place) < 5f) is { Id: PerfectAlexander } him)
-		{
 			place = him.At;
-		}
 
 		// As far in as needed: some have the whole arena to cross.
 		var from = BetaOptical(part, w.HitsFrom(18592, 158f).Count > 0);
@@ -333,16 +291,12 @@ internal static partial class TeaStrats
 		return new(at, "Under this clone") { Lead = 0.6f };
 	}
 
-	#endregion
-
 	private static StratCue? Almighty(StratWorld w, float since)
 	{
 		// By his own cast: it doesn't come at the same time in every pull.
 		var casts = w.Started(18574).FindAll(c => c.Start >= since);
 		if (casts.Count == 0 || w.Clock - casts[^1].Start is not (< 19.5f and var t))
-		{
 			return null;
-		}
 
 		var cast = casts[^1].Start;
 		var sets = new List<int>();
@@ -350,15 +304,11 @@ internal static partial class TeaStrats
 		{
 			var set = Array.FindIndex(Trines, s => Array.Exists(s, spot => Vector2.Distance(Off(spot.X, spot.Z), tile) < 2f));
 			if (set >= 0 && !sets.Contains(set))
-			{
 				sets.Add(set);
-			}
 		}
 
 		if (sets.Count < 2)
-		{
 			return new(Near(Off(0f, 8f), w.Position), "Wait here: watch the first two sets");
-		}
 
 		// The last set is the one that's left.
 		var (start, goal) = TrineSpots(sets[0], 3 - sets[0] - sets[1]);

@@ -29,7 +29,7 @@ internal static partial class TeaStrats
 
 	private static void Perfect(StratStep step) => step.Draw(Marker(StratTone.Boss, Center, "Alex"));
 
-	/// <summary>One of the four clones in the north, from west to east.</summary>
+	// One of the four clones in the north, from west to east.
 	private static float CloneBearing(int i) => 292.5f + (i * 45f);
 
 	private static StratScene FinalWordScene(Random random)
@@ -55,9 +55,7 @@ internal static partial class TeaStrats
 		{
 			Perfect(step);
 			foreach (var p in Everyone)
-			{
 				step.Give(p, Card(p) switch { 0 => LightBeacon, 1 => DarkBeacon, <= 4 => LightFollower, _ => DarkFollower });
-			}
 		}
 
 		march.Draw(Arrow(StratTone.Object, Off(-3.6f, 11f), Off(-3.6f, -9f)));
@@ -72,10 +70,8 @@ internal static partial class TeaStrats
 
 	private static bool OpticalHome(bool na, PartyPosition p) => na ? IsFirst(p) : p is OT or H1 or M2 or R1;
 
-	/// <summary>
-	/// The stack in the west or the east, with the two marks in the order of the list. NA: healers and party lists, the later mark swaps
-	/// with their counterpart. EU: the marks of one side are split by R1 and M1.
-	/// </summary>
+	// The stack in the west or the east, with the two marks in the order of the list. NA: healers and party lists, the later mark swaps with their counterpart. EU: the marks of one side are split by
+	// R1 and M1.
 	private static Vector2 OpticalStack(bool na, PartyPosition p, PartyPosition one, PartyPosition two)
 	{
 		var both = OpticalHome(na, one) == OpticalHome(na, two);
@@ -89,9 +85,7 @@ internal static partial class TeaStrats
 		var spreadFirst = random.Flip();
 		var marked = random.Shuffled(Everyone)[..2];
 		if (marked[0] > marked[1])
-		{
 			(marked[0], marked[1]) = (marked[1], marked[0]);
-		}
 
 		var both = OpticalHome(na, marked[0]) == OpticalHome(na, marked[1]);
 		var flex = !na && (marked.Contains(R1) || marked.Contains(M1));
@@ -101,14 +95,10 @@ internal static partial class TeaStrats
 			: flex ? "Stack: both marks on one side, so R1 and M1 trade places"
 			: $"Stack: both marks on one side, so {marked[1]} and {Partner(marked[1])} trade places", p => OpticalStack(na, p, marked[0], marked[1]));
 		foreach (var p in Everyone)
-		{
 			spread.AddOn(StratTone.Spread, p, 6f);
-		}
 
 		foreach (var p in marked)
-		{
 			stack.AddOn(StratTone.Stack, p, 6f);
-		}
 
 		Perfect(spread);
 		Perfect(stack);
@@ -117,10 +107,8 @@ internal static partial class TeaStrats
 			.Case("Stack on", $"{marked[0]} and {marked[1]}");
 	}
 
-	/// <summary>
-	/// The spot by the clone without Sacrament. Card: 0 Defamation, 1 Shared Sentence, 2 to 4 nothing, 5 to 7 Aggravated Assault. Across
-	/// from the clone, looking at it: the stack on the left and Aggravated Assault on the right.
-	/// </summary>
+	// The spot by the clone without Sacrament. Card: 0 Defamation, 1 Shared Sentence, 2 to 4 nothing, 5 to 7 Aggravated Assault. Across from the clone, looking at it: the stack on the left and
+	// Aggravated Assault on the right.
 	private static Vector2 AlphaSpot(float way, int card)
 	{
 		Vector2 South(float side, float far) => Facing(Center, way, side, -far);
@@ -154,9 +142,7 @@ internal static partial class TeaStrats
 		foreach (var step in (StratStep[])[watch, one, two])
 		{
 			for (var i = 0; i < 4; i++)
-			{
 				step.Draw(Marker(i == safe ? StratTone.Safe : StratTone.Boss, At(CloneBearing(i), 19.2f), $"{i + 1}"));
-			}
 
 			step.Hold(Name);
 			step.Script(AlphaScript, (me, m) =>
@@ -202,9 +188,7 @@ internal static partial class TeaStrats
 		var alone = Step("Then the one who holds the boss steps away for the last hit, and the other tank provokes", -11.1f, -4.5f, 5.4f, -8.2f, 2.2f, 5.1f, 0.6f, 7.3f, -2f, 7.3f, -6.6f, 4.9f, -4.1f, 3.2f, -0.9f, 8.7f);
 		var later = Step("Later ones: one tank takes everything with their invulnerability, the other provokes after the last hit", 0f, -9.3f, 9.8f, -5f, 2.2f, 5.1f, 0.6f, 7.3f, -2f, 7.3f, -6.6f, 4.9f, -4.1f, 3.2f, -0.9f, 8.7f);
 		foreach (var step in (StratStep[])[share, alone, later])
-		{
 			Perfect(step);
-		}
 
 		share.AddOn(StratTone.Stack, MT, 4f);
 		alone.AddOn(StratTone.Spread, MT, 5f);
@@ -314,9 +298,7 @@ internal static partial class TeaStrats
 			step.Draw(Line(StratTone.Tether, step.Spots[Who(BetaPart.LightFar)], step.Spots[Who(BetaPart.DarkFar)]),
 				Line(StratTone.Safe, step.Spots[Who(BetaPart.LightNear)], step.Spots[Who(BetaPart.DarkNear)]));
 			if (step == under)
-			{
 				continue;
-			}
 
 			step.Script(BetaScript, (me, m) =>
 			{
@@ -332,9 +314,7 @@ internal static partial class TeaStrats
 						_ => Off(12f, -1.5f),
 					}, 0.35f).Led() with { Thick = 5f, Fill = Filled });
 					if (part != BetaPart.LightBeacon)
-					{
 						m.Add(Words(Off(0f, -3.4f), "Afterwards, move to the outer edge", size: 5f));
-					}
 				}
 
 				m.Add(Words(Center, spread ? "Spread out" : Light(me) ? "Stack Go North" : "Stack Go South", step == optical ? 0xFF0000 : 0xFFFFFFu, 5f));
@@ -345,27 +325,19 @@ internal static partial class TeaStrats
 		under.Shapes.Clear();
 		under.Script(BetaScript, (_, m) => m.Add(Ring(0x0000FF, shown, 1f, "Move beneath the enemy").Led() with { Size = 2f, Thick = 5f, Fill = Filled }));
 		foreach (var part in (BetaPart[])[BetaPart.DarkBeacon, BetaPart.DarkFar, BetaPart.Dark])
-		{
 			jumps.AddOn(StratTone.Spread, Who(part), 10f);
-		}
 
 		jumps.AddOn(StratTone.Stack, Who(BetaPart.LightShared), 4f);
 		if (spread)
 		{
 			foreach (var p in Everyone)
-			{
 				optical.AddOn(StratTone.Spread, p, 6f);
-			}
 		}
 		else
-		{
 			optical.Draw(Circle(StratTone.Stack, Off(-1.7f, -12.7f), 6f), Circle(StratTone.Stack, Off(0f, 0.8f), 6f));
-		}
 
 		foreach (var step in (StratStep[])[optical, under])
-		{
 			step.Draw(Marker(StratTone.Boss, Off(18.4f, 0f), "E"), Marker(StratTone.Boss, Off(-0.2f, 18.2f), "S"), Marker(StratTone.Boss, Off(-18.3f, 0.2f), "W"));
-		}
 
 		under.Draw(Donut(StratTone.Danger, place, 8f, 45f));
 		return new StratScene("P4 Fate Calibration β", [.. steps])
@@ -374,7 +346,7 @@ internal static partial class TeaStrats
 			.Case("Radiant Sacrament from", donut switch { 0 => "The east jump", 1 => "The south jump", _ => "The west jump" });
 	}
 
-	/// <summary>Where only the last set hits, next to a spot of the first one, and that spot.</summary>
+	// Where only the last set hits, next to a spot of the first one, and that spot.
 	private static (Vector2 Start, Vector2 Goal) TrineSpots(int first, int last)
 	{
 		var (a, b, c, d) = (Center, Off(8f, 0f), Off(0f, 8f), Off(8f, 8f));
@@ -408,13 +380,9 @@ internal static partial class TeaStrats
 
 				// The first set makes room for the last one after the second hit.
 				if (index < 3)
-				{
 					Waves(m, sets[0], 0xFF0000);
-				}
 				else
-				{
 					Waves(m, sets[2], 0xFF0000);
-				}
 
 				Waves(m, sets[1], 0x000000);
 			});
@@ -422,16 +390,12 @@ internal static partial class TeaStrats
 			{
 				step.Layout("P4 Trines 3", (_, m) => Dots(m, sets[2], 0x0008FF, "First Dodge"));
 				foreach (var (x, z) in Trines[sets[i - 1]])
-				{
 					step.Draw(Circle(StratTone.Danger, Off(x, z), 6f));
-				}
 			}
 			else
 			{
 				foreach (var (x, z) in Trines[sets[0]])
-				{
 					step.Draw(Circle(StratTone.Shown, Off(x, z), 6f));
-				}
 			}
 		}
 
@@ -445,17 +409,13 @@ internal static partial class TeaStrats
 		static void Dots(List<StratMark> m, int set, uint color, string words)
 		{
 			foreach (var (x, z) in Trines[set])
-			{
 				m.Add(Ring(color, Off(x, z), 0.5f, words) with { Thick = 1f, Fill = 1f });
-			}
 		}
 
 		static void Waves(List<StratMark> m, int set, uint color)
 		{
 			foreach (var (x, z) in Trines[set])
-			{
 				m.Add(Ring(color, Off(x, z), 6f) with { Fill = 0.5f });
-			}
 		}
 	}
 
@@ -469,9 +429,7 @@ internal static partial class TeaStrats
 		Perfect(wait);
 		Perfect(taken);
 		for (var i = 0; i < 7; i++)
-		{
 			taken.Draw(Circle(StratTone.Tower, At(45f + (45f * i), 12f), 4f));
-		}
 
 		taken.Hold(p => p == free ? null : $"{Array.IndexOf(order, p) + 1}");
 		return new StratScene("P4 Temporal Prison", [wait, taken]);

@@ -56,14 +56,10 @@ internal static partial class TopStrats
 			var step = new StratStep($"{Places[set]} towers, {Places[takes]} tethers", Spot).Guide(Places[set], p => LoopWords(Turn(p)));
 			step.Hold(p => $"{Places[Number(p)]} in line");
 			foreach (var p in Everyone)
-			{
 				step.Give(p, InLine[Number(p)]);
-			}
 
 			foreach (var c in towers)
-			{
 				step.Draw(Circle(StratTone.Tower, At(c * 90f, 12f), 3f));
-			}
 
 			foreach (var first in (bool[])[true, false])
 			{
@@ -73,17 +69,13 @@ internal static partial class TopStrats
 
 			var had = before;
 			foreach (var p in had)
-			{
 				step.Tether(Center, p, when: StratWhen.Before);
-			}
 
 			step.Draw(Marker(StratTone.Boss, Center, "Omega"));
 			step.Script(Scripts + "Program_Loop_Priority", (me, m) =>
 			{
 				foreach (var p in had)
-				{
 					m.Add(Strip(Blink, Center, Center) with { Toward = p, Thick = p == me ? 12f : 5f, When = StratWhen.Before });
-				}
 
 				foreach (var first in (bool[])[true, false])
 				{
@@ -108,21 +100,15 @@ internal static partial class TopStrats
 				}
 
 				if (Number(me) == set)
-				{
 					m.Add(Ring(Bait, At(towers[First(me) ? 0 : 1] * 90f, 12f), 3f, "Take tower").Led() with { Thick = 7f });
-				}
 			});
 			step.Layout(BasicLayout, (me, m) =>
 			{
 				foreach (var c in towers)
-				{
 					m.Add(Band(0xFCFF00, At(c * 90f, 12f), 2.5f, 3f).Led() with { Thick = 3f });
-				}
 
 				if (Number(me) == set)
-				{
 					m.Add(Note(me, ">>> !!! TOWER !!! <<<", 0xFFF700));
-				}
 			});
 			step.Layout(LineLayout, (_, m) => LineNumbers(m, Number));
 			before = [Holder(takes, true), Holder(takes, false)];
@@ -135,8 +121,7 @@ internal static partial class TopStrats
 			.Case("First towers", pattern[0]);
 	}
 
-	// The side of the arena the north group starts on: what isn't covered by the first two flames, nearest the north. NAUR looks
-	// at waymark 1 and turns clockwise when that is covered.
+	// The side of the arena the north group starts on: what isn't covered by the first two flames, nearest the north. NAUR looks at waymark 1 and turns clockwise when that is covered.
 	private static float NorthSide(bool na, float flames)
 	{
 		foreach (var turn in na ? (float[])[45f, 75f, 105f, 135f, 165f] : [0f, 30f, -30f, 60f, -60f, 90f])
@@ -145,38 +130,34 @@ internal static partial class TopStrats
 			{
 				var off = MathF.Abs((((side - turn) % 360f) + 540f) % 360f - 180f);
 				if (off < (na ? 59f : 15f))
-				{
 					return side % 360f;
-				}
 			}
 		}
 
 		return flames + 90f;
 	}
 
-	// Groups of one of each number. NAUR's first list is its N / E group; with two of a number in one group, the one closest to
-	// the middle of the lineup goes over.
+	// Groups of one of each number. NAUR's first list is its N / E group; with two of a number in one group, the one closest to the middle of the lineup goes over.
 	private static PartyPosition[] PantoOrder(bool na) => na ? [H2, R1, M2, OT, MT, M1, R2, H1] : PantokratorOrder;
 
-	// Side: the middle of the group's side at the first flames. Since: seconds since then. The flames turn 30 degrees every 2
-	// seconds; the group waits until they come close and then walks ahead of them without a stop, as each player drops a puddle
-	// every 2 seconds. As in kills, and with room for a late start.
+	// Side: the middle of the group's side at the first flames. Since: seconds since then. The flames turn 30 degrees every 2 seconds; the group waits until they come close and then walks ahead of
+	// them without a stop, as each player drops a puddle every 2 seconds. As in kills, and with room for a late start.
 	private static Vector2 PantoSpot(float side, float spin, float since) => At(side + (spin * Math.Clamp((15f * since) - 38.8f, 0f, 355f)), 10.5f);
 
 	// Seconds from a set of missiles: when the way out starts, and when it is back with the group.
 	private const float MissileIn = -4.6f;
 	private const float MissileBack = 5.6f;
 
-	// The way of a missile, close to what the logs show: past the middle and out ahead of the group, to the wall after the hit, and back
-	// in once the group has caught up. The puddles dropped on the way (at -2.5, -0.5, 1.5 and 3.5) go off 3 seconds later, as the group comes past, so
-	// they have to be well over 5 yalms from its circle. Seconds from the hit, degrees ahead of the flames, and how far out.
+	// The way of a missile, close to what the logs show: past the middle and out ahead of the group, to the wall after the hit, and back in once the group has caught up. The puddles dropped on the
+	// way (at -2.5, -0.5, 1.5 and 3.5) go off 3 seconds later, as the group comes past, so they have to be well over 5 yalms from its circle. Seconds from the hit, degrees ahead of the flames, and
+	// how far out.
 	private static readonly (float Time, float Ahead, float Out)[] MissileWay =
 	[
 		(-4.6f, 51f, 10.5f), (-3.6f, 65f, 6f), (-2.7f, 110f, 3.5f), (-1.7f, 132f, 6f), (-0.5f, 135f, 11f), (0f, 131f, 13f),
 		(1.2f, 111f, 17.5f), (2.5f, 84f, 17.5f), (4.3f, 45f, 15f), (5.6f, 51f, 10.5f),
 	];
 
-	/// <summary>Where the holder of a missile is, that many seconds after the first flames.</summary>
+	// Where the holder of a missile is, that many seconds after the first flames.
 	private static Vector2 MissileSpot(float side, float spin, int set, float since)
 	{
 		var time = Math.Clamp(since - (6f * (set + 1)), MissileIn, MissileBack);
@@ -217,15 +198,11 @@ internal static partial class TopStrats
 			{
 				step.Give(p, InLine[Number(p)]);
 				if (Number(p) >= now)
-				{
 					step.Give(p, Missiles[Number(p)], 12 + (6 * (Number(p) - Math.Max(now, 0))) - (set == 0 ? 0 : 11));
-				}
 			}
 
 			foreach (var half in (float[])[0f, 180f])
-			{
 				step.Draw(Fan(StratTone.Danger, Center, flames + turned + half, 60f, 20f));
-			}
 
 			step.Draw(Marker(StratTone.Boss, Center, "Omega"));
 			if (set == 0)
@@ -237,38 +214,26 @@ internal static partial class TopStrats
 			// One of the three in each group has the beam on them.
 			var beams = Array.ConvertAll((bool[])[true, false], n => Array.Find(numbers, p => North(p) == n && Number(p) == (now + 2) % 4));
 			foreach (var p in beams)
-			{
 				step.Draw(Line(StratTone.Stack, Center, At(Bearing(Center, step.Spots[p]), 20f), 4f));
-			}
 
 			foreach (var p in numbers[(now * 2)..((now * 2) + 2)])
-			{
 				step.AddOn(StratTone.Spread, p, 5f);
-			}
 
 			step.Script(Scripts + "Pantokrator", (me, m) =>
 			{
 				foreach (var p in beams)
-				{
 					m.Add(Strip(p == me ? 0xFF0000u : 0x00FFFFu, Center, At(Bearing(Center, step.Spots[p]), 30f), 4f, 0.31f));
-				}
 
 				foreach (var p in numbers[(now * 2)..((now * 2) + 2)])
-				{
 					m.Add(Ring(p == me ? 0xFF0000u : 0x00FFFFu, p, 5f) with { Fill = 0.31f });
-				}
 			});
 			step.Layout(BasicLayout, (me, m) =>
 			{
 				if (beams.Contains(me))
-				{
 					m.Add(Ring(0x0096FF, me, 4.5f, " >>> STACK <<< ") with { Thick = 4.6f, Ink = 0x0096FF, Size = 2f, Dim = 0.78f });
-				}
 
 				if (Number(me) == now)
-				{
 					m.Add(Ring(0xFFFC00, me, 5f, " <<< OUT >>> ") with { Thick = 4.9f, Ink = 0xF0FF00, Size = 2f, Dim = 0.78f });
-				}
 			});
 			step.Layout(LineLayout, (_, m) => LineNumbers(m, Number));
 			steps.Add(step);
@@ -310,23 +275,17 @@ internal static partial class TopStrats
 			var step = new StratStep(set == 0 ? "Three beams, tank cleaves" : "The other three", Spot).Guide("Beams", BeamWords);
 			step.Draw(Fan(StratTone.Danger, Center, 0f, 120f, 20f));
 			foreach (var p in targets)
-			{
 				step.Draw(Line(StratTone.Danger, Center, At(Bearing(Center, step.Spots[p]), 20f), 3f));
-			}
 
 			step.Hold(p => targets.Contains(p) ? "Beam" : null);
 			step.Draw(Marker(StratTone.Boss, Center, "Omega"));
 			step.Layout(BasicLayout, (me, m) =>
 			{
 				if (targets.Contains(me))
-				{
 					m.Add(Ring(0xFCFF00, me, 3f, " <<< SPREAD >>> ") with { Thick = 3f, Ink = 0xFFFF00, Size = 2f, Dim = 0.81f });
-				}
 			});
 			if (!na)
-			{
 				step.Script(Scripts + "P1_Pantokrator_Priority", (me, m) => m.Add(Goal(IsTank(me) ? At(0f, 12f) : At(270f - (Array.IndexOf(line, me) * 36f), 12f), 0.5f)));
-			}
 
 			steps.Add(step);
 		}

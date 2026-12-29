@@ -27,20 +27,20 @@ internal static partial class UcobStrats
 			OT => Facing(boss, way, 5f + step, -1f),
 			_ => From(middle, way + 80f + (((int)p - 2) * 40f), 6.5f + step),
 		};
-		var wait = new StratStep("Twister cast: spread a little around her", p => Camp(p, 0f));
+		var wait = new StratStep("Twister cast: spread a little around Twintania", p => Camp(p, 0f));
 		var move = new StratStep("As it ends: a step away from where you stood, and touch none", p => Camp(p, 2.8f));
 		TwisterPre(wait);
 		TwisterDrop(move, wait, random.Shuffled(Everyone)[..4]);
 		foreach (var step in (StratStep[])[wait, move])
 		{
 			for (var i = 0; i < index; i++)
-			{
 				step.Draw(Link(links[i]));
-			}
 
 			step.Draw(Marker(StratTone.Boss, boss, "Twintania"));
 		}
 
+		wait.Guide("Wait", p => IsTank(p) ? null : "Spread behind Twintania");
+		move.Guide("Move", p => IsTank(p) ? "A step aside, off your Twister" : "Back in, off your Twister");
 		return new StratScene("P1 Twisters", [wait, move]).Case("Twintania", Point(way));
 	}
 
@@ -54,15 +54,16 @@ internal static partial class UcobStrats
 		var way = Bearing(Center, boss);
 		var stack = !first ? At(way, 5f) : na ? Off(0f, -3f) : Off(-7.5f, 1f);
 		var step = first
-			? new StratStep("First Fireball: four DPS and one healer behind her, both tanks and the other healer out", p => p == MT
+			? new StratStep("First Fireball: four DPS and one healer behind Twintania, both tanks and the other healer out", p => p == MT
 				? At(way, 13f)
 				: p == OT ? Facing(boss, way, 6f, 1f) : p == healer ? From(stack, way + 180f, 7f) : Tight(stack, p))
-			: new StratStep("Second Fireball: everyone behind her, only the main tank stays in front", p => p == MT ? At(way, 14f) : Tight(stack, p));
+			: new StratStep("Second Fireball: everyone behind Twintania, only the main tank stays in front", p => p == MT ? At(way, 14f) : Tight(stack, p));
 		Stack(step, stack, 4f);
 		step.Hold(p => p == target ? "Fireball" : null);
 		step.Draw(Fan(StratTone.Danger, boss, way, 120f, 12f) with { On = MT }, Marker(StratTone.Boss, boss, "Twintania"));
 		step.Layout(FireStack, (_, m) => m.Add(Ring(0x00FF00, target, 3.5f) with { Fill = 0.5f }));
 		var scene = new StratScene("P1 Fireball", [step]).Case("Fireball", first ? "First" : "Second");
+		step.Guide("Stack", p => IsTank(p) ? null : first && p == healer ? "Stay out of the Fireball" : "Share the Fireball");
 		return scene.Case("Healer out", first ? healer.ToString() : "None");
 	}
 
@@ -88,10 +89,10 @@ internal static partial class UcobStrats
 		}
 
 		foreach (var step in (StratStep[])[wait, run])
-		{
 			step.Draw(Marker(StratTone.Boss, boss, "Twintania")).Hold(p => p == baiter ? "Baits" : null);
-		}
 
+		wait.Guide("Bait", p => p == baiter ? "Liquid Hell: to the wall" : null);
+		run.Guide("Chased", p => p == baiter ? "Liquid Hell: along the wall" : null);
 		return new StratScene("P1 Liquid Hell", [wait, run])
 			.Case("Set", na ? second ? "Second" : "First" : "Any")
 			.Case("Baits", baiter == R1 ? "R1" : "R2, because R1 has the Hatch");
@@ -111,9 +112,7 @@ internal static partial class UcobStrats
 		{
 			var clear = 180f;
 			for (var i = 0; i < count; i++)
-			{
 				clear = MathF.Min(clear, MathF.Abs(((way + side - Bearing(boss, links[i]) + 540f) % 360f) - 180f));
-			}
 
 			return clear;
 		}
@@ -137,6 +136,9 @@ internal static partial class UcobStrats
 				step.Tether(boss, marked[i]);
 			}
 		}
+
+		foreach (var step in (StratStep[])[walk, burst])
+			step.Guide("Inside", p => Array.IndexOf(marked, p) >= 0 ? "Hatch: into your neurolink" : null);
 
 		return new StratScene("P1 Hatch", [walk, burst])
 			.Case("Hatches", count == 1 ? "One" : "Two")

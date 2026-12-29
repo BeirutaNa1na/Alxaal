@@ -23,6 +23,7 @@ internal sealed class FightMarks
 		}
 
 		Fights.StartFromHome(fight);
+		WarnOfMismatch(fight, position);
 		if (fight.Live.Count == 0 || !FightClock.InCombat || (FightClock.Phase ?? (FightClock.InPractice ? string.Empty : null)) is not { } phase)
 		{
 			Stop();
@@ -70,6 +71,22 @@ internal sealed class FightMarks
 		if (_cue is { } cue)
 		{
 			DrawCue(dl, cue, me.Position, StratReader.Bearing(me.Rotation), screen);
+		}
+	}
+
+	// In AsuMech the bots may play another strat than the marks, or you another position: then the marks lead you into them.
+	private static void WarnOfMismatch(Fight fight, PartyPosition position)
+	{
+		if (fight.Live.Count == 0 || !FightClock.InPractice || AsuMechLink.Run(fight.Territory) is not { } run)
+		{
+			return;
+		}
+
+		var lines = PracticeStrat.Mismatches(run, fight.Picks.Region, position);
+		if (lines.Count > 0)
+		{
+			using var font = ImRaii.PushFont(Ui.TitleMedium);
+			StratCueArt.DrawWarning(ImGui.GetBackgroundDrawList(ImGuiHelpers.MainViewport), lines, ImGuiHelpers.MainViewport.Pos, ImGuiHelpers.MainViewport.Size);
 		}
 	}
 
@@ -123,7 +140,7 @@ internal sealed class FightMarks
 	private static Func<Vector2, Vector2?> OnFloor(Vector3 me)
 	{
 		var floor = MathF.Abs(me.Y) < 4f ? 0f : me.Y;
-		return at => Svc.GameGui.WorldToScreen(new Vector3(at.X, floor, at.Y), out var point, out _) ? point : null;
+		return at => Svc.GameGui.WorldToScreen(StratReader.InGame(at, floor), out var point, out _) ? point : null;
 	}
 
 	private void DrawCue(ImDrawListPtr dl, StratCue cue, Vector3 me, float facing, Func<Vector2, Vector2?> screen)
@@ -133,7 +150,7 @@ internal sealed class FightMarks
 
 		var age = (float)(ImGui.GetTime() - _cueSince);
 		var alpha = Math.Clamp(age / Fade, 0f, 1f);
-		var here = new Vector2(me.X, me.Z);
+		var here = StratReader.Flat(me);
 		var view = ImGuiHelpers.MainViewport;
 		var edge = new Vector2(12f) * ImGuiHelpers.GlobalScale;
 		using var font = ImRaii.PushFont(Ui.TitleMedium);

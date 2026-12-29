@@ -37,9 +37,7 @@ internal static partial class FruStrats
 		{
 			const uint Water = 2461;
 			if (w.Pairs.FindAll(static p => p.Id is Chain or Curse) is not { Count: 4 } chains || w.Party.FindAll(static p => p.Statuses.ContainsKey(Water)).Count != 2)
-			{
 				return null;
-			}
 
 			return w.Whoever<(DarklitPlace, Vector2)>(who =>
 			{
@@ -58,9 +56,7 @@ internal static partial class FruStrats
 		DarklitPlace? Place(StratWorld w) => w.Keep<DarklitPlace>("darklit", w =>
 		{
 			if (w.Clock < 45f)
-			{
 				return null;
-			}
 
 			static bool InTower(Vector2 at) => MathF.Abs(at.Y - 100f) > 4.3f;
 			var you = w.You.At;
@@ -86,9 +82,7 @@ internal static partial class FruStrats
 		{
 			// The half that Hallowed Wings leaves.
 			if (Which(w, 45f, 40227, 40228) is not { } east || PlaceAt(w, "stack half", 52.5f) is not { } half)
-			{
 				return null;
-			}
 
 			// The farthest from Gaia: on the side across from where Spirit Taker brought her.
 			var gaia = w.Keep("gaia side", static w => w.Object(Gaia) is { } her && MathF.Abs(her.At.X - 100f) > 4f ? her.At.X < 100f : Which(w, 45f, 40227, 40228)) ?? east;
@@ -170,9 +164,7 @@ internal static partial class FruStrats
 		StratCue? AtCrystals(StratWorld w)
 		{
 			if (Debuff(w) is not { } has || Mirrored(w) is not { } mirrored)
-			{
 				return null;
-			}
 
 			// AsuMech's party plays the fast one.
 			var pops = fast || w.Practice;
@@ -182,9 +174,7 @@ internal static partial class FruStrats
 
 			// With the slow dragon the winds take their heads later, as Splatoon shows it.
 			if (side is not { } mine || (!pops && w.Clock >= WindsTurn && has == CrystalDebuff.RedWind && (busy || w.Clock < FirstWaveHalf)))
-			{
 				return null;
-			}
 
 			var waves = w.Started(40252);
 			var first = waves.Count > 0 ? waves[0].At.X > 100f ? 1 : -1 : 0;
@@ -199,8 +189,8 @@ internal static partial class FruStrats
 			If = w => AtCrystals(w) != null,
 		};
 
-		// The dragon heads' hitboxes. Yours is the nearest one, once it's your turn: the ices' heads are still whole, the winds' were hit
-		// once and are half as big. Everyone else must stay out of them.
+		// The dragon heads' hitboxes. Yours is the nearest one, once it's your turn: the ices' heads are still whole, the winds' were hit once and are half as big. Everyone else must stay out of
+		// them.
 		static List<Vector2[]> HeadBoxes(StratWorld w, bool yours)
 		{
 			const uint Head = 17836;
@@ -218,9 +208,7 @@ internal static partial class FruStrats
 			{
 				var ring = new Vector2[Sides];
 				for (var i = 0; i < Sides; i++)
-				{
 					ring[i] = head.At + (At(360f * i / Sides, head.Radius) - Center);
-				}
 
 				return ring;
 			});
@@ -231,17 +219,13 @@ internal static partial class FruStrats
 			// Everyone placed their return in the corner between the first two walls of water.
 			var lights = w.Started(40252);
 			if (lights.Count < 2)
-			{
 				return null;
-			}
 
 			var corner = Bearing(Center, lights[0].At + lights[1].At - Center);
 
 			// R2's way there goes between two others. AsuMech's party runs from whoever comes near, and one of them ended up next to you.
 			if (w.Practice && !na && w.Position == R2)
-			{
 				return new(w.Keep("last taker", static w => (Vector2?)w.You.At) ?? w.You.At, "Stay, the others spread");
-			}
 
 			// AsuMech's NA party makes room for you wherever you stand.
 			return new(w.Practice && !na ? PracticeLastTaker(w.Position, corner) : LastTakerSpot(w.Position, corner), "Spread");
@@ -256,10 +240,10 @@ internal static partial class FruStrats
 			new(Darklit, "Stacks", Phase, 48.45f, 52.6f, Waters),
 			new(Darklit, "Somber 1", Phase, 52.6f, 56.6f, static w => Somber(w, false)),
 			new(Darklit, "Somber 2", Phase, 56.6f, 60f, static w => Somber(w, true)),
-			StratLive.Idle(Darklit, "Wait", Phase, 60f, 65.8f, Middle),
+			StratLive.Idle(Darklit, "Wait", Phase, 60f, 65.8f, Middle, "In the middle"),
 			new(Morn, "Akh Morn", Phase, 65.8f, 74.9f, static w => AkhMorn(w, OT)),
 			new(Morn, "Morn Afah", Phase, 74.9f, 81.6f, static _ => new(MornSpot(false), "Everyone stacks")),
-			StratLive.Idle(Crystals, "Wait", Phase, 81.6f, 96.3f, Middle),
+			StratLive.Idle(Crystals, "Wait", Phase, 81.6f, 96.3f, Middle, "In the middle"),
 			Crystal("Heads", 96.3f, 110.9f),
 			Crystal("Dodge", 110.9f, HolyHits),
 			Crystal("Gather", HolyHits, FirstWaveHalf),
@@ -273,7 +257,7 @@ internal static partial class FruStrats
 				Touch = static w => HeadBoxes(w, true),
 			},
 			new(Crystals, "Last Spirit Taker", Phase, 129.6f, 134f, LastTaker),
-			StratLive.Idle(Morn, "Wait", Phase, 143f, 148.2f, Middle),
+			StratLive.Idle(Morn, "Wait", Phase, 143f, 148.2f, Middle, "In the middle"),
 			new(Morn, "Akh Morn 2", Phase, 148.2f, 157.3f, static w => AkhMorn(w, MT)),
 			new(Morn, "Morn Afah", Phase, 157.3f, 164.1f, static _ => new(MornSpot(false), "Everyone stacks")),
 

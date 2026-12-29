@@ -48,19 +48,20 @@ internal static partial class UcobStrats
 		TwisterDrop(inner, dives, random.Shuffled(Everyone)[..4], true);
 		var puddles = random.Shuffled(Everyone)[..4];
 		foreach (var p in puddles)
-		{
 			inner.Draw(Circle(StratTone.Fire, inner.Spots[p], 6f) with { On = p });
-		}
 
 		var count = new StratStep("Inside them, look at the towers: count clockwise from Nael", p => At(Tower(p), 4.5f));
 		foreach (var p in puddles)
-		{
 			count.Draw(Circle(StratTone.Fire, inner.Spots[p], 6f));
-		}
 
 		var line = new StratStep("9 yalms out, in line with your tower", p => At(Tower(p), 9.5f));
 		var land = new StratStep("The knockback puts you in it", p => At(Tower(p), 21f));
-		var stack = new StratStep("Follow behind the slices, then stack in the middle for the Fireball", p => Tight(Center, p));
+		var turn = random.Flip() ? 22.5f : -22.5f;
+		var slice = way + (random.Next(8) * 22.5f);
+		Vector2 InSlice(PartyPosition p) => At(MathF.Abs(Apart(Tower(p), slice)) <= 90f ? slice : slice + 180f, 9f);
+		var slices = new StratStep("Slices sweep around from the middle: beside the first one, then in it as soon as it's gone", InSlice);
+		slices.Draw(Fan(StratTone.Danger, Center, slice + turn, 22.5f, 24f), Fan(StratTone.Danger, Center, slice + turn + 180f, 22.5f, 24f));
+		var stack = new StratStep("Then stack in the middle for the Fireball and Gigaflare", p => Tight(Center, p));
 		Stack(stack, Center, 4f);
 		var target = random.Shuffled(Everyone)[0];
 		stack.Hold(p => p == target ? "Fireball" : null);
@@ -68,9 +69,7 @@ internal static partial class UcobStrats
 		foreach (var step in (StratStep[])[count, line, land])
 		{
 			foreach (var slot in taken)
-			{
 				step.Draw(Circle(StratTone.Tower, At(way + (slot * 22.5f), 22f), 3f) with { When = step == land ? StratWhen.Always : StratWhen.Before });
-			}
 
 			step.Script(Towers, (me, m) =>
 			{
@@ -78,21 +77,24 @@ internal static partial class UcobStrats
 				m.Add((Ring(0xFF0000, At(Tower(me), 22f), 3f, $"Tower {TowerNames[index]}") with { Fill = Filled, Thick = 10f }).Led());
 			});
 			if (step != land)
-			{
 				step.Layout("Heavensfall Knockback", (_, m) => m.Add(Band(0xFF0000, Center, 9.74f, 10.73f) with { Fill = Filled }));
-			}
 		}
 
 		foreach (var step in (StratStep[])[dives, inner, count, line, land])
 		{
 			step.Draw(Marker(StratTone.Boss, At(way, 23.5f), "Nael"));
 			if (step == dives)
-			{
 				step.Draw(Marker(StratTone.Boss, At(bahamut, 23.5f), "Bahamut"), Marker(StratTone.Boss, At(twintania, 23.5f), "Twintania"));
-			}
 		}
 
-		return new StratScene("P3 Heavensfall Trio", [dives, inner, count, line, land, stack])
+		dives.Guide("Dives", "Out of the two dives");
+		inner.Guide("Twisters", "Inward, off your Twister");
+		count.Guide("Count", "Inside the Megaflare circles");
+		line.Guide("Throw", "In line with your tower").Throw(p => At(Tower(p), 21f));
+		land.Guide("Tower", "Your tower");
+		slices.Guide("Slices", "Where the first slice was");
+		stack.Guide("Stack", "Share the Fireball");
+		return new StratScene("P3 Heavensfall Trio", [dives, inner, count, line, land, slices, stack])
 			.Case("Nael", Point(way))
 			.Case("Nael is", formation);
 	}
@@ -134,15 +136,12 @@ internal static partial class UcobStrats
 		Vector2 Second(PartyPosition p) => Array.IndexOf(one, p) is >= 0 and var i ? At(Bearing(Center, rings[i]), 19f)
 			: Array.IndexOf(two, p) is >= 0 and var j ? rings[j] : First(p);
 		var three = new StratStep("First three marked: one into each neurolink, everyone else at the wall beside them", First);
-		var six = new StratStep("Straight back to the wall, the second three step in from the side", Second);
+		var six = new StratStep("The same three straight back to the wall: three others step in from the side for the second orbs", Second);
 		foreach (var step in (StratStep[])[three, six])
 		{
-			var marked = step == three ? one : two;
-			step.Hold(p => Array.IndexOf(marked, p) >= 0 ? "Hatch" : null);
-			foreach (var p in marked)
-			{
+			step.Hold(p => Array.IndexOf(one, p) >= 0 ? "Hatch" : null);
+			foreach (var p in one)
 				step.Tether(Center, p);
-			}
 		}
 
 		var shake = random.Shuffled(Everyone);
@@ -152,13 +151,11 @@ internal static partial class UcobStrats
 		Vector2 Out(PartyPosition[] four, PartyPosition p, float distance) => Array.IndexOf(four, p) is >= 0 and var i ? At(turns[i], distance) : Tight(north, p);
 		var away = na ? "marker 1" : "the north, between 1 and 2";
 		var early = new StratStep($"Earth Shakers: the first four away from {away}, the others wait there", p => Out(set, p, 13f));
-		var late = new StratStep("Swap: the second four out, closer to him than the circles on the floor", p => Out(other, p, 8.5f));
+		var late = new StratStep("Swap: the second four out, closer to Bahamut than the circles on the floor", p => Out(other, p, 8.5f));
 		Shake(early, set);
 		Shake(late, other);
 		foreach (var p in set)
-		{
 			late.Draw(Circle(StratTone.Fire, early.Spots[p], 4f));
-		}
 
 		foreach (var step in (StratStep[])[three, six, early, late])
 		{
@@ -166,14 +163,19 @@ internal static partial class UcobStrats
 			if (step == three || step == six)
 			{
 				foreach (var link in links)
-				{
 					step.Draw(Link(link));
-				}
 			}
 		}
 
-		return new StratScene("P3 Tenstrike Trio", [three, six, early, late])
-			.Case("Your Hatch", p => Array.IndexOf(one, p) >= 0 ? "First" : Array.IndexOf(two, p) >= 0 ? "Second" : "None")
+		var together = new StratStep("Gigaflare: everyone together", p => Tight(north, p));
+		together.Draw(Marker(StratTone.Boss, Center, "Bahamut"));
+		three.Guide("First", p => Array.IndexOf(one, p) >= 0 ? "Hatch: into your neurolink" : "To the wall, beside the neurolinks");
+		six.Guide("Second", p => Array.IndexOf(one, p) >= 0 ? "Straight back to the wall" : Array.IndexOf(two, p) >= 0 ? "Step in: the second orbs are yours" : null);
+		early.Guide("Early", p => Array.IndexOf(set, p) >= 0 ? "Earth Shaker: away from the others" : "Wait: your Earth Shaker is next");
+		late.Guide("Late", p => Array.IndexOf(other, p) >= 0 ? "Earth Shaker: out, inside the circles" : "Back to the others");
+		together.Guide("Together", "Gigaflare: everyone together");
+		return new StratScene("P3 Tenstrike Trio", [three, six, early, late, together])
+			.Case("Hatch", p => Array.IndexOf(one, p) >= 0 ? "Yours" : Array.IndexOf(two, p) >= 0 ? "You take the second orb" : "None")
 			.Case("Your Earth Shaker", p => Array.IndexOf(set, p) >= 0 ? "First" : "Second");
 	}
 
@@ -188,9 +190,7 @@ internal static partial class UcobStrats
 		var start = (bahamut + 4) % 8;
 		var skips = start == nael;
 		if (skips)
-		{
 			start += turn;
-		}
 
 		Vector2 Wall(float slot, float distance = 24f) => At(slot * 45f, distance);
 		var words = turn > 0 ? "clockwise" : "counterclockwise";
@@ -211,22 +211,18 @@ internal static partial class UcobStrats
 				: "From the middle to across from Bahamut",
 			p => Tight(Wall(start, 19f), p));
 		var run = new StratStep($"Nael dives: along the wall, {words}, until every dragon has dived", p => Tight(Wall(start + (turn * 3f), 19f), p));
-		var back = new StratStep("Bahamut's marker: back to the middle. Twintania's: to the wall, counterclockwise of her", p => p == baiter ? bait : Tight(Center, p));
+		var back = new StratStep("Bahamut's marker: back to the middle. Twintania's: to the wall, counterclockwise of Twintania", p => p == baiter ? bait : Tight(Center, p));
 		var last = new StratStep("One in each tower, the four marked together clockwise of Twintania. With a tank limit break they only spread out",
 			p => Array.IndexOf(soak, p) is >= 0 and var i ? towers[i] : Tight(huddle, p));
 		var path = turn * 45f;
 		for (var i = 0; i < 3; i++)
-		{
 			pick.Draw(Arrow(StratTone.Object, At((start * 45f) + (path * (i + 0.3f)), 19f), At((start * 45f) + (path * (i + 0.95f)), 19f)));
-		}
 
 		run.Draw(Line(StratTone.Danger, Wall(nael), Wall(nael) + (Vector2.Normalize(Wall(start, 19f) - Wall(nael)) * 50f), 4f) with { When = StratWhen.Before });
 		run.Layout("Octet Nael", (_, m) => m.Add(Strip(0xFF0C00, Wall(nael), Wall(nael) + (Vector2.Normalize(Wall(start, 19f) - Wall(nael)) * 50f), 4f) with { Thick = 5.5f, When = StratWhen.Before }));
 		Stack(last, huddle, 5f);
 		foreach (var tower in towers)
-		{
 			last.Draw(Circle(StratTone.Tower, tower, 3f));
-		}
 
 		back.Hold(p => p == baiter ? "Twintania" : null);
 		last.Hold(p => Array.IndexOf(stacked, p) >= 0 ? "Stack" : null);
@@ -247,17 +243,17 @@ internal static partial class UcobStrats
 		{
 			step.Draw(Marker(StratTone.Boss, Wall(twintania), "Twintania"));
 			if (step == back)
-			{
 				continue;
-			}
 
 			step.Draw(Marker(StratTone.Boss, Wall(bahamut), "Bahamut"), Marker(StratTone.Boss, Wall(nael), "Nael"));
 			foreach (var dragon in dragons)
-			{
 				step.Draw(Marker(StratTone.Object, Wall(dragon), string.Empty));
-			}
 		}
 
+		pick.Guide("Across", $"Across from Bahamut, then {words}");
+		run.Guide("Run", $"Along the wall, {words}");
+		back.Guide("Back", p => p == baiter ? "Twintania dives at you" : "Back to the middle");
+		last.Guide("Towers", p => Array.IndexOf(stacked, p) >= 0 ? "Stack: Megaflare" : "Your tower");
 		return new StratScene("P3 Grand Octet", [pick, run, back, last])
 			.Case("Bahamut", Point(bahamut * 45f))
 			.Case("Nael", Point(nael * 45f))

@@ -6,54 +6,49 @@ using static Alxaal.Strats.PartyPosition;
 
 namespace Alxaal.Strats;
 
-/// <summary>How the party splits for P3 Apocalypse's stacks.</summary>
+// How the party splits for P3 Apocalypse's stacks.
 public enum FruApocalypse : byte
 {
-	/// <summary>Supports northwest, DPS southeast (NA, EU Aurelia).</summary>
+	// Supports northwest, DPS southeast (NA, EU Aurelia).
 	ByRole,
 
-	/// <summary>EU only: light party 1 northwest, light party 2 southeast ("Healer Anchor").</summary>
+	// EU only: light party 1 northwest, light party 2 southeast ("Healer Anchor").
 	ByGroup,
 }
 
-/// <summary>When the P4 Crystallize Time winds take their dragon heads.</summary>
+// When the P4 Crystallize Time winds take their dragon heads.
 public enum FruDragon : byte
 {
-	/// <summary>Before the heads cross in the south ("early pop"): what PF runs in both regions.</summary>
+	// Before the heads cross in the south ("early pop"): what PF runs in both regions.
 	Fast,
 
-	/// <summary>After they crossed.</summary>
+	// After they crossed.
 	Slow,
 }
 
-/// <summary>The strats a Futures Rewritten party runs, as picked in the Strats window. Saved with the settings.</summary>
+// The strats a Futures Rewritten party runs, as picked in the Strats window. Saved with the settings.
 public sealed class FruStratPicks : StratPicks
 {
 	public FruApocalypse Apocalypse { get; set; }
 
 	public FruDragon Dragon { get; set; }
 
-	/// <summary>What PF runs in a region when it says nothing else: NAUR in NA, LPDU's plans in EU.</summary>
+	// What PF runs in a region when it says nothing else: NAUR in NA, LPDU's plans in EU.
 	public static FruStratPicks For(StratRegion region) => new() { Region = region };
 
 	public override bool Same(StratPicks other) => other is FruStratPicks fru
 		&& Region == fru.Region && Apocalypse == fru.Apocalypse && Dragon == fru.Dragon;
 }
 
-/// <summary>
-/// Futures Rewritten (Ultimate) strats per region and Party Finder text, as settings for Splatoon's scripts. Splatoon has no
-/// ready configurations for this fight, so every option comes from here: NA from NAUR's page and slides
-/// (naurffxiv.com/ultimate/fru, wtfdig.info), EU from LPDU's raidplans (yass-xiv.co.uk/ultimates/fru; the last four letters
-/// of each are in the comments), December 2026.
-/// </summary>
+// Futures Rewritten (Ultimate) strats per region and Party Finder text, as settings for Splatoon's scripts. Splatoon has no ready configurations for this fight, so every option comes from here: NA
+// from NAUR's page and slides (naurffxiv.com/ultimate/fru, wtfdig.info), EU from LPDU's raidplans (yass-xiv.co.uk/ultimates/fru; the last four letters of each are in the comments), December 2026.
 internal static partial class FruStrats
 {
 	public const uint Territory = 1238;
 
-	private const string Files = "https://github.com/PunishXIV/Splatoon/raw/main/SplatoonScripts/Duties/Dawntrail/The%20Futures%20Rewritten/";
 	private const string Scripts = "SplatoonScriptsOfficial.Duties.Dawntrail.The_Futures_Rewritten@";
 
-	#region Party Finder text
+	// --- Party Finder text
 
 	// A mit sheet's name (FMBG, "naur mits") says nothing about the strats.
 	[GeneratedRegex(@"\bnaur\b(?!\s*mit)|les\s?bin", RegexOptions.IgnoreCase)]
@@ -73,9 +68,8 @@ internal static partial class FruStrats
 	[GeneratedRegex(@"fast\s*(dragon|drag|ct|pop)|early\s*pop", RegexOptions.IgnoreCase)]
 	private static partial Regex FastDragonText();
 
-	/// <summary>The strats a Party Finder text names. What it leaves out is what its region usually runs.</summary>
-	/// <param name="home">The region to go by when the text doesn't tell.</param>
-	/// <param name="found">The words it went by, for the player to check; empty when it names no strat.</param>
+	// The strats a Party Finder text names. What it leaves out is what its region usually runs. home: The region to go by when the text doesn't tell. found: The words it went by, for the player to
+	// check; empty when it names no strat.
 	public static FruStratPicks Read(string text, StratRegion home, out List<string> found)
 	{
 		found = [];
@@ -85,13 +79,9 @@ internal static partial class FruStrats
 		var picks = FruStratPicks.For(naur ? StratRegion.NA : lpdu || anchor ? StratRegion.EU : home);
 
 		if (naur)
-		{
 			found.Add("NAUR (NA)");
-		}
 		else if (lpdu)
-		{
 			found.Add("LPDU (EU)");
-		}
 
 		if (anchor && picks.Region == StratRegion.EU)
 		{
@@ -105,16 +95,12 @@ internal static partial class FruStrats
 			found.Add("Slow dragon");
 		}
 		else if (FastDragonText().IsMatch(text))
-		{
 			found.Add("Fast dragon");
-		}
 
 		return picks;
 	}
 
-	#endregion
-
-	#region Splatoon
+	// --- Splatoon
 
 	// The compass in 45 degree steps, clockwise.
 	private const int N = 0;
@@ -136,7 +122,7 @@ internal static partial class FruStrats
 
 	private static bool IsMelee(PartyPosition p) => p is M1 or M2;
 
-	/// <summary>Light party 1: red and purple waymarks. Light party 2 has yellow and blue.</summary>
+	// Light party 1: red and purple waymarks. Light party 2 has yellow and blue.
 	private static bool IsGroup1(PartyPosition p) => p is MT or H1 or M1 or R1;
 
 	// A position's own cardinal and intercardinal, on the two waymarks of its colour. The same in both regions.
@@ -165,17 +151,15 @@ internal static partial class FruStrats
 	{
 		var list = new JArray();
 		foreach (var p in order)
-		{
 			list.Add(new JObject { ["Name"] = "", ["Jobs"] = new JArray(), ["Role"] = Role(p) });
-		}
 
 		return new JObject { ["PriorityLists"] = new JArray { new JObject { ["List"] = list, ["IsRole"] = true } } };
 	}
 
-	private static ScriptValuesWant Want(string title, string script, string file, string shown, JObject values, string? note = null) =>
-		new(title, Scripts + script, values, shown, note, Files + file);
+	private static ScriptValuesWant Want(string title, string script, string shown, JObject values, string? note = null) =>
+		new(title, Scripts + script, values, shown, note);
 
-	/// <summary>The Splatoon settings for these strats on this position.</summary>
+	// The Splatoon settings for these strats on this position.
 	public static List<SplatoonWant> Wants(FruStratPicks picks, PartyPosition position, SplatoonHas has)
 	{
 		var na = picks.Region == StratRegion.NA;
@@ -183,9 +167,7 @@ internal static partial class FruStrats
 
 		// The towers are for the other six: on a tank the script has no place for the player and stops with an error.
 		if (!IsTank(position))
-		{
 			wants.Add(Towers(na));
-		}
 
 		wants.Add(DiamondDust(na, position));
 		wants.Add(MirrorMirror(position));
@@ -209,8 +191,7 @@ internal static partial class FruStrats
 			_ => Spots(p).Cardinal,
 		};
 
-		// Lightning spread in the safe slice, looking at the middle: melee left, ranged right. EU tanks stand behind their
-		// healer, NA tanks in front.
+		// Lightning spread in the safe slice, looking at the middle: melee left, ranged right. EU tanks stand behind their healer, NA tanks in front.
 		const int Front = 0;
 		const int Back = 1;
 		var spread = IsMelee(p) ? 2 : !IsSupport(p) ? 3 : IsTank(p) == na ? Front : Back;
@@ -221,20 +202,18 @@ internal static partial class FruStrats
 			["PrismaticSpreadDirection"] = start * 45,
 			["PrismaticBlueSpread"] = spread,
 
-			// Fire stacks: EU light party 1 north, NA supports north. With both on one side, the script sends the north list's
-			// last tethered player south (the south list's first one north) and the other side's adjuster takes the place.
+			// Fire stacks: EU light party 1 north, NA supports north. With both on one side, the script sends the north list's last tethered player south (the south list's first one north) and the
+			// other side's adjuster takes the place.
 			["CircleNorthGroup"] = na ? Order(H2, H1, OT, MT) : Order(H1, R1, M1, MT),
 			["CircleSouthGroup"] = na ? Order(M1, M2, R1, R2) : Order(OT, M2, R2, H2),
 			["CircleNorthGroupAdjuster"] = Order(MT),
 			["CircleSouthGroupAdjuster"] = na ? Order(M1) : Order(OT),
 		};
 		for (var i = 0; i < slices.Length; i++)
-		{
 			values[$"PrismaticGroupDirection{i + 1}"] = slices[i] * 45;
-		}
 
 		var side = spread switch { Front => "close", Back => "far", 2 => "left", _ => "right" };
-		return Want("P1 Utopian Sky", "P1_Utopian_Sky", "P1_Utopian_Sky.cs",
+		return Want("P1 Utopian Sky", "P1_Utopian_Sky",
 			$"Start {Compass[start]}, spread {side}, stacks {((na ? IsSupport(p) : IsGroup1(p)) ? "north" : "south")}", values,
 			na ? "If your party plays fixed tethers: a short tether goes south and a long one north, whatever Splatoon shows." : null);
 	}
@@ -245,7 +224,7 @@ internal static partial class FruStrats
 	private const string FaithFire = "Fire pair ";
 	private const string FaithLightning = "Lightning spread ";
 
-	/// <summary>Whether the script that only shows the sides is the one in use.</summary>
+	// Whether the script that only shows the sides is the one in use.
 	public static bool FaithSides(SplatoonHas has) => !has.Script(Scripts + ExactFaith) && has.Script(Scripts + SidesFaith);
 
 	private static ScriptValuesWant FallOfFaith(bool na, SplatoonHas has)
@@ -254,7 +233,7 @@ internal static partial class FruStrats
 		var shown = na ? "West / east, R1 H1 M1 MT OT M2 H2 R2" : "North / south, H1 H2 MT OT M1 M2 R1 R2";
 		if (!FaithSides(has))
 		{
-			return Want("P1 Fall of Faith", ExactFaith, "P1%20Fall%20of%20Faith%20EN.cs", shown, new JObject
+			return Want("P1 Fall of Faith", ExactFaith, shown, new JObject
 			{
 				["Priority"] = order,
 				["IsWest"] = na,
@@ -266,7 +245,7 @@ internal static partial class FruStrats
 		// This script counts N, E, S, W.
 		var first = na ? 3 : 0;
 		var second = na ? 1 : 2;
-		return Want("P1 Fall of Faith", SidesFaith, "P1%20Fall%20of%20Faith.cs", $"{shown}, its spot hidden", new JObject
+		return Want("P1 Fall of Faith", SidesFaith, $"{shown}, its spot hidden", new JObject
 		{
 			["PriorityData"] = order,
 			["Tether1Direction"] = first,
@@ -285,7 +264,7 @@ internal static partial class FruStrats
 
 	// H1, R2, H2 hold north to south. EU fills from the tower next to you, NA from north to south.
 	private static ScriptValuesWant Towers(bool na) =>
-		Want("P1 Towers", "P1_Burn_Strike_Tower", "P1%20Burn%20Strike%20Tower.cs",
+		Want("P1 Towers", "P1_Burn_Strike_Tower",
 			$"H1, R2, H2 stay; {(na ? "M1, M2, R1" : "M1, R1, M2")} fill, its spot hidden", new JObject
 			{
 				["PriorityData"] = Order(H1, H2, M1, M2, R1, R2),
@@ -320,16 +299,16 @@ internal static partial class FruStrats
 			}
 		}
 
-		return Want("P2 Diamond Dust", "P2_Diamond_Dust", "P2%20Diamond%20Dust.cs",
+		return Want("P2 Diamond Dust", "P2_Diamond_Dust",
 			$"{Compass[cardinal]} and {Compass[intercardinal]}, light party {(IsGroup1(p) ? "1 (red / purple)" : "2 (yellow / blue)")}", values);
 	}
 
-	// Tanks and melee start at the boss, the others at the blue mirror; then each group has the closer red mirror, or the clockwise
-	// one when they're as far. Only the script's guess, by where Shiva's tank stands, finds that one in every case.
+	// Tanks and melee start at the boss, the others at the blue mirror; then each group has the closer red mirror, or the clockwise one when they're as far. Only the script's guess, by where Shiva's
+	// tank stands, finds that one in every case.
 	private static ScriptValuesWant MirrorMirror(PartyPosition p)
 	{
 		var close = IsTank(p) || IsMelee(p);
-		return Want("P2 Mirror, Mirror", "P2_Mirror_Mirror", "P2%20Mirror%20Mirror.cs",
+		return Want("P2 Mirror, Mirror", "P2_Mirror_Mirror",
 			close ? "Shiva first, then your red mirror" : "Blue mirror first, then your red mirror", new JObject
 			{
 				["FirstAction"] = close ? 0 : 1,
@@ -339,7 +318,7 @@ internal static partial class FruStrats
 
 	// 4u8G / NAUR P2. The towers are the same (Splatoon's own page); puddles go north / south in EU, east / west in NA.
 	private static ScriptValuesWant LightRampant(bool na, PartyPosition p) =>
-		Want("P2 Light Rampant", "P2_Light_Rampant", "P2%20Light%20Rampant.cs",
+		Want("P2 Light Rampant", "P2_Light_Rampant",
 			$"Supports north, puddles {(na ? "west / east" : IsSupport(p) ? "north" : "south")}", new JObject
 			{
 				["Priority"] = Order(H1, H2, MT, OT, M2, M1, R2, R1),
@@ -355,7 +334,7 @@ internal static partial class FruStrats
 
 	// 2cEQ / NAUR P3. Yellow Y is north; the list is west to east for the doubled 10s and 30s fires.
 	private static ScriptValuesWant UltimateRelativity(bool na) =>
-		Want("P3 Ultimate Relativity", "P3_Ultimate_Relativity", "P3%20Ultimate%20Relativity.cs",
+		Want("P3 Ultimate Relativity", "P3_Ultimate_Relativity",
 			$"West to east: {(na ? "H2 H1 MT OT, R2 R1 M1 M2" : "H1 MT OT H2, R1 M1 M2 R2")}", new JObject
 			{
 				["Mode"] = 1,
@@ -371,7 +350,7 @@ internal static partial class FruStrats
 		var order = byGroup
 			? northwest ? Order(MT, M1, R1, H1) : Order(OT, M2, R2, H2)
 			: northwest ? Order(MT, OT, H1, H2) : Order(M1, M2, R1, R2);
-		return Want("P3 Apocalypse", "P3_Apocalypse", "P3%20Apocalypse.cs",
+		return Want("P3 Apocalypse", "P3_Apocalypse",
 			$"{(northwest ? "Northwest, left of Gaia" : "Southeast, right of Gaia")}; {(na ? "spreads by role" : "spreads follow swaps")}", new JObject
 			{
 				["Priority"] = order,
@@ -404,13 +383,13 @@ internal static partial class FruStrats
 			values["ShowTank2ndBait"] = false;
 		}
 
-		return Want("P4 Darklit Dragonsong", "P4_Darklit", "P4%20Darklit.cs", na ? "NAUR (horizontal)" : "Mami (vertical)", values,
+		return Want("P4 Darklit Dragonsong", "P4_Darklit", na ? "NAUR (horizontal)" : "Mami (vertical)", values,
 			!na && IsTank(p) ? "Which tank baits the buster isn't set: agree on it and tick it in the script." : null);
 	}
 
 	// 2vZ8 / NAUR P4: the same list, cleanses and rewind sides.
 	private static ScriptValuesWant CrystallizeTime(FruDragon dragon, PartyPosition p) =>
-		Want("P4 Crystallize Time", "P4_Crystallize_Time", "P4%20Crystallize%20Time.cs",
+		Want("P4 Crystallize Time", "P4_Crystallize_Time",
 			$"{(dragon == FruDragon.Fast ? "Fast" : "Slow")} dragon, rewind {(IsGroup1(p) ? "left" : "right")} facing the wall", new JObject
 			{
 				["PriorityData"] = Order(H2, H1, OT, MT, M1, M2, R1, R2),
@@ -428,8 +407,7 @@ internal static partial class FruStrats
 				["LpduRewindDef"] = IsGroup1(p) ? 2 : 3,
 			});
 
-	// One guide for both regions: healers in the first tower, DPS left and right by light party, MT in the second tower's
-	// spot and OT at the first one for the two busters.
+	// One guide for both regions: healers in the first tower, DPS left and right by light party, MT in the second tower's spot and OT at the first one for the two busters.
 	private static ScriptValuesWant ParadiseRegained(PartyPosition p)
 	{
 		const int FirstBait = 0;
@@ -459,8 +437,6 @@ internal static partial class FruStrats
 			shown = $"{(IsGroup1(p) ? "Left" : "Right")} tower";
 		}
 
-		return Want("P5 Paradise Regained", "P5_Paradise_Regained", "P5%20Paradise%20Regained.cs", shown, values);
+		return Want("P5 Paradise Regained", "P5_Paradise_Regained", shown, values);
 	}
-
-	#endregion
 }

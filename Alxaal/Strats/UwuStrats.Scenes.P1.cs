@@ -28,6 +28,9 @@ internal static partial class UwuStrats
 		var west = new StratStep("Great Whirlwind where the off tank stood: everyone west",
 			p => Center + Of(p, -6.3f, -3.3f, -8.2f, 1.5f, -6.6f, 3.8f, -7.4f, 3.3f, -8.6f, 2.4f, -8f, 4.2f, -7.1f, 2.4f, -5.8f, 3.2f));
 		west.Draw(Circle(StratTone.Danger, song.Spots[OT], 8f), Marker(StratTone.Boss, Off(-6.4f, -0.2f), "Garuda"));
+		slip.Guide("Slip", p => p == MT ? "Out of Slipstream" : null);
+		song.Guide("Song", p => p == OT ? $"In front of {healer}" : p == healer ? "Stay: the off tank takes it" : null);
+		west.Guide("West", "West: a whirlwind where the off tank stood");
 		return new StratScene("P1 Mistral Song", [slip, song, west]).Case("Marked", healer.ToString());
 	}
 
@@ -38,16 +41,14 @@ internal static partial class UwuStrats
 		Vector2 Inside(PartyPosition p) => Center + Of(p, -3.8f, 3.2f, -3.6f, 5.6f, -2.8f, 5.4f, -3f, 4.6f, -4.2f, 6.6f, -4.4f, 5.2f, -3.3f, 5.8f, -3f, 6.6f);
 		Vector2 Out(PartyPosition p) => Near(Off(1.6f, 4.7f), p);
 		var shriek = new StratStep("Mistral Shriek: all in the bubble, off tank stays out", p => p == OT ? Off(1.5f, 3f) : Inside(p));
-		var first = new StratStep("Party healed up: off tank in, that is her first charge", Inside);
+		var first = new StratStep("Party healed up: off tank in, that is Garuda's first charge", Inside);
 		var friction = new StratStep("First Friction: off tank and both melee outside, close together",
 			p => p == OT ? Off(1.4f, 4.4f) : p == M1 ? Off(1.4f, 3.7f) : p == M2 ? Off(1.8f, 5f) : Inside(p));
 		var second = new StratStep("Second Friction: everyone outside, stacked", Out);
 		var cleanse = new StratStep("Second charge: one melee in once the party is healed", p => p == one ? Off(-2.6f, 5.1f) : p == MT ? tank : Out(p));
 		var last = new StratStep("Third charge: the other melee in", p => p == two ? Off(-2.6f, 4.4f) : p == one ? Off(-2.4f, 5.6f) : p == MT ? tank : Out(p));
 		foreach (var step in (StratStep[])[shriek, first, friction, second, cleanse, last])
-		{
 			step.Draw(Circle(StratTone.Safe, Bubble, 6.5f), Marker(StratTone.Boss, Center, "Garuda"));
-		}
 
 		shriek.Give(OT, ThermalLow).Hold(p => p == OT ? "2 stacks" : null);
 		first.Give(OT, ThermalLow).Hold(p => p == OT ? "2 stacks" : null);
@@ -58,9 +59,7 @@ internal static partial class UwuStrats
 			second.Give(p, ThermalLow);
 			cleanse.Give(p, ThermalLow);
 			if (p != one)
-			{
 				last.Give(p, ThermalLow);
-			}
 		}
 
 		foreach (var p in (PartyPosition[])[MT, H1, H2, R1, R2])
@@ -72,6 +71,12 @@ internal static partial class UwuStrats
 		string? Stacks(PartyPosition p) => p is OT or M1 or M2 ? "2 stacks" : "1 stack";
 		cleanse.Hold(Stacks);
 		last.Hold(p => p == one ? null : Stacks(p));
+		shriek.Guide("Shriek", p => p == OT ? "Stay out of the bubble" : "Out of the Spiny Plume's storm");
+		first.Guide("First", p => p == OT ? "Into the bubble: cleanse" : "Stay in the bubble");
+		friction.Guide("Friction", p => p is OT or M1 or M2 ? "Out: Friction together" : "Stay in the bubble");
+		second.Guide("Second", "Everyone out: Friction together");
+		cleanse.Guide("Cleanse", p => p == one ? "Your turn: into the bubble" : p == MT ? null : "Stay out of the bubble");
+		last.Guide("Last", p => p == two ? "Your turn: into the bubble" : p == MT ? null : "Stay out of the bubble");
 		return new StratScene("P1 Thermal Low", [shriek, first, friction, second, cleanse, last]).Case("First melee in", one.ToString());
 	}
 
@@ -82,6 +87,7 @@ internal static partial class UwuStrats
 		var move = new StratStep("A few steps together, out of them", p => Near(Center, p) + (At(away, 6f) - Center));
 		Feathers(jump, jump, false);
 		Feathers(move, jump, true);
+		move.Guide("Move", "Move: feathers");
 		return new StratScene("P1 Feather Rain", [jump, move]);
 	}
 
@@ -115,25 +121,31 @@ internal static partial class UwuStrats
 		var feathers = new StratStep("Whirlwinds where the tanks stood, then Feather Rain: out of both", p => Near(clear, p));
 		feathers.Draw(Circle(StratTone.Danger, main, 8f), Circle(StratTone.Danger, off, 8f));
 		Feathers(feathers, song, true);
+		song.Guide("Song", p => IsTank(p) ? "In front of your sister" : "Between the wheel and the storm");
+		feathers.Guide("Feathers", "Out of the whirlwinds and feathers");
 		return new StratScene("P1 Garuda's sisters", [song, feathers])
 			.Case("Sisters", $"{Point(bearings[0])} and {Point(bearings[1]).ToLowerInvariant()}")
 			.Case("Your sister", p => p == MT ? Point(bearings[0]) : p == OT ? Point(bearings[1]) : "None");
 	}
 
-	private static StratScene MesohighScene(Random random)
+	private static StratScene MesohighScene(StratRegion region, Random random)
 	{
 		// Whoever stands nearest gets them at first.
 		var others = random.Shuffled(MT, H1, H2, M1, M2, R1);
 		Vector2 west = At(270f, 19f), east = At(90f, 19f);
-		Vector2 Spot(PartyPosition p) => p == MT ? Off(0f, -3.4f) : p == OT ? Off(6.4f, 0f) : p == R2 ? Off(-6.4f, 0f) : Near(Off(0f, 4.2f), p);
-		var take = new StratStep("Run through the tethers: off tank to B, caster to D", Spot);
+
+		// From kills: 10 of 12 in each region.
+		var offWest = region == StratRegion.NA;
+		var (offs, casters) = offWest ? (west, east) : (east, west);
+		Vector2 Spot(PartyPosition p) => p == MT ? Off(0f, -3.4f) : p == OT ? Off(offWest ? -6.4f : 6.4f, 0f) : p == R2 ? Off(offWest ? 6.4f : -6.4f, 0f) : Near(Off(0f, 4.2f), p);
+		var take = new StratStep($"Run through the tethers: off tank to {(offWest ? "D, caster to B" : "B, caster to D")}", Spot);
 		take.Tether(west, others[0], when: StratWhen.Before);
 		take.Tether(east, others[1], when: StratWhen.Before);
-		take.Tether(west, R2, when: StratWhen.After);
-		take.Tether(east, OT, when: StratWhen.After);
+		take.Tether(casters, R2, when: StratWhen.After);
+		take.Tether(offs, OT, when: StratWhen.After);
 		var wake = new StratStep("Mesohigh cleanses them, Garuda awakens and cleaves: main tank alone in front", Spot);
-		wake.Tether(west, R2);
-		wake.Tether(east, OT);
+		wake.Tether(casters, R2);
+		wake.Tether(offs, OT);
 		wake.Draw(Fan(StratTone.Danger, Center, 0f, 130f, 11.7f) with { On = MT });
 		wake.AddOn(StratTone.Spread, OT, 3f);
 		wake.AddOn(StratTone.Spread, R2, 3f);
@@ -144,6 +156,7 @@ internal static partial class UwuStrats
 			step.Hold(p => p == OT ? "2 stacks" : p == R2 ? "1 stack" : null);
 		}
 
+		take.Guide("Take", p => p == OT ? $"The {(offWest ? "west" : "east")} tether is yours" : p == R2 ? $"The {(offWest ? "east" : "west")} tether is yours" : null);
 		return new StratScene("P1 Mesohigh", [take, wake]);
 	}
 }

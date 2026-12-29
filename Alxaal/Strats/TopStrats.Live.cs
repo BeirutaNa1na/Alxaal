@@ -5,8 +5,7 @@ using static Alxaal.Strats.StratRoles;
 
 namespace Alxaal.Strats;
 
-// Alxaal's own marks in The Omega Protocol, P1 to P4, for the steps of the scenes with the same mechanic and key. The times are the
-// timeline's phase clock. Checked against 8 EU and 8 NA kills.
+// Alxaal's own marks in The Omega Protocol, P1 to P4, for the steps of the scenes with the same mechanic and key. The times are the timeline's phase clock. Checked against 8 EU and 8 NA kills.
 internal static partial class TopStrats
 {
 	// The names of the marks on players: circle, cross, triangle and square as in Shapes, then the ones for the stacks.
@@ -23,19 +22,17 @@ internal static partial class TopStrats
 	private const uint LeftArmUnit = 15718;
 	private const uint RightArmUnit = 15719;
 
-	/// <summary>A clone that holds its other weapon: Omega-M's shield, Omega-F's legs.</summary>
+	// A clone that holds its other weapon: Omega-M's shield, Omega-F's legs.
 	private const byte OtherWeapon = 4;
 
-	/// <summary>The steps Alxaal marks in the fight, in the order they're asked: the first one with a spot is shown.</summary>
+	// The steps Alxaal marks in the fight, in the order they're asked: the first one with a spot is shown.
 	public static List<StratLive> Live(TopStratPicks picks)
 	{
 		var na = picks.Region == StratRegion.NA;
 		List<StratLive> steps = [.. LiveP1(na), .. LiveP2(na), .. LiveTransition(na), .. LiveP3(na), .. LiveP4(na), .. LiveDelta(na), .. LiveOmega(),
 			.. LiveP6(true).ConvertAll(l => l with { If = w => PlaysNa(w, na) }), .. LiveP6(false).ConvertAll(l => l with { If = w => !PlaysNa(w, na) })];
 		if (na)
-		{
 			steps.AddRange(LiveSigma(true));
-		}
 		else
 		{
 			// AsuMech has only one strat for this, which is NAUR's.
@@ -51,10 +48,10 @@ internal static partial class TopStrats
 		}
 	}
 
-	/// <summary>Splatoon's spot is the same as Alxaal's up to this distance. In AsuMech runs and kills the right ones were within 2 yalms.</summary>
+	// Splatoon's spot is the same as Alxaal's up to this distance. In AsuMech runs and kills the right ones were within 2 yalms.
 	private const float Agrees = 5f;
 
-	/// <summary>Where AsuMech's run of the second Wave Cannon in P6 begins.</summary>
+	// Where AsuMech's run of the second Wave Cannon in P6 begins.
 	private const float SecondCannon = 98.5f;
 
 	private static string? ScriptOf(string mechanic) => mechanic switch
@@ -75,12 +72,12 @@ internal static partial class TopStrats
 		_ => null,
 	} is { } script ? Scripts + script : null;
 
-	/// <summary>Around a spot, so that nobody stands on another one.</summary>
+	// Around a spot, so that nobody stands on another one.
 	private static Vector2 Near(Vector2 spot, PartyPosition p) => spot + new Vector2((((int)p % 4) - 1.5f) * 0.5f, p < M1 ? -0.4f : 0.4f);
 
-	#region Reading the fight
+	// --- Reading the fight
 
-	/// <summary>Whether a player comes before another one in a lineup. Null: that isn't known.</summary>
+	// Whether a player comes before another one in a lineup. Null: that isn't known.
 	private static bool? Before(StratWorld w, PartyPosition[] order, StratPlayer a, StratPlayer b) =>
 		w.Whoever<bool>(by => Before(order, by, a, b));
 
@@ -88,24 +85,22 @@ internal static partial class TopStrats
 
 	private static int Place(PartyPosition[] order, Func<PartyPosition, StratPlayer> by, StratPlayer player) => Array.FindIndex(order, p => by(p).Id == player.Id);
 
-	/// <summary>A player's sign for Party Synergy and Sigma, as in <see cref="Shapes"/>.</summary>
+	// A player's sign for Party Synergy and Sigma, as in Shapes.
 	private static int? SignOf(StratWorld w, StratPlayer player, float since)
 	{
 		var sign = Array.FindIndex(SignMarks, m => w.MarkedOnes(m, since).Exists(p => p.Id == player.Id));
 		return sign < 0 ? null : sign;
 	}
 
-	/// <summary>The one other player for whom this is the same as for you.</summary>
+	// The one other player for whom this is the same as for you.
 	private static StratPlayer? Fellow<T>(StratWorld w, Func<StratPlayer, T?> what) where T : struct =>
 		what(w.You) is { } mine && w.Party.FindAll(p => !p.You && what(p) is { } theirs && theirs.Equals(mine)) is [var other] ? other : null;
 
-	/// <summary>A player's number in line, from 0. Set: both mechanics of P1 give out new ones.</summary>
+	// A player's number in line, from 0. Set: both mechanics of P1 give out new ones.
 	private static int? Number(StratWorld w, StratPlayer player, string set) =>
 		w.Keep($"{set} number {player.Id}", _ => Array.FindIndex(InLine, player.Statuses.ContainsKey) is var i and >= 0 ? i : (int?)null);
 
-	#endregion
-
-	#region P1
+	// --- P1
 
 	private static List<StratLive> LiveP1(bool na)
 	{
@@ -131,9 +126,7 @@ internal static partial class TopStrats
 		{
 			var towers = w.Objects.FindAll(static o => o.Id == TowerId);
 			if (towers.Count != 2)
-			{
 				return ((Vector2, Vector2)?)null;
-			}
 
 			towers.Sort(static (a, b) => Quarter(Bearing(Center, a.At)).CompareTo(Quarter(Bearing(Center, b.At))));
 			return (towers[0].At, towers[1].At);
@@ -146,15 +139,11 @@ internal static partial class TopStrats
 			foreach (var (_, from, to) in w.Links)
 			{
 				if (to != other.Id && Vector2.Distance(from, Center) < 8f && w.Party.Find(p => p.Id == to) is { } holder)
-				{
 					lines.Add((from, holder.At));
-				}
 			}
 
 			if (lines.Count is 0 or > 2)
-			{
 				return null;
-			}
 
 			float Way(int line, float side) => MathF.Abs(Apart(Bearing(Center, lines[line].To), side));
 			var (start, end) = lines[lines.Count == 2 && Way(1, yours) + Way(0, theirs) < Way(0, yours) + Way(1, theirs) ? 1 : 0];
@@ -166,33 +155,23 @@ internal static partial class TopStrats
 		{
 			if (Number(w, w.You, "loop") is not { } number || Fellow(w, p => Number(w, p, "loop")) is not { } other || Towers(w, set) is not var (one, two)
 				|| w.Keep("loop first", w => Before(w, LoopOrder(na), w.You, other)) is not { } first)
-			{
 				return null;
-			}
 
 			var free = Array.FindAll([0f, 90f, 180f, 270f], side => side != Quarter(Bearing(Center, one)) && side != Quarter(Bearing(Center, two)));
 			if (free.Length != 2)
-			{
 				return null;
-			}
 
 			var turn = (number - set + 4) % 4;
 			if (turn == 2 && w.Tethers.Count == 0 && Pickup(w, other, free[first ? 0 : 1], free[first ? 1 : 0]) is { } line)
-			{
 				return new(line, "Pick up this tether");
-			}
 
 			// The others still walk around to their places: a long tether is taken by whoever crosses it.
 			if (turn == 2 && w.Clock < 26f + (9f * set))
-			{
 				return new(At(free[first ? 0 : 1], 4f), "Keep the tether near the middle");
-			}
 
 			// The next one comes for it.
 			if (turn == 1 && set > 0 && w.Clock < 24f + (9f * set) && w.Tethers.Count > 0 && w.Keep($"holding {set}", static w => (Vector2?)w.You.At) is { } hold)
-			{
 				return new(hold, "Stay until your tether is taken");
-			}
 
 			// Around the tethers in the middle.
 			return new(LoopSpot(turn, first ? one : two, free[first ? 0 : 1]), LoopWords(turn)) { Around = turn switch { 2 => 0f, 3 => 5f, _ => 9f } };
@@ -211,26 +190,16 @@ internal static partial class TopStrats
 		{
 			if (Northern(w) is not { } north
 				|| w.Keep("flames", static w => w.Cast(FirstFlames)?.Bearing) is not { } flames)
-			{
 				return null;
-			}
 
-			// With the flames on waymark 1, NAUR groups turn clockwise. AsuMech's bots go the other way when the flames turn left, which
-			// shows too late to be there for the first ones.
-			if (na && w.Practice && MathF.Abs(MathF.IEEERemainder(flames - 60f, 180f)) < 10f && w.Clock > Flames && Spin(w, flames) < 0f)
-			{
-				north = !north;
-			}
-
+			// With the flames on waymark 1 (30 or 60 degrees), NAUR groups turn clockwise whichever way the flames turn. AsuMech's NA bots are on the wrong sides there when they turn left: not followed.
 			return NorthSide(na, flames) + (north ? 0f : 180f);
 		}
 
 		StratCue? Turns(StratWorld w)
 		{
 			if (Side(w) is not { } side || Number(w, w.You, "missile") is not { } number || w.Keep("flames", static w => w.Cast(FirstFlames)?.Bearing) is not { } flames)
-			{
 				return null;
-			}
 
 			var time = w.Clock - Flames;
 			if (Spin(w, flames) is not { } spin)
@@ -269,17 +238,13 @@ internal static partial class TopStrats
 			: w.Practice && w.Object(OmegaP1) != null ? new(Ready(w, null), "Your light party") : null));
 		steps.Add(new(Panto, "Groups", Phase, 71.6f, Flames, w => Side(w) is { } side ? new(PantoSpot(side, 1f, 0f), "Your group's side") : null) { Wrong = PantoScript });
 		for (var i = 0; i < 4; i++)
-		{
 			steps.Add(new(Panto, Places[i], Phase, i == 0 ? Flames : Flames + Late + (6f * i), i == 3 ? LastFlames : Flames + Late + 6f + (6f * i), Turns) { Wrong = PantoScript });
-		}
 
 		steps.Add(new("P1 Wave Cannon", "Beams", Phase, LastFlames, 117.4f, w => new(BeamSpot(na, w.Position), BeamWords(w.Position))));
 		return steps;
 	}
 
-	#endregion
-
-	#region P2
+	// --- P2
 
 	private static List<StratLive> LiveP2(bool na)
 	{
@@ -306,18 +271,14 @@ internal static partial class TopStrats
 		StratCue? Clones(StratWorld w)
 		{
 			if (w.Object(CloneF) is not { } female)
-			{
 				return null;
-			}
 
 			// Omega-M's is the one opposite of hers: four more of his are around.
 			var side = Bearing(Center, female.At);
 			var opposite = Center - (female.At - Center);
 			var males = w.Objects.FindAll(o => o.Id == CloneM && Vector2.Distance(o.At, opposite) < 4f);
 			if (males.Count == 0)
-			{
 				return null;
-			}
 
 			var staff = w.Cast(Staff) != null || (w.Cast(legs) == null && female.Form != OtherWeapon);
 			var sword = w.Cast(Sword) != null || (w.Cast(Shield) == null && !males.Exists(static m => m.Form == OtherWeapon));
@@ -336,9 +297,7 @@ internal static partial class TopStrats
 		{
 			if (Eye(w) is not { } eye || Far(w) is not { } far || Sign(w, w.You) is not { } sign || Fellow(w, p => Sign(w, p)) is not { } other
 				|| Before(w, SynergyOrder(na), w.You, other) is not { } left)
-			{
 				return null;
-			}
 
 			return new(SignSpot(na, far, left, sign, eye), $"Your sign, {(left ? "left" : "right")}");
 		}
@@ -347,15 +306,11 @@ internal static partial class TopStrats
 		{
 			var stacks = w.MarkedOnes(StackMark, 44f);
 			if (stacks.Count != 2 || Eye(w) is not { } eye || Far(w) is not { } far || Sign(w, w.You) is not { } sign)
-			{
 				return null;
-			}
 
 			StratPlayer? Other(StratPlayer p) => w.Party.Find(o => o.Id != p.Id && Sign(w, o) == Sign(w, p));
 			if (Other(w.You) is not { } mine || Other(stacks[0]) is not { } one || Other(stacks[1]) is not { } two)
-			{
 				return null;
-			}
 
 			return w.Keep("push", w => w.Whoever<(bool, bool)>(by =>
 			{
@@ -363,9 +318,7 @@ internal static partial class TopStrats
 				var left = Left(w.You, mine);
 				var (first, second) = (Left(stacks[0], one), Left(stacks[1], two));
 				if (first != second)
-				{
 					return (left, false);
-				}
 
 				float Away(StratPlayer p, bool side) => Vector2.Distance(At(eye, 45f), SignSpot(na, far, side, Sign(w, p) ?? 0, eye));
 				var closer = Away(stacks[0], first) < Away(stacks[1], second) ? stacks[0] : stacks[1];
@@ -392,9 +345,7 @@ internal static partial class TopStrats
 		StratCue? Tethers(StratWorld w)
 		{
 			if (Clone(w) is not { } clone)
-			{
 				return null;
-			}
 
 			// It aims at the party until the last moment. The archer isn't at the wall yet as the cast begins.
 			var arrow = w.Cast(Arrow) is { } cast && Vector2.Distance(cast.At, Center) > 18f ? w.Keep("arrow", _ => ((Vector2 At, float Line)?)(cast.At, cast.Bearing)) : null;
@@ -412,9 +363,7 @@ internal static partial class TopStrats
 		static StratCue? Shields(StratWorld w, bool after)
 		{
 			if (Knight(w) is not { } side || Clone(w) is not { } tank)
-			{
 				return null;
-			}
 
 			var hit = after ? w.HitOnes(DefenseHit, 100f).Exists(static p => p.You) : (bool?)null;
 			return new(ShieldSpot(w.Position, side, tank, hit), ShieldWords(w.Position, hit));
@@ -436,9 +385,7 @@ internal static partial class TopStrats
 		];
 	}
 
-	#endregion
-
-	#region P3
+	// --- P3
 
 	private static List<StratLive> LiveTransition(bool na)
 	{
@@ -451,9 +398,7 @@ internal static partial class TopStrats
 		{
 			// The debuffs come together: four spreads and two stacks.
 			if (w.Party.FindAll(static p => Kind(p) == 2).Count != 4 || w.Party.FindAll(static p => Kind(p) == 0).Count != 2)
-			{
 				return (int?)null;
-			}
 
 			// The stacks and the ones with nothing fill the same two places.
 			var mine = Kind(w.You);
@@ -470,9 +415,7 @@ internal static partial class TopStrats
 		StratCue? Cue(StratWorld w, Func<float, bool, Vector2> spot, string? words)
 		{
 			if (Side(w) is not { } side || North(w) is not { } north)
-			{
 				return null;
-			}
 
 			return new(spot(side, north), words ?? $"{(w.Has(SniperSpread) ? "Spread" : "Stack")} here") { Around = 6f };
 		}
@@ -524,9 +467,7 @@ internal static partial class TopStrats
 			foreach (var (status, kind) in roles)
 			{
 				if (p.Statuses.TryGetValue(status, out var left) && left < soonest)
-				{
 					(role, soonest) = (kind, left);
-				}
 			}
 
 			return role;
@@ -538,9 +479,7 @@ internal static partial class TopStrats
 			var player = w.Party.Find(p => Role(w, p, patch) == WorldRole.Defamation && (p.Statuses.ContainsKey(RedRot) || p.Statuses.ContainsKey(BlueRot)));
 			var towers = player == null ? [] : w.Casts.FindAll(c => c.Action == (player.Statuses.ContainsKey(RedRot) ? RedTower : BlueTower));
 			if (towers.Count != 2)
-			{
 				return (float?)null;
-			}
 
 			var (one, two) = (Bearing(Center, towers[0].At), Bearing(Center, towers[1].At));
 			return one + (Apart(two, one) / 2f);
@@ -550,40 +489,30 @@ internal static partial class TopStrats
 		{
 			var hit = FirstHit + (Every * patch);
 			if (Role(w, w.You, patch) is not { } role || Defamations(w, patch) is not { } side || Fellow(w, p => Role(w, p, patch)) is not { } other)
-			{
 				return null;
-			}
 
 			var last = patch == 3;
 			var name = $"half {patch}";
 			if (part == WorldPart.Towers || w.Shared(name) == null)
-			{
 				w.Share(name, [w.You, other], -1, HelloSpot(na, role, WorldPart.Towers, last, side, true), HelloSpot(na, role, WorldPart.Towers, last, side, false));
-			}
 
 			if (part == WorldPart.Towers && w.Clock < hit - 5f && role is WorldRole.FarTether or WorldRole.CloseTether)
-			{
 				return new(HelloWait(role, last, side, w.Shared(name) == 0), "Wait in the middle, away from the rots");
-			}
 
 			// The last ones too: going out breaks the tether.
 			if (last && part == WorldPart.Break && role == WorldRole.FarTether && !Ready(w, patch, true))
-			{
 				return new(HelloSpot(na, role, WorldPart.Towers, last, side, w.Shared(name) == 0), "Wait, someone is still vulnerable");
-			}
 
 			if (part != WorldPart.Towers && part != (last ? WorldPart.Break : Now(w, role, patch)))
-			{
 				return null;
-			}
 
 			var words = part != WorldPart.Take || role is not (WorldRole.FarTether or WorldRole.CloseTether) || !w.Has(RedRot, BlueRot) ? HelloWords(role, part, last)
 				: role == WorldRole.CloseTether && w.Party.Exists(static p => p.Statuses.ContainsKey(FarLive)) ? "Wait for the far tethers" : "Wait, someone is still vulnerable";
 			return new(HelloSpot(na, role, part, last, side, w.Shared(name) == 0), words) { People = part == WorldPart.Towers && role is WorldRole.Defamation or WorldRole.Stack ? w.Party.FindAll(static p => !p.You).ConvertAll(static p => p.At) : null, Pools = [(Center, 8.5f)] };
 		}
 
-		// The far tethers break once they have the rot, the close ones after them. Each break hits everyone: not while anyone is still
-		// vulnerable from the last hit when you get there, and not right before a rot runs out, which kills whoever is.
+		// The far tethers break once they have the rot, the close ones after them. Each break hits everyone: not while anyone is still vulnerable from the last hit when you get there, and not right
+		// before a rot runs out, which kills whoever is.
 		static bool Ready(StratWorld w, int patch, bool far) => w.Keep($"break {patch}", w =>
 			w.Clock > FirstHit + (Every * patch) + 0.5f && (patch == 3 || w.Has(RedRot, BlueRot)) && (far || !w.Party.Exists(static p => p.Statuses.ContainsKey(FarLive)))
 			&& !w.Party.Exists(static p => Left(p, Vulnerable) > 0.6f || Left(p, VulnerableTwice) > 0.6f
@@ -603,15 +532,11 @@ internal static partial class TopStrats
 		{
 			if (w.Keep("monitors east", static w => w.Began(31595, 120f) || w.Began(31638, 120f) ? true : w.Began(31596, 120f) || w.Began(31639, 120f) ? false : (bool?)null) is not { } east
 				|| w.Party.FindAll(static p => Right(p) != null).Count != 3)
-			{
 				return null;
-			}
 
 			var monitor = Right(w.You);
 			if (w.Keep("monitor place", w => w.Whoever<int>(by => Array.FindIndex(Array.FindAll(MonitorOrder(na), p => Right(by(p)) != null == (monitor != null)), p => by(p).You))) is not { } place)
-			{
 				return null;
-			}
 
 			return monitor is { } right
 				? new(Monitor(na, east, place).Spot, "Monitor: face this way") { Look = MonitorLook(na, east, place, right) }
@@ -621,7 +546,7 @@ internal static partial class TopStrats
 		// Spread around him until the towers of the first patch show.
 		var steps = new List<StratLive>
 		{
-			StratLive.Idle(Hello, "Spread out", Phase, 0f, FirstHit - 10f, static w => At(Array.IndexOf(ClockOrder, w.You.Position) is var place and >= 0 ? place * 45f : 180f, 10f), "Spread around him"),
+			StratLive.Idle(Hello, "Spread out", Phase, 0f, FirstHit - 10f, static w => At(Array.IndexOf(ClockOrder, w.You.Position) is var place and >= 0 ? place * 45f : 180f, 10f), "Spread around Omega"),
 		};
 		for (var i = 0; i < 4; i++)
 		{
@@ -631,12 +556,10 @@ internal static partial class TopStrats
 
 			// Which of these two it is depends on who has the rots by now.
 			foreach (var part in patch == 3 ? (WorldPart[])[WorldPart.Break] : [WorldPart.Take, WorldPart.Break])
-			{
 				steps.Add(new(Hello, $"{part} {patch + 1}", Phase, hit - 0.4f, hit + (patch == 3 ? 7.8f : 6f), w => Patch(w, patch, part)));
-			}
 		}
 
-		steps.Add(StratLive.Idle(Cannon, "Under him", Phase, 107f, 118f, static w => At(Array.IndexOf(ClockOrder, w.You.Position) is var place and >= 0 ? place * 45f : 180f, 3f), "Under him"));
+		steps.Add(StratLive.Idle(Cannon, "Under Omega", Phase, 107f, 118f, static w => At(Array.IndexOf(ClockOrder, w.You.Position) is var place and >= 0 ? place * 45f : 180f, 3f), "Under Omega"));
 
 		// AsuMech's run of the monitors begins before its clock is known. The one of Hello, World has it by now.
 		steps.Add(new(Cannon, "Line", string.Empty, 3.4f, 12f, w => w.Practice && w.Object(OmegaFinal) is { Form: not (4 or 11) } ? new(MonitorLine(na, w.Position), "Your place in the line") : null));
@@ -645,9 +568,7 @@ internal static partial class TopStrats
 		return steps;
 	}
 
-	#endregion
-
-	#region P4
+	// --- P4
 
 	private static List<StratLive> LiveP4(bool na)
 	{
@@ -683,6 +604,4 @@ internal static partial class TopStrats
 			new(Name, "Clump", Phase, 41.4f, 56f, w => new(ScreenClump[Array.IndexOf(order, w.Position)], "In, all together")),
 		];
 	}
-
-	#endregion
 }

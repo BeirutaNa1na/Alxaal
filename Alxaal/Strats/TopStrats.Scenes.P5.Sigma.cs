@@ -30,9 +30,7 @@ internal static partial class TopStrats
 		return Facing(At(north, 20f), north + 180f, x, y);
 	}
 
-	/// <summary>Whose spot of the eight, clockwise from Omega-M.</summary>
-	/// <param name="both">Both players of the pair are marked.</param>
-	/// <param name="leads">Of the two pairs of a kind, the one closer to Omega-M.</param>
+	// Whose spot of the eight, clockwise from Omega-M. both: Both players of the pair are marked. leads: Of the two pairs of a kind, the one closer to Omega-M.
 	private static int SigmaPlace(bool na, bool both, bool leads, bool first, bool marked) => (both, leads) switch
 	{
 		(true, true) => na ? first ? 0 : 4 : first ? 6 : 2,
@@ -47,7 +45,7 @@ internal static partial class TopStrats
 		return Facing(At(north, 20f), north + 180f, spot.X, spot.Y);
 	}
 
-	/// <summary>The tower for the spot you had at the wave cannon, clockwise from the northern one. North: where Omega-M is.</summary>
+	// The tower for the spot you had at the wave cannon, clockwise from the northern one. North: where Omega-M is.
 	private static float SigmaTower(bool far, int place, float north) =>
 		Array.Find(far ? FarTowers : CloseTowers, t => t.Names.Contains(Letters[((int)MathF.Round(north / 45f) + place) % 8])).Bearing;
 
@@ -76,9 +74,7 @@ internal static partial class TopStrats
 			for (var row = 0; row < Row(p); row++)
 			{
 				if (halves.Contains(row) != Double(p))
-				{
 					return false;
-				}
 			}
 
 			return true;
@@ -101,9 +97,7 @@ internal static partial class TopStrats
 			var step = new StratStep(title, spot);
 			step.Hold(p => Shapes[Shape(p)]);
 			foreach (var p in Everyone)
-			{
 				step.Give(p, glitch, seconds);
-			}
 
 			return step;
 		}
@@ -116,18 +110,14 @@ internal static partial class TopStrats
 				step.Layout($"P5 D2 - Playstation Partner {Signs[i]}", (me, m) =>
 				{
 					if (Shape(me) == shape)
-					{
 						m.Add(Words(Partner(me), Signs[shape], SignInks[shape], 3f).Led() with { Thick = 4f, Dim = 0f });
-					}
 				});
 			}
 		}
 
 		var lines = Step(na ? "Columns in front of Omega-M: ✕ □ ○ △" : "Rows in front of Omega-M: ✕ □ ○ △", p => Lined(Row(p), First(p)), 20).Guide("Lines", "Your sign's place");
 		foreach (var arm in arms)
-		{
 			lines.Tether(arm, lines.Farthest(arm));
-		}
 
 		Partners(lines);
 		lines.Script(Scripts + "Dynamis_Sigma", (_, m) =>
@@ -137,9 +127,7 @@ internal static partial class TopStrats
 			{
 				var shape = SignRows[row];
 				foreach (var first in (bool[])[true, false])
-				{
 					m.Add(Ring(SpotInks[shape], Lined(row, first), 1f, Signs[shape]) with { Ink = SpotInks[shape], Size = 2f, Thick = 5f, Dim = 0f, Fill = Filled });
-				}
 			}
 		});
 
@@ -153,9 +141,7 @@ internal static partial class TopStrats
 				spread.Has[p] += ", marked";
 			}
 			else
-			{
 				spread.Has[p] += ", no mark";
-			}
 		}
 
 		foreach (var arm in arms)
@@ -167,9 +153,7 @@ internal static partial class TopStrats
 
 		spread.Script(Scripts + "Dynamis_Sigma", (me, m) => m.Add(Ring(0xFFFF00, Spot(Place(me)), 1f).Led() with { Thick = 4f, Fill = Filled }));
 		foreach (var step in (StratStep[])[lines, spread])
-		{
 			step.Draw(Marker(StratTone.Boss, omega, "M"), Marker(StratTone.Object, arms[0], "Arm"), Marker(StratTone.Object, arms[1], "Arm"));
-		}
 
 		spread.Draw(Marker(StratTone.Boss, Center, "Final"));
 
@@ -180,16 +164,12 @@ internal static partial class TopStrats
 		{
 			step.Hold(p => $"Was at {Letter(p)}");
 			foreach (var (bearing, _) in towers)
-			{
 				step.Draw(Circle(StratTone.Tower, At(towerNorth + bearing, 17f), 3f));
-			}
 
 			step.Script(Scripts + "Dynamis_Sigma", (me, m) =>
 			{
 				foreach (var (bearing, names) in towers)
-				{
 					m.Add(Band(0xFFFF00, At(towerNorth + bearing, 17f), 2.5f, 3f, string.Join("\n", names)) with { Ink = 0xFFFF00, Size = 2f, Dim = 0.96f, Fill = Filled });
-				}
 
 				m.Add(Ring(0xFFFF00, Center, 0f).Led() with { Thick = 4f });
 				m.Add(Strip(0xFF0000, Center, At(Tower(me), 17f)) with { Thick = 7f });
@@ -202,9 +182,7 @@ internal static partial class TopStrats
 		}
 
 		foreach (var p in Everyone)
-		{
 			push.Draw(Arrow(StratTone.Shown, push.Spots[p], At(Tower(p), 14.8f)) with { On = null });
-		}
 
 		push.Draw(Marker(StratTone.Boss, Center, "F"));
 		return new StratScene("P5 Dynamis Sigma", [lines, spread, push, land])
@@ -217,7 +195,7 @@ internal static partial class TopStrats
 			.Case("Towers", flipped ? "Opposite Omega-M" : "On Omega-M's side");
 	}
 
-	#region Hello, World
+	// --- Hello, World
 
 	private enum SigmaRole : byte
 	{
@@ -231,8 +209,7 @@ internal static partial class TopStrats
 		FarHolder,
 	}
 
-	// Where they end up: clockwise from Omega-F when the laser turns counterclockwise, a mirror image when it turns clockwise, and
-	// yalms from the middle.
+	// Where they end up: clockwise from Omega-F when the laser turns counterclockwise, a mirror image when it turns clockwise, and yalms from the middle.
 	private static (float Bearing, float Radius) SigmaSpot(SigmaRole role, bool clockwise)
 	{
 		var (bearing, radius) = role switch
@@ -279,7 +256,7 @@ internal static partial class TopStrats
 			values[$"SpreadGroup{name}"] = role <= SigmaRole.Far1 ? 0 : 1;
 		}
 
-		return Want("P5 Sigma: Hello, World", "P5_Dynamis_Sigma_Hello_World", "P5_Dynamis_Sigma_Hello_World.cs", "Binds take the arms, 1 and 4 distant world, 2 and 3 near world",
+		return Want("P5 Sigma: Hello, World", "P5_Dynamis_Sigma_Hello_World", "Binds take the arms, 1 and 4 distant world, 2 and 3 near world",
 			values, "Goes by the party's auto markers. The two binds agree on left and right themselves.");
 	}
 
@@ -324,7 +301,7 @@ internal static partial class TopStrats
 		Vector2[] arms = [V(14.14f, 14.14f), V(-14.14f, 14.14f)];
 		var wait = new StratStep("Binds and 1 next to Omega-F, everyone else opposite, out of the laser", p => SigmaWait(Role(p), clockwise, false, north))
 			.Guide("Wait", "Out of the laser");
-		var dodge = new StratStep(staff ? "Staff: stay there, the laser turns away" : "Legs: in front of and behind her, after the laser",
+		var dodge = new StratStep(staff ? "Staff: stay there, the laser turns away" : "Legs: in front of and behind Omega-F, after the laser",
 			p => SigmaWait(Role(p), clockwise, !staff, north)).Guide("Omega-F", staff ? "Stay" : "In line with Omega-F");
 		var end = new StratStep("After the last laser: near and distant world, arms", End).Guide("Worlds", p => SigmaWords(Role(p)));
 
@@ -338,13 +315,9 @@ internal static partial class TopStrats
 		Laser(wait, 0f);
 		Laser(dodge, 36f);
 		if (staff)
-		{
 			dodge.Draw(Line(StratTone.Danger, V(0f, -20.5f), V(0f, 20.5f), 5f), Line(StratTone.Danger, V(-18f, -10f), V(18f, -10f), 5f));
-		}
 		else
-		{
 			dodge.Draw(Line(StratTone.Danger, V(16f, -20.5f), V(16f, 20.5f), 12f), Line(StratTone.Danger, V(-16f, -20.5f), V(-16f, 20.5f), 12f));
-		}
 
 		foreach (var step in (StratStep[])[wait, dodge, end])
 		{
@@ -356,9 +329,7 @@ internal static partial class TopStrats
 				var bait = step.Farthest(arm);
 				step.Tether(arm, bait);
 				if (step == end)
-				{
 					step.Draw(Line(StratTone.Danger, arm, Edge(arm, step.Spots[bait]), 3f));
-				}
 			}
 		}
 
@@ -375,9 +346,7 @@ internal static partial class TopStrats
 			}
 
 			foreach (var x in (float[])[16f, -16f])
-			{
 				m.Add(Strip(color, V(x, -50f), V(x, 30f), 12f, fill));
-			}
 		});
 		Clone(wait, "P5 D2 - F clone attack", 0xFFFF00, 0.16f);
 		Clone(dodge, "P5 D2 - F clone attack 2", 0xFF0000, 0.31f);
@@ -404,9 +373,7 @@ internal static partial class TopStrats
 				{
 					m.Add(WorldSpot(V(0f, 10f), "FAR SOURCE", 0x00AB9A, 0x00766D));
 					foreach (var z in (float[])[18.82f, -18.82f])
-					{
 						m.Add(FarBaiter(V(0f, z), " FAR BAITER"));
-					}
 
 					foreach (var x in (float[])[-1f, 1f])
 					{
@@ -429,7 +396,7 @@ internal static partial class TopStrats
 			.Case("Omega-F stands", Around[direction]);
 	}
 
-	/// <summary>The "distance check" layouts: the names of the two debuffs, and their circles in the last seconds.</summary>
+	// The "distance check" layouts: the names of the two debuffs, and their circles in the last seconds.
 	private static void WorldCheck(StratStep step, string layout, PartyPosition near, PartyPosition far, bool soon) => step.Layout(layout, (_, m) =>
 	{
 		m.Add(Ring(0x0000FF, near, soon ? 8f : 0f, "NEAR WORLD") with { Fill = soon ? 0.31f : 0f, Thick = 5f, Ink = 0x35FF00, Dim = 1f });
@@ -440,6 +407,4 @@ internal static partial class TopStrats
 		Ring(color, at, 1f, text) with { Ink = ink, Paper = paper, Dim = 1f, Thick = 5f, Fill = Filled };
 
 	private static StratMark FarBaiter(Vector2 at, string text) => Ring(0x17FF00, at, 1f, text) with { Ink = 0x00FF00, Dim = 0.61f, Thick = 3f, Fill = Filled };
-
-	#endregion
 }

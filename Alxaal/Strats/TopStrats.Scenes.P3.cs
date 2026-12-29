@@ -12,15 +12,15 @@ internal static partial class TopStrats
 	private const uint SniperSpread = 3425;
 	private const uint SniperStack = 3426;
 
-	/// <summary>Where to go, clockwise from north. Place: 0 and 1 for the two stacks from the west to the east, 2 to 5 for the spreads.</summary>
+	// Where to go, clockwise from north. Place: 0 and 1 for the two stacks from the west to the east, 2 to 5 for the spreads.
 	private static float TransitionSide(bool na, int place)
 	{
 		var (_, naur, lpdu) = TransitionSpots[place];
 		return 30f + ((na ? naur : lpdu) * 60f);
 	}
 
-	// Everyone stands between a first and a second hand. North: the first three are north, southeast and southwest, else the other way
-	// up. Over: yalms away from the first hand, or toward it; down: from the middle.
+	// Everyone stands between a first and a second hand. North: the first three are north, southeast and southwest, else the other way up. Over: yalms away from the first hand, or toward it; down:
+	// from the middle.
 	private static Vector2 TransitionSpot(float side, bool north, float over, float down) =>
 		Turn(Off((MathF.Round((side - 30f) / 60f) % 2f == 0f) == north ? over : -over, -down), side);
 
@@ -53,9 +53,7 @@ internal static partial class TopStrats
 			foreach (var p in Everyone)
 			{
 				if (!free.Contains(p))
-				{
 					step.Give(p, spreads.Contains(p) ? SniperSpread : SniperStack, seconds);
-				}
 			}
 
 			step.Script(Scripts + "P3_Transition", (me, m) => m.Add(Goal(spot(me), mark) with { Fill = 0.5f, Thick = 10f }));
@@ -64,9 +62,7 @@ internal static partial class TopStrats
 				foreach (var p in Everyone)
 				{
 					if (free.Contains(p))
-					{
 						continue;
-					}
 
 					var spread = spreads.Contains(p);
 					m.Add(seconds > 15
@@ -82,9 +78,7 @@ internal static partial class TopStrats
 			foreach (var hand in hands)
 			{
 				if (danger)
-				{
 					step.Draw(Circle(StratTone.Danger, At(hand, 14f), 11f));
-				}
 
 				step.Draw(Marker(StratTone.Object, At(hand, 14f), "Hand"));
 			}
@@ -94,9 +88,7 @@ internal static partial class TopStrats
 				step.Layout(layout, (_, m) =>
 				{
 					foreach (var hand in hands)
-					{
 						m.Add(Ring(0xFF0000, At(hand, 14f), 11f) with { Fill = 0.27f });
-					}
 				});
 			}
 		}
@@ -121,14 +113,10 @@ internal static partial class TopStrats
 		Hands(tuck, second, true, "P3 Hands explosion - 2");
 		Wave(tuck, 3);
 		foreach (var p in spreads)
-		{
 			tuck.AddOn(StratTone.Spread, p, 6f);
-		}
 
 		foreach (var p in stacks)
-		{
 			tuck.AddOn(StratTone.Stack, p, 6f);
-		}
 
 		return new StratScene("P3 Transition", [go, hug, step3, tuck])
 			.Case("Your debuff", p => spreads.Contains(p) ? "Spread" : stacks.Contains(p) ? "Stack" : "Nothing")
@@ -205,9 +193,7 @@ internal static partial class TopStrats
 			for (var i = 0; i < patch; i++)
 			{
 				if (In(p, i) is WorldRole.Defamation or WorldRole.Stack && ColorOf(In(p, i)) == color)
-				{
 					return true;
-				}
 			}
 
 			return false;
@@ -252,46 +238,34 @@ internal static partial class TopStrats
 					if (role is WorldRole.Defamation or WorldRole.Stack)
 					{
 						if (soaking)
-						{
 							step.Give(p, role == WorldRole.Defamation ? 3525u : 3524u, 9);
-						}
 
 						step.Give(p, ColorOf(role) == Red ? 3526u : 3429u, soaking ? 12 : step == take ? 5 : 2);
 					}
 					else
-					{
 						step.Give(p, role == WorldRole.FarTether ? 3530u : 3529u, 10);
-					}
 				}
 
 				foreach (var role in (WorldRole[])[WorldRole.FarTether, WorldRole.CloseTether])
 				{
 					var pair = Array.FindAll(Everyone, p => In(p, now) == role);
 					if (!last || soaking)
-					{
 						step.Tether(step.Spots[pair[0]], pair[1]);
-					}
 				}
 
 				step.Draw(Marker(StratTone.Boss, Center, "Omega"));
 			}
 
 			foreach (var (side, color) in towers)
-			{
 				soak.Draw(Circle(color == Red ? StratTone.Fire : StratTone.Ice, At(side, 14f), 6f));
-			}
 
 			foreach (var p in Everyone)
 			{
 				if (In(p, now) == WorldRole.Defamation)
-				{
 					soak.AddOn(StratTone.Danger, p, 20f);
-				}
 
 				if (In(p, now) == WorldRole.Stack)
-				{
 					soak.AddOn(StratTone.Stack, p, 6f);
-				}
 
 				if (In(p, now) is WorldRole.Defamation or WorldRole.Stack)
 				{
@@ -314,9 +288,7 @@ internal static partial class TopStrats
 				foreach (var (side, color) in towers)
 				{
 					if (color == mine)
-					{
 						m.Add(Ring(color, At(side, 14f), 6f).Led() with { Thick = 7f, Fill = outside ? 0.3f : 0f });
-					}
 				}
 
 				var name = mine == Red ? "red" : "blue";
@@ -338,9 +310,7 @@ internal static partial class TopStrats
 			take.Script(Scripts + "Hello_World", (me, m) =>
 			{
 				if (In(me, now) is WorldRole.FarTether or WorldRole.CloseTether)
-				{
 					m.Add(Call(me, "Pick up rot", 0x000000));
-				}
 
 				Warnings(me, m, now, true);
 			});
@@ -348,9 +318,7 @@ internal static partial class TopStrats
 			{
 				var role = In(me, now);
 				if (role is WorldRole.FarTether or WorldRole.CloseTether)
-				{
 					m.Add(Call(me, role == WorldRole.FarTether ? "Break tethers - go FAR" : "Break tethers - go CLOSE", role == WorldRole.FarTether ? 0x00CC22u : 0x0070FFu));
-				}
 			});
 			foreach (var step in parts)
 			{
@@ -361,19 +329,13 @@ internal static partial class TopStrats
 					{
 						var role = In(p, now);
 						if (role is not (WorldRole.Defamation or WorldRole.Stack))
-						{
 							continue;
-						}
 
 						m.Add(Band(ColorOf(role), p, 0.5f, 1.1f) with { Thick = 5f });
 						if (!soaking)
-						{
 							m.Add(Ring(ColorOf(role), p, 5f) with { Thick = 5f, Fill = 0.31f });
-						}
 						else if (role == WorldRole.Stack)
-						{
 							m.Add(Ring(0xFFF700, p, 6f));
-						}
 						else
 						{
 							m.Add(Band(0xFF00FF, p, 19f, 20f) with { Thick = 5f });
@@ -406,9 +368,7 @@ internal static partial class TopStrats
 				foreach (var p in Everyone)
 				{
 					if (p != me && (Has(me) ? !Has(p) && !Had(p, color, patch) : !Had(me, color, patch) && Has(p)))
-					{
 						m.Add(Ring(0xFF7500, p, 0.3f) with { Fill = 1f, Thick = 5f, When = passing ? StratWhen.Before : StratWhen.Always });
-					}
 				}
 			}
 		}
@@ -416,7 +376,7 @@ internal static partial class TopStrats
 
 	private static Vector2 MonitorLine(bool na, PartyPosition p) => Off(-12.8f, -9.8f + (2.8f * Array.IndexOf(MonitorOrder(na), p)));
 
-	/// <summary>The way a monitor's player looks, so that the screen on their right or left shoots the right way.</summary>
+	// The way a monitor's player looks, so that the screen on their right or left shoots the right way.
 	private static float MonitorLook(bool na, bool east, int place, bool right)
 	{
 		var (_, _, from, to) = Monitor(na, east, place);
@@ -450,17 +410,13 @@ internal static partial class TopStrats
 		{
 			step.Hold(p => monitors.Contains(p) ? $"Monitor on the {(right[Array.IndexOf(monitors, p)] ? "right" : "left")}" : null);
 			for (var i = 0; i < monitors.Length; i++)
-			{
 				step.Give(monitors[i], right[i] ? 3452u : 3453u, step == line ? 10 : 3);
-			}
 
 			step.Draw(Marker(StratTone.Boss, Center, "Omega"));
 			step.Layout("P3 - Oversampled Wave Cannon screens", (me, m) =>
 			{
 				if (step == spots)
-				{
 					m.Add(Wedge(0xFFFF00, Center, east ? 90f : 270f, 180f, 40f, 0.59f) with { Thick = 3f });
-				}
 
 				for (var i = 0; i < monitors.Length; i++)
 				{
@@ -474,9 +430,7 @@ internal static partial class TopStrats
 
 					// Splatoon's bones: from the player to the screen's side.
 					foreach (var front in (float[])[0f, 5f, 15f, 35f, -5f, -15f, -35f])
-					{
 						m.Add(StratMarks.Around(color, p, Vector2.Zero, To(right[i] ? 4f : -4f, front)) with { Thick = thick });
-					}
 				}
 			});
 		}
@@ -490,9 +444,7 @@ internal static partial class TopStrats
 		}
 
 		foreach (var p in Everyone)
-		{
 			spots.AddOn(StratTone.Spread, p, 7f);
-		}
 
 		spots.Script(Scripts + "Oversampled_Wave_Cannon", (me, m) =>
 		{

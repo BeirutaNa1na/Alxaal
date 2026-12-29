@@ -31,11 +31,11 @@ internal static partial class TopStrats
 		return
 		[
 			new("P5 Dynamis", "Start", string.Empty, 0.3f, 12f, static w => w.Practice && w.Object(OmegaDynamis) != null && Vector2.Distance(w.You.At, DynamisHome(w.Position)) > 1f
-				? new(DynamisHome(w.Position), IsTank(w.Position) ? "Your place at the boss" : "Behind him") : null),
-			StratLive.Idle("P5 Dynamis Delta", "Behind him", Phase, 0f, 28f, static w => DynamisHome(w.Position)),
-			StratLive.Idle("P5 Dynamis Sigma", "Behind him", Phase, 80.3f, 112f, static w => DynamisHome(w.Position)),
-			StratLive.Idle("P5 Dynamis Sigma", "Behind him", Phase, 143f, 146.3f, static w => DynamisHome(w.Position)),
-			StratLive.Idle("P5 Dynamis Omega", "Behind him", Phase, 172f, 200f, static w => DynamisHome(w.Position)),
+				? new(DynamisHome(w.Position), IsTank(w.Position) ? "Your place at the boss" : "Behind Omega-M") : null),
+			StratLive.Idle("P5 Dynamis Delta", "Behind Omega-M", Phase, 0f, 28f, static w => DynamisHome(w.Position), "Behind Omega-M"),
+			StratLive.Idle("P5 Dynamis Sigma", "Behind Omega-M", Phase, 80.3f, 112f, static w => DynamisHome(w.Position), "Behind Omega-M"),
+			StratLive.Idle("P5 Dynamis Sigma", "Behind Omega-M", Phase, 143f, 146.3f, static w => DynamisHome(w.Position), "Behind Omega-M"),
+			StratLive.Idle("P5 Dynamis Omega", "Behind Omega-M", Phase, 172f, 200f, static w => DynamisHome(w.Position), "Behind Omega-M"),
 		];
 	}
 
@@ -47,12 +47,12 @@ internal static partial class TopStrats
 	private const string TurnsRight = "turning_right";
 	private const string TurnsLeft = "turning_left";
 
-	/// <summary>Whether you had this debuff at any time in this step. It's gone after the first of three hits.</summary>
+	// Whether you had this debuff at any time in this step. It's gone after the first of three hits.
 	private static bool Had(StratWorld w, string name, uint status) => w.Keep(name, w => w.Has(status) ? true : (bool?)null) == true;
 
 	private static bool? ScreenOf(StratPlayer p) => p.Statuses.ContainsKey(3452) ? true : p.Statuses.ContainsKey(3453) ? false : null;
 
-	#region Delta
+	// --- Delta
 
 	private static List<StratLive> LiveDelta(bool na)
 	{
@@ -80,9 +80,7 @@ internal static partial class TopStrats
 			var id = w.Keep("delta mate", static w =>
 			{
 				if (w.Tethers.Count == 0)
-				{
 					return (ulong?)null;
-				}
 
 				var close = w.Party.FindAll(p => !p.You && Vector2.Distance(p.At, w.Tethers[0]) < 0.5f);
 				return close.Count == 1 ? close[0].Id : null;
@@ -94,14 +92,10 @@ internal static partial class TopStrats
 		int? Start(StratWorld w)
 		{
 			if (Turned(w) is not { } turn || Blue(w, w.You) is not { } blue || Mate(w) is not { } mate)
-			{
 				return null;
-			}
 
 			if (w.Clock > 36.1f && w.Shared("delta seat") is { } settled)
-			{
 				return settled + (blue ? 0 : 4);
-			}
 
 			var group = w.Party.FindAll(p => Blue(w, p) == blue);
 			var lines = DeltaLines(na);
@@ -113,14 +107,10 @@ internal static partial class TopStrats
 		int? Seat(StratWorld w) => w.Keep("delta place", w =>
 		{
 			if (w.Clock < 36.1f || Start(w) is not { } seat || Mate(w) is not { } mate || Turned(w) is not { } turn)
-			{
 				return (int?)null;
-			}
 
 			if ((seat & 2) != 0)
-			{
 				return seat;
-			}
 
 			var others = w.Party.FindAll(p => !p.You && p.Id != mate.Id && Blue(w, p) == seat < 4);
 			var beside = Turn(DeltaLines(na)[seat ^ 2], turn);
@@ -128,9 +118,7 @@ internal static partial class TopStrats
 			foreach (var p in others)
 			{
 				if (fellow == null || Vector2.Distance(p.At, beside) < Vector2.Distance(fellow.At, beside))
-				{
 					fellow = p;
-				}
 			}
 
 			return fellow == null || Fist(w, w.You) is not { } mine || Fist(w, fellow) is not { } theirs ? null : mine == theirs ? seat ^ 1 : seat;
@@ -142,9 +130,7 @@ internal static partial class TopStrats
 			foreach (var thing in w.Objects)
 			{
 				if (thing.Id is YellowFist or BlueFist && Vector2.Distance(thing.At, p.At) is var away && away < nearest)
-				{
 					(yellow, nearest) = (thing.Id == YellowFist, away);
-				}
 			}
 
 			return yellow;
@@ -153,14 +139,10 @@ internal static partial class TopStrats
 		StratCue? Arms(StratWorld w)
 		{
 			if (Seat(w) is not { } seat || Turned(w) is not { } turn)
-			{
 				return null;
-			}
 
 			if (DeltaArm(seat) is not { } arm)
-			{
 				return new(Turn(DeltaMiddle(seat), turn), "Middle, bait the shield");
-			}
 
 			var at = Turn(DeltaArms[arm], turn);
 			bool Marked(string name) => w.MarkedAt(name, 40f).Exists(m => Vector2.Distance(m, at) < 6f);
@@ -174,9 +156,7 @@ internal static partial class TopStrats
 		StratCue? Monitors(StratWorld w)
 		{
 			if (Seat(w) is not { } seat || Turned(w) is not { } turn || Safe(w) is not { } safe)
-			{
 				return null;
-			}
 
 			var hit = w.Has(DefenseStatus) || w.HitOnes(DefenseHit, 50f).Exists(static p => p.You);
 			var screen = ScreenOf(w.You);
@@ -190,9 +170,7 @@ internal static partial class TopStrats
 		StratCue? Swivel(StratWorld w, bool end)
 		{
 			if (Seat(w) is not { } seat || Turned(w) is not { } turn || Open(w) is not { } open)
-			{
 				return null;
-			}
 
 			var (near, far) = (Had(w, "delta near", NearWorld), Had(w, "delta far", DistantWorld));
 			return end ? new(Turn(DeltaEnd(seat, open), turn), seat is 6 or 7 ? "Break the last tether" : "Out of the way")
@@ -220,9 +198,7 @@ internal static partial class TopStrats
 		];
 	}
 
-	#endregion
-
-	#region Sigma
+	// --- Sigma
 
 	private static List<StratLive> LiveSigma(bool na)
 	{
@@ -246,9 +222,7 @@ internal static partial class TopStrats
 		int? Column(StratWorld w)
 		{
 			if (w.Clock > 118f && w.Shared("sigma column") is { } settled)
-			{
 				return settled;
-			}
 
 			return North(w) is { } north && Sign(w, w.You) is { } sign && Fellow(w, p => Sign(w, p)) is { } other
 				? w.Share("sigma column", [w.You, other], -1, SigmaLine(na, Row(sign), true, north), SigmaLine(na, Row(sign), false, north)) : null;
@@ -259,9 +233,7 @@ internal static partial class TopStrats
 		{
 			var marked = w.MarkedOnes(CannonMark, 118f);
 			if (marked.Count != 6 || Column(w) is not { } column || Sign(w, w.You) is not { } sign)
-			{
 				return (int?)null;
-			}
 
 			bool Both(int kind) => marked.FindAll(p => Sign(w, p) == kind).Count == 2;
 			var both = Both(sign);
@@ -274,9 +246,7 @@ internal static partial class TopStrats
 		{
 			var seen = w.Objects.FindAll(static o => o.Id is SoloTower or PairTower && Vector2.Distance(o.At, Center) is > 14f and < 20f);
 			if (North(w) is not { } north || Far(w) is not { } far || seen.Count < (far ? 5 : 6))
-			{
 				return (float?)null;
-			}
 
 			float Off(float from)
 			{
@@ -285,9 +255,7 @@ internal static partial class TopStrats
 				{
 					var least = 180f;
 					foreach (var o in seen)
-					{
 						least = MathF.Min(least, MathF.Abs(Apart(Bearing(Center, o.At), from + bearing)));
-					}
 
 					off += least;
 				}
@@ -321,9 +289,7 @@ internal static partial class TopStrats
 		static StratCue? World(StratWorld w, bool late, bool end)
 		{
 			if (Role(w) is not { } role || Woman(w) is not { } north || Clockwise(w) is not { } clockwise)
-			{
 				return null;
-			}
 
 			if (end && role is SigmaRole.LeftArm or SigmaRole.RightArm)
 			{
@@ -357,9 +323,7 @@ internal static partial class TopStrats
 		];
 	}
 
-	#endregion
-
-	#region Omega
+	// --- Omega
 
 	private static List<StratLive> LiveOmega()
 	{
@@ -380,24 +344,18 @@ internal static partial class TopStrats
 		static StratCue? Dodge(StratWorld w, int set)
 		{
 			if (First(w) is not { } first || w.Keep("omega cones", static w => w.Began(FrontFirst, 200f) ? true : w.Began(SidesFirst, 200f) ? false : (bool?)null) is not { } front)
-			{
 				return null;
-			}
 
 			var women = w.Objects.FindAll(static o => o.Id == LateWoman && Vector2.Distance(o.At, Center) > 5f);
 			var index = women.FindIndex(o => MathF.Abs(Apart(Bearing(Center, o.At), first)) < 10f == (set == 0));
 			if (index < 0)
-			{
 				return null;
-			}
 
 			var woman = women[index];
 			var opposite = Center - (woman.At - Center);
 			var man = w.Objects.Find(o => o.Id == LateMan && Vector2.Distance(o.At, opposite) < 4f);
 			if (man.Id == 0)
-			{
 				return null;
-			}
 
 			// He holds the sword and she the staff, unless they changed. Remembered, as they are gone a moment before the hit.
 			var (sword, staff) = w.Keep($"omega forms {set}", _ => ((bool, bool)?)(man.Form != OtherWeapon, woman.Form != OtherWeapon)) ?? default;
@@ -427,17 +385,13 @@ internal static partial class TopStrats
 		static bool Marked(StratWorld w)
 		{
 			if (w.Keep("omega marked", static _ => (bool?)null) != null)
-			{
 				return true;
-			}
 
 			foreach (var p in w.Party)
 			{
 				var before = w.Keep($"omega sign {p.Id}", _ => (int?)p.Sign);
 				if (p.Sign >= 0 && p.Sign != before)
-				{
 					return w.Keep("omega marked", static _ => (bool?)true) == true;
-				}
 			}
 
 			return false;
@@ -446,9 +400,7 @@ internal static partial class TopStrats
 		static StratCue? Tethers(StratWorld w)
 		{
 			if (!Marked(w) || Beetle(w) is not { } beetle)
-			{
 				return new(Center, "Middle");
-			}
 
 			return Role(w, true) is { } role ? new(OmegaTether(role, beetle), role is OmegaRole.Bind1 or OmegaRole.Bind2 ? "Take a tether" : "Middle") : null;
 		}
@@ -467,23 +419,17 @@ internal static partial class TopStrats
 		];
 	}
 
-	#endregion
+	// --- P6
 
-	#region P6
-
-	/// <summary>Where AsuMech's bots stand together at the start of P6 and after the first Cosmo Dive.</summary>
+	// Where AsuMech's bots stand together at the start of P6 and after the first Cosmo Dive.
 	private static Vector2 BotCorner(bool na) => At(na ? 225f : 135f, 11f);
 
-	/// <summary>
-	/// Which region's P6 to play. In practice it is the one of AsuMech's bots, seen from the corner they start in: its strat isn't always
-	/// the one picked in Alxaal, and being on the other side for Cosmo Dive wipes the party.
-	/// </summary>
+	// Which region's P6 to play. In practice it is the one of AsuMech's bots, seen from the corner they start in: its strat isn't always the one picked in Alxaal, and being on the other side for Cosmo
+	// Dive wipes the party.
 	private static bool PlaysNa(StratWorld w, bool na)
 	{
 		if (!w.Practice)
-		{
 			return na;
-		}
 
 		// Its run of the second Wave Cannon has only NAUR's.
 		return w.Start > SecondCannon - 1f || (w.Keep("p6 corner", static w => Together(w, true) ? true : Together(w, false) ? false : (bool?)null) ?? na);
@@ -517,9 +463,7 @@ internal static partial class TopStrats
 		{
 			var flares = w.Started(FlareCast).FindAll(f => f.Start >= since);
 			if (flares.Count < 2)
-			{
 				return ((float, float)?)null;
-			}
 
 			var start = Eighth(Bearing(Center, flares[0].At));
 			var way = Apart(Eighth(Bearing(Center, flares[1].At)), start) > 0f ? 1f : -1f;
@@ -532,9 +476,7 @@ internal static partial class TopStrats
 		StratCue? Corners(StratWorld w, bool beams)
 		{
 			if (In(w, 90f) is not { } first)
-			{
 				return null;
-			}
 
 			var spots = ArrowSpots(first);
 			var hit = Math.Clamp((int)MathF.Ceiling((w.Clock + 0.4f - 29.6f - Again) / 2f), 0, spots.Length - 1);
@@ -598,9 +540,7 @@ internal static partial class TopStrats
 		{
 			var marked = w.MarkedOnes(FlareMark, 184f);
 			if (marked.Count != 3)
-			{
 				return null;
-			}
 
 			// AsuMech's bots each take the nearest wall, whatever the lineup.
 			if (w.Practice && marked.Exists(static p => p.You) && w.Whoever<bool>(by => marked.Exists(m => m.Id == by(R1).Id)) is { } south)
@@ -642,6 +582,4 @@ internal static partial class TopStrats
 		steps.Add(StratLive.Idle(Meteor, "End", Phase, 201.2f, 235f, w => Near(Center, w.Position), "Middle"));
 		return steps;
 	}
-
-	#endregion
 }

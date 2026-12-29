@@ -21,9 +21,9 @@ internal static partial class UwuStrats
 		var landing = Local(-13.2f, 4f * gap);
 		var stand = titan + (Vector2.Normalize(landing - titan) * 3.8f);
 		Vector2[] bombs = [Local(-11f, 11f), Local(-11f, -11f), Local(-5f, 5f), Local(-5f, -5f), Local(-12f, -5f * gap)];
-		var run = new StratStep("He looks at a wall and jumps there: everyone to the one across", p => Near(Local(-13f, 0f), p));
+		var run = new StratStep("Titan looks at a wall and jumps there: everyone to the one across", p => Near(Local(-13f, 0f), p));
 		run.Draw(Circle(StratTone.Danger, titan, 18f));
-		var aim = new StratStep("Into him, on the line to the gap between the bombs", p => Tight(stand, p));
+		var aim = new StratStep("Into Titan, on the line to the gap between the bombs", p => Tight(stand, p));
 		aim.Draw(Arrow(StratTone.Safe, stand, landing));
 		var land = new StratStep("Upheaval lands you in the gap: sprint out, the sixth bomb falls there", p => Tight(landing, p));
 		foreach (var bomb in bombs)
@@ -34,17 +34,16 @@ internal static partial class UwuStrats
 
 		land.Draw(Circle(StratTone.Fire, Local(-12f, 5f * gap), 5f) with { When = StratWhen.Before });
 		foreach (var step in (StratStep[])[run, aim, land])
-		{
 			step.Draw(Marker(StratTone.Boss, titan, "Titan"));
-		}
 
 		aim.Layout("UWU Titan Upheaval", (_, m) =>
 		{
 			foreach (var side in (float[])[0.5f, -0.5f])
-			{
 				m.Add(Ring(0xFF0000, Facing(titan, jump + 180f, side, 4.6f), 0.25f) with { Thick = 5f, Fill = Filled });
-			}
 		});
+		run.Guide("Run", "Across from where Titan jumps");
+		aim.Guide("Aim", "In line with the gap between the bombs").Throw(p => p == MT ? null : landing);
+		land.Guide("Land", p => p == MT ? null : "Out of the gap: a bomb falls there");
 		return new StratScene("P3 Upheaval", [run, aim, land]).Case("Titan", Point(jump));
 	}
 
@@ -76,9 +75,7 @@ internal static partial class UwuStrats
 		foreach (var step in (StratStep[])[line, burst])
 		{
 			foreach (var gaol in gaols)
-			{
 				step.Draw(Circle(StratTone.Object, gaol, 1.5f));
-			}
 		}
 
 		line.Draw(Circle(StratTone.Fire, bomb, 5f) with { When = StratWhen.Before });
@@ -89,12 +86,14 @@ internal static partial class UwuStrats
 			{
 				m.Add(Ring(0x0064FF, Center, 0.35f).Led() with { Thick = 5f, Fill = Filled });
 				foreach (var (x, z) in ((float, float)[])[(-2f, 6.3f), (2f, 6.3f), (6.3f, -2f), (6.3f, 2f), (-6.3f, -2f), (-6.3f, 2f), (2f, -6.3f), (-2f, -6.3f)])
-				{
 					m.Add(Ring(0x0064FF, Off(x, z), 0.35f) with { Thick = 5f, Fill = Filled });
-				}
 			});
 		}
 
+		bait.Guide("Bait", "All through the middle");
+		dodge.Guide("Dodge", p => Number(p) is >= 0 and var n ? $"Gaol {n + 1}: beside Titan's line" : "Out of Titan's lines, Titan's right side");
+		line.Guide("Line", p => Number(p) is >= 0 and var n ? $"Gaol {n + 1}: into the line" : "On up that side");
+		burst.Guide("Burst", "Stay");
 		return new StratScene("P3 Granite Gaols", [bait, dodge, line, burst])
 			.Case("Your gaol", p => Number(p) is >= 0 and var n ? $"{n + 1}" : "None")
 			.Case("Titan", Point(jump));
@@ -104,17 +103,17 @@ internal static partial class UwuStrats
 	{
 		var facing = random.Next(8) * 45f;
 		var side = random.Flip() ? 1f : -1f;
-		var first = new StratStep("Between two lines, well away from him", p => Tight(At(facing + (22.5f * side), 10f), p));
+		var first = new StratStep("Between two lines, well away from Titan", p => Tight(At(facing + (22.5f * side), 10f), p));
 		Landslide(first, Center, facing, FirstLines);
 		LandslideMarks(first, Center, facing);
 		var second = new StratStep("Then onto a line that just hit: the second hit goes through the gaps, without a warning", p => Tight(At(facing, 10f), p));
 		Landslide(second, Center, facing, SecondLines);
 		LandslideMarks(second, Center, facing, true);
 		foreach (var step in (StratStep[])[first, second])
-		{
 			step.Draw(Marker(StratTone.Boss, Center, "Titan"));
-		}
 
+		first.Guide("First", "Between two lines");
+		second.Guide("Second", "The second hit goes through the gaps");
 		return new StratScene("P3 Landslide", [first, second]);
 	}
 
@@ -135,9 +134,7 @@ internal static partial class UwuStrats
 		var three = new StratStep("Melee back, ranged and healers on clockwise. Bombs go off in the middle", p => Tight(At(jump + (Melee(p) ? 0f : 90f), 9.8f), p));
 		two.Draw(Circle(StratTone.Danger, Local(0f, -9.8f), 6f));
 		foreach (var way in (float[])[-45f, 45f])
-		{
 			three.Draw(Circle(StratTone.Danger, At(jump + way, 9.8f), 6f));
-		}
 
 		for (var way = 45f; way < 360f; way += 90f)
 		{
@@ -146,10 +143,12 @@ internal static partial class UwuStrats
 		}
 
 		foreach (var step in (StratStep[])[gaol, one, two, three])
-		{
 			step.Draw(Marker(StratTone.Boss, titan, "Titan"));
-		}
 
+		gaol.Guide("Gaol", p => p == healer ? "Your gaol: stay in the middle" : "Free the healer");
+		one.Guide("One", "Together on the main tank");
+		two.Guide("Two", "Out of the weights");
+		three.Guide("Three", "Out of the weights and bombs");
 		return new StratScene("P3 Weight of the Land", [gaol, one, two, three]).Case("Jailed", healer.ToString());
 	}
 
@@ -160,19 +159,19 @@ internal static partial class UwuStrats
 		Vector2 Ring(PartyPosition p) => At(((int)p * 45f) + 22.5f, 2.5f);
 		var caster = new StratStep("Bits all around: caster limit break from the very middle", p => p == R2 ? Center : Ring(p));
 		for (var way = 0f; way < 360f; way += 45f)
-		{
 			caster.Draw(Marker(StratTone.Object, At(way, 14f), "Bit"));
-		}
 
 		caster.Draw(Circle(StratTone.Safe, Center, 15f));
 		var heal = new StratStep("Everyone almost dead: healer limit break as soon as it lets you", Ring);
-		var burn = new StratStep("Lahabrea: melee limit break, then all on him before his cast ends", p => IsTank(p) ? At(p == MT ? 340f : 20f, 3f) : Ring(p));
+		var burn = new StratStep("Lahabrea: melee limit break, then all on Lahabrea before the cast ends", p => IsTank(p) ? At(p == MT ? 340f : 20f, 3f) : Ring(p));
 		burn.Draw(Marker(StratTone.Boss, Center, "Lahabrea"));
 		var tank = new StratStep("Ultima Weapon: tank limit break, then the main tank goes north", p => p == MT ? Off(0f, -3f) : Near(Off(0f, 1f), p));
 		caster.Hold(p => p == R2 ? "Limit break" : null);
 		heal.Hold(p => p == healer ? "Limit break" : null);
 		burn.Hold(p => p == melee ? "Limit break" : null);
 		tank.Hold(p => p == MT ? "Limit break" : null);
+		caster.Guide("Caster", p => p == R2 ? "Limit break: from the very middle" : null);
+		tank.Guide("Tank", p => p == MT ? "Limit break, then hold Ultima north" : null);
 		return new StratScene("P4 Limit breaks", [caster, heal, burn, tank]);
 	}
 }

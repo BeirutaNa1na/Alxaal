@@ -4,9 +4,8 @@ using static Alxaal.Strats.StratMap;
 
 namespace Alxaal.Strats;
 
-// Alxaal's own marks in the fight, for the steps of the scenes with the same mechanic and key. The times are the timeline's phase
-// clock, the spots the scenes' own, as measured in 8 EU and 8 NA kills; what the game picks is read from its real casts, tethers,
-// debuffs and arena.
+// Alxaal's own marks in the fight, for the steps of the scenes with the same mechanic and key. The times are the timeline's phase clock, the spots the scenes' own, as measured in 8 EU and 8 NA kills;
+// what the game picks is read from its real casts, tethers, debuffs and arena.
 internal static partial class FruStrats
 {
 	private const uint ShivaP2 = 0x459F;
@@ -24,28 +23,24 @@ internal static partial class FruStrats
 	// How the blue mirror and the towers of Paradise Regained come up.
 	private const uint Appears = 0x00020001;
 
-	#region Reading the fight
+	// --- Reading the fight
 
-	/// <summary>Which of two casts it is this time: the first one. Null: neither has begun.</summary>
+	// Which of two casts it is this time: the first one. Null: neither has begun.
 	private static bool? Which(StratWorld w, float since, uint yes, uint no) => w.Began(yes, since) ? true : w.Began(no, since) ? false : null;
 
-	/// <summary>Your place on the arena at that time, kept from then on.</summary>
+	// Your place on the arena at that time, kept from then on.
 	private static Vector2? PlaceAt(StratWorld w, string name, float time) => w.Keep(name, w => w.Clock >= time ? w.You.At : (Vector2?)null);
 
 	private static int Passed(StratWorld w, params ReadOnlySpan<float> times)
 	{
 		var passed = 0;
 		foreach (var time in times)
-		{
 			passed += w.Clock >= time ? 1 : 0;
-		}
 
 		return passed;
 	}
 
-	#endregion
-
-	/// <summary>The steps Alxaal marks in the fight, in the order they're asked: the first one with a spot is shown.</summary>
+	// The steps Alxaal marks in the fight, in the order they're asked: the first one with a spot is shown.
 	public static List<StratLive> Live(FruStratPicks picks)
 	{
 		var na = picks.Region == StratRegion.NA;

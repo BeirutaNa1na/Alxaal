@@ -23,8 +23,7 @@ internal static partial class DmuStrats
 
 	private static StratScene FloodScene(bool na, Random random)
 	{
-		// Three safe spots a quarter turn apart, each for two waves in a row. In all kills the party takes the first one for the first two
-		// waves; Splatoon's script goes on a wave earlier.
+		// Three safe spots a quarter turn apart, each for two waves in a row. In all kills the party takes the first one for the first two waves; Splatoon's script goes on a wave earlier.
 		var start = random.Next(4);
 		var turn = random.Flip() ? 1 : -1;
 		Vector2 Spot(int wave) => At((start + (turn * Math.Max(0, wave - 1))) * 90f, FloodDistance);
@@ -54,9 +53,7 @@ internal static partial class DmuStrats
 			var now = Math.Min(wave, 2);
 			m.Add(Goal(GuideSpot(now), now == 0 ? path : string.Empty));
 			for (var i = now; i < 3; i++)
-			{
 				m.Add(Strip(0x00E6FF, At(Way(i) * 90f, 5f), At(Way(i + 1) * 90f, 5f)) with { Thick = 4f, HeadTo = true });
-			}
 		});
 
 		var show = new StratStep("The first lanes appear", _ => Spot(0)).Guide("Waves", Words(0));
@@ -69,9 +66,7 @@ internal static partial class DmuStrats
 			var wave = i;
 			var step = new StratStep($"Wave {wave + 1} of 4", _ => Spot(wave)).Guide("Waves", Words(wave));
 			if (wave is 1 or 2)
-			{
 				step.Aside(Guide);
-			}
 
 			step.Layout("Dmad P5 - Exalines 1", (_, m) => m.AddRange(Wave(wave).LaneMarks(0xFF0000)));
 			if (wave < 3)
@@ -100,9 +95,7 @@ internal static partial class DmuStrats
 		string[] letters = ["N", "E", "S", "W"];
 		var words = "Safe spot";
 		foreach (var way in ways[1..])
-		{
 			words += $", then {letters[way]}";
-		}
 
 		return words;
 	}
@@ -113,7 +106,7 @@ internal static partial class DmuStrats
 
 	private static readonly Vector2 TankShare = new(100f, 91f);
 
-	/// <summary>For the three who weren't hit yet, from west to east: they have to be the closest to Kefka.</summary>
+	// For the three who weren't hit yet, from west to east: they have to be the closest to Kefka.
 	private static readonly Vector2[] CloseSpots = [new(94.5f, 99.5f), new(100f, 105.5f), new(105.5f, 99.5f)];
 
 	private static Vector2 FarSpot(bool na, PartyPosition p) => At(Bearing(Center, OrchestraSpot(na, p)), 14f);
@@ -141,17 +134,13 @@ internal static partial class DmuStrats
 		first.Layout(Maddening, static (_, m) =>
 		{
 			foreach (var p in Everyone)
-			{
 				m.Add(IsTank(p) ? Ring(0xFF2929, p, 5f) with { Fill = 0.5f } : Band(0x98ADFF, p, 5f, 5.1f) with { Fill = 0.5f });
-			}
 		});
 		Surprise(first, 7);
 		foreach (var p in Everyone)
 		{
 			if (IsTank(p) || picks.Contains(p))
-			{
 				first.AddOn(StratTone.Spread, p, 5f);
-			}
 		}
 
 		// The three who weren't hit have to be the closest for the second ones.
@@ -165,9 +154,7 @@ internal static partial class DmuStrats
 		{
 			static StratMark Big(StratMark mark) => mark with { Size = 2f, Dim = 1f };
 			foreach (var p in rest)
-			{
 				m.Add(Ring(0x98ADFF, p, 5f) with { Fill = 0.5f });
-			}
 
 			m.Add(Big(!IsTank(me) ? Words(me, picks.Contains(me) ? "Go Out" : "Go In")
 				: Ring(0xFF2929, me, 5f, HasFlare(me) ? "Stack - Shirk" : "Stack - Provoke") with { Fill = 0.5f }));
@@ -176,13 +163,9 @@ internal static partial class DmuStrats
 		foreach (var p in Everyone)
 		{
 			if (picks.Contains(p))
-			{
 				second.Give(p, 2941);
-			}
 			else if (!IsTank(p))
-			{
 				second.AddOn(StratTone.Spread, p, 5f);
-			}
 		}
 
 		second.Draw(Circle(StratTone.Stack, TankShare, 5f));
@@ -203,10 +186,8 @@ internal static partial class DmuStrats
 			.Case("Your surprise", p => !IsTank(p) ? "None" : HasFlare(p) ? "Flare" : "Holy");
 	}
 
-	/// <summary>
-	/// How far from the middle to stand in a tower, which is 10 yalms out itself: clear of the circle or the ring that comes right after
-	/// it, as in all kills. Null: neither comes, or it isn't known yet.
-	/// </summary>
+	// How far from the middle to stand in a tower, which is 10 yalms out itself: clear of the circle or the ring that comes right after it, as in all kills. Null: neither comes, or it isn't known
+	// yet.
 	private static float SoakDistance(bool? outside) => outside switch { true => 11.5f, false => 8.2f, _ => 9f };
 
 	private static string SoakWords(bool? outside) => outside switch { true => "Your tower, outer side", false => "Your tower, inner side", _ => "Your tower" };
@@ -259,9 +240,7 @@ internal static partial class DmuStrats
 					{
 						var mine = starts[p] == 3 ? two && i == 1 : i == 0 && ElementOf((group + 2) % 3) == newest[p];
 						if (mine)
-						{
 							towers[p] = (At(bearing, distance), element, At(bearing, 10f));
-						}
 					}
 				}
 			}
@@ -272,18 +251,14 @@ internal static partial class DmuStrats
 				step.Spots[p] = at;
 				step.Has[p] = starts[p] == 3 ? "No debuff at the start" : $"Newest debuff: {names[newest[p]].ToLowerInvariant()}";
 				foreach (var e in all[p])
-				{
 					step.Give(p, down[e]);
-				}
 			}
 
 			foreach (var p in Everyone)
 			{
 				newest[p] = towers[p].Element;
 				if (!all[p].Contains(newest[p]))
-				{
 					all[p].Add(newest[p]);
-				}
 			}
 
 			step.Script(Scripts + "P5_Celestriad", (me, m) => m.Add(Band(Attention, towers[me].Middle, 2.5f, 3f).Led() with { Fill = 0.5f, Thick = 8f }));
@@ -304,9 +279,8 @@ internal static partial class DmuStrats
 			.Case("After the last towers", outs[2] ? "Out" : "In");
 	}
 
-	// Exaflares come in six sets, by turns from the northwest and the northeast, and each side sends its three kinds in any order.
-	// A set is two lanes; the first is the one Splatoon's P5_Stray_Apocalypse_Melee goes by, and so is the spot for each pair of
-	// sets (northwest first), clear of all four lanes.
+	// Exaflares come in six sets, by turns from the northwest and the northeast, and each side sends its three kinds in any order. A set is two lanes; the first is the one Splatoon's
+	// P5_Stray_Apocalypse_Melee goes by, and so is the spot for each pair of sets (northwest first), clear of all four lanes.
 	private static readonly Vector2[] NorthWestLanes = [new(85f, 80f), new(75f, 90f), new(95f, 70f)];
 	private static readonly Vector2[] NorthEastLanes = [new(120f, 85f), new(110f, 75f), new(115f, 80f)];
 	private static readonly Vector2[] NorthWestTwins = [new(70f, 95f), new(90f, 75f), new(80f, 85f)];
@@ -319,8 +293,8 @@ internal static partial class DmuStrats
 		[new(100f, 95f), new(105f, 100f), new(105f, 100f)],
 	];
 
-	// How long a pair's spot counts from its first cast. Whatever the order, it's safe to walk to the next one from 8.4 to 9 seconds, and
-	// it takes 0.7 seconds to a second to see the mark and go. That script's own 7 seconds are too short.
+	// How long a pair's spot counts from its first cast. Whatever the order, it's safe to walk to the next one from 8.4 to 9 seconds, and it takes 0.7 seconds to a second to see the mark and go. That
+	// script's own 7 seconds are too short.
 	private const float PairLasts = 7.8f;
 
 	private static StratScene StrayScene(bool na, Random random)
@@ -344,9 +318,7 @@ internal static partial class DmuStrats
 			}
 
 			if (tone != StratTone.Shown && inside.Count > 1)
-			{
 				step.Draw(Arrow(StratTone.Danger, inside[0], inside[^1]));
-			}
 		}
 
 		// Seven circles along a lane: yellow while it's cast, red once it runs, and gone one by one.
@@ -358,9 +330,7 @@ internal static partial class DmuStrats
 				{
 					var at = from + (new Vector2(way, 1f) * 5f * i);
 					if (Vector2.Distance(at, Center) < 25f)
-					{
 						m.Add(Ring(color, at, 6f) with { Fill = fill, When = when });
-					}
 				}
 			}
 		}
@@ -384,14 +354,10 @@ internal static partial class DmuStrats
 			step.Layout("Dmad P5 - Exaflares 1 v2", (_, m) => Flares(m, now, 0xFF0000, 0.5f, StratWhen.After));
 			step.Aside(Scripts + "P5_Stray_Apocalypse_Melee").Script(Scripts + "P5_Stray_Apocalypse_Melee", (_, m) => m.Add(Ring(Attention, at, 0.5f).Led() with { Fill = 0.5f, Thick = 4f }));
 			foreach (var (from, way) in next)
-			{
 				Lane(step, from, way, StratTone.Shown);
-			}
 
 			foreach (var (from, way) in now)
-			{
 				Lane(step, from, way, StratTone.Danger);
-			}
 
 			steps.Add(step.Draw(Kefka()));
 		}
@@ -400,21 +366,17 @@ internal static partial class DmuStrats
 		spread.Draw(Kefka()).Layout("Dmad P5 - Stray entropy", static (_, m) =>
 		{
 			foreach (var p in Everyone)
-			{
 				m.Add(Band(0x98ADFF, p, 5f, 5.1f) with { Fill = 0.5f });
-			}
 		});
 		foreach (var p in Everyone)
-		{
 			spread.AddOn(StratTone.Fire, p, 5f);
-		}
 
 		steps.Add(spread);
 		return new StratScene("P5 Stray Apocalypse", steps)
 			.Case("First lanes", $"Northwest {names[west[0]]}, northeast {names[east[0]]}");
 	}
 
-	/// <summary>Clockwise from the south, a waymark for each stack: C, 4, 1, 2, 3. All recorded pulls went this way.</summary>
+	// Clockwise from the south, a waymark for each stack: C, 4, 1, 2, 3. All recorded pulls went this way.
 	private static readonly (string Name, Vector2 At)[] ForsakenStacks =
 		[("C", new(100f, 109f)), ("4", new(93f, 107f)), ("1", new(93f, 93f)), ("2", new(107f, 93f)), ("3", new(107f, 107f))];
 
@@ -446,9 +408,7 @@ internal static partial class DmuStrats
 			}
 
 			for (var hole = 0; hole < i * 2; hole++)
-			{
 				step.Draw(Circle(StratTone.Danger, next[hole], 8f, "Hole"));
-			}
 
 			steps.Add(step.Draw(Circle(StratTone.Stack, at, 6f)));
 		}

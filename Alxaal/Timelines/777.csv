@@ -1,0 +1,76 @@
+Phase,Name,Watch,OID,Arg,Time
+P1,Combat starts,CombatStart,0x2212,,0.0
+P1,Slipstream,CastStart,0x2212,11091,5.9
+P1,Slipstream,CastStart,0x2212,11091,21.4
+P1,Garuda disappears,Untargetable,0x2212,,34.7
+P1,Gigastorm,CastStart,0x2216,11078,37.6
+P1,Garuda appears,Targetable,0x2212,,39.0
+P1,Mistral Shriek,CastStart,0x2212,11092,39.0
+P1,Garuda disappears,Untargetable,0x2212,,69.6
+P1,Garuda appears,Targetable,0x2212,,73.9
+P1,Aerial Blast,CastStart,0x2212,11093,74.0
+P1,Wicked Wheel,CastStart,0x2212,11086,97.5
+P1,Slipstream,CastStart,0x2212,11091,119.5
+P1,Garuda disappears,Untargetable,0x2212,,129.1
+P1,Crimson Cyclone,CastStart,0x221A,11103,135.4
+P2,Ifrit appears,Targetable,0x221A,,0.0
+P2,Hellfire,CastStart,0x221A,11102,0.1
+P2,Eruption,CastStart,0x221A,11097,38.8
+P2,Ifrit disappears,Untargetable,0x221A,,58.7
+P2,Ifrit appears,Targetable,0x221A,,63.0
+P2,Hellfire,CastStart,0x221A,11102,63.0
+P2,Eruption,CastStart,0x221A,11097,77.5
+P2,Crimson Cyclone,CastStart,0x221A,11103,84.5
+P2,Ifrit disappears,Untargetable,0x221A,,95.2
+P2,Geocrush,CastStart,0x2217,11517,97.4
+P3,Titan appears,Targetable,0x2217,,0.0
+P3,Earthen Fury,CastStart,0x2217,11152,0.1
+P3,Weight of the Land,CastStart,0x2217,11108,16.5
+P3,Titan disappears,Untargetable,0x2217,,22.5
+P3,Geocrush,CastStart,0x2217,11110,24.7
+P3,Titan appears,Targetable,0x2217,,30.1
+P3,Upheaval,CastStart,0x2217,11111,32.2
+P3,Granite Impact,CastStart,0x2219,11117,45.4
+P3,Weight of the Land,CastStart,0x2217,11108,62.2
+P3,Titan disappears,Untargetable,0x2217,,76.7
+P3,Geocrush,CastStart,0x2217,11110,78.9
+P3,Titan appears,Targetable,0x2217,,84.3
+P3,Granite Impact,CastStart,0x2219,11448,91.4
+P3,Titan disappears,Untargetable,0x2217,,115.5
+P4,Self-Detonate,CastStart,0x221D,11122,0.0
+P4,Blight,Ability,0x221C,11123,11.2
+P4,Dark IV,CastStart,0x221C,11124,20.2
+P4,Ultima,CastStart,0x221E,11147,38.5
+P5,The Ultima Weapon appears,Targetable,0x221E,,0.0
+P5,Tank Purge,CastStart,0x221E,11143,0.1
+P5,Homing Lasers,CastStart,0x221E,11131,9.5
+P5,Ultimate Predation,CastStart,0x221E,11126,20.7
+P5,The Ultima Weapon disappears,Untargetable,0x221E,,28.1
+P5,Crimson Cyclone,CastStart,0x221A,11103,35.6
+P5,Wicked Wheel,CastStart,0x2212,11086,35.6
+P5,The Ultima Weapon appears,Targetable,0x221E,,47.8
+P5,Eruption,CastStart,0x221A,11097,57.2
+P5,Radiant Plume,CastStart,0x221E,11133,67.3
+P5,Wicked Wheel,CastStart,0x2213,11084,84.8
+P5,Mistral Shriek,CastStart,0x2212,11092,86.8
+P5,Homing Lasers,CastStart,0x221E,11131,91.9
+P5,Ultimate Annihilation,CastStart,0x221E,11596,99.1
+P5,The Ultima Weapon disappears,Untargetable,0x221E,,106.5
+P5,The Ultima Weapon appears,Targetable,0x221E,,110.8
+P5,Weight of the Land,CastStart,0x2217,11108,110.9
+P5,Crimson Cyclone,CastStart,0x221A,11103,125.3
+P5,Tank Purge,CastStart,0x221E,11143,135.4
+P5,The Ultima Weapon disappears,Untargetable,0x221E,,143.4
+P5,The Ultima Weapon appears,Targetable,0x221E,,147.6
+P5,Homing Lasers,CastStart,0x221E,11131,151.8
+P5,Ultimate Suppression,CastStart,0x221E,11597,157.0
+P5,The Ultima Weapon disappears,Untargetable,0x221E,,164.4
+P5,Eruption,CastStart,0x221A,11097,168.8
+P5,Granite Impact,CastStart,0x2219,11448,177.9
+P5,Aetherochemical Laser,CastStart,0x221E,11140|11141|11142,178.9
+P5,Aetherochemical Laser,CastStart,0x221E,11140|11141|11142,183.0
+P5,Aetherochemical Laser,CastStart,0x221E,11140|11141|11142,187.2
+P5,Tank Purge,CastStart,0x221E,11143,194.4
+P5,The Ultima Weapon appears,Targetable,0x221E,,204.6
+P5,Ultima,CastStart,0x221E,11147,204.8
+P5,Aetheric Boom,CastStart,0x221E,11144,215.9

@@ -16,19 +16,19 @@ internal static partial class UwuStrats
 		var northSouth = random.Flip() ? 0f : 180f;
 		var eastWest = random.Flip() ? 90f : 270f;
 		var safe = (ifrit % 180f == 0f ? eastWest : northSouth) + 180f;
-		var opener = new StratStep("Look at Ifrit: the safe wall is to his left or right, the one without a plume", p => Near(At(safe, 17f), p));
+		var opener = new StratStep("Look at Ifrit: the safe wall is to Ifrit's left or right, the one without a plume", p => Near(At(safe, 17f), p));
 		for (var turn = 0f; turn < 360f; turn += 90f)
-		{
 			opener.Draw(Circle(StratTone.Danger, At(turn + 45f, 15.6f), 8f), Circle(StratTone.Danger, At(turn, 7f), 8f));
-		}
 
 		opener.Draw(Circle(StratTone.Danger, At(northSouth, 18f), 8f), Circle(StratTone.Danger, At(eastWest, 18f), 8f));
 		opener.Draw(Through(ifrit, 9f), Marker(StratTone.Boss, At(ifrit, 18.5f), "Ifrit"));
 		CycloneMarks(opener, ifrit);
 
-		var middle = new StratStep("He lands in the middle: tank him south, shields up for Vulcan Burst",
+		var middle = new StratStep("Ifrit lands in the middle: tank Ifrit south, shields up for Vulcan Burst",
 			p => Center + Of(p, 0f, 6.5f, 0f, -3.5f, -2f, -5.5f, 2f, -5.5f, -1f, -4.5f, 1f, -4.5f, -3f, -6.5f, 3f, -6.5f));
 		middle.Draw(Marker(StratTone.Boss, Center, "Ifrit"));
+		opener.Guide("Opener", "To the wall without a plume");
+		middle.Guide("Middle", "North of Ifrit");
 		return new StratScene("P2 Radiant Plume", [opener, middle]).Case("Ifrit", Point(ifrit));
 	}
 
@@ -61,9 +61,7 @@ internal static partial class UwuStrats
 		}
 
 		foreach (var bait in (float[])[60f, 26.5f, -7f, 160f, 193.5f, 227f])
-		{
 			last.Draw(Circle(StratTone.Danger, Rim(bait), 8f) with { When = StratWhen.Before });
-		}
 
 		last.Give(healer, SearingWind, 18);
 		last.AddOn(StratTone.Spread, healer, 14f);
@@ -74,11 +72,12 @@ internal static partial class UwuStrats
 		{
 			step.Draw(Marker(StratTone.Boss, ifrit, "Ifrit"));
 			for (var i = 0; i < 4; i++)
-			{
 				step.Draw(Marker(StratTone.Object, Nail(nails[i]), $"{i + 1}"));
-			}
 		}
 
+		first.Guide("Nails", p => p == MT ? "Pull Ifrit between the two close nails" : p is R1 or R2 ? "Bait Eruptions here" : "Between the nails");
+		last.Guide("Nails", p => p is R1 or R2 ? "On along the wall" : p == healer ? "Searing Wind: away from everyone" : p == MT ? null : "Between the nails");
+		kill.Guide("Kill", "In the middle");
 		return new StratScene("P2 Infernal Nails", [first, last, kill]).Case("Last nail", Point(nails[3])).Case("Searing Wind", healer.ToString());
 	}
 
@@ -117,6 +116,10 @@ internal static partial class UwuStrats
 			SearingMarks(step, healer);
 		}
 
+		string? Stay(PartyPosition p) => p == MT ? "Pull Ifrit into the corner" : "Corner clockwise of the last nail";
+		bait.Guide("Bait", p => p is R1 or R2 ? "Bait Eruptions here" : p == healer ? "Searing Wind: a corner for yourself" : Stay(p));
+		dash.Guide("Dash", p => p == healer ? "Searing Wind: a corner for yourself" : Stay(p));
+		stack.Guide("Stack", p => p == second ? "Searing Wind: a corner for yourself" : Stay(p));
 		return new StratScene("P2 Crimson Cyclone 1", [bait, dash, stack])
 			.Case("Last nail", Point(turn + 270f))
 			.Case("Searing Wind", healer == second ? $"{healer} twice" : $"{healer}, then {second}")
@@ -142,17 +145,13 @@ internal static partial class UwuStrats
 		// The blue one dashes a second time as a cross, two seconds after its own dash.
 		step.Draw(Through(dashes[1], 9f));
 		if (!far)
-		{
 			step.Draw(Through(dashes[2], 9f));
-		}
 
 		end.Draw(Through(dashes[3], 9f));
 		var cross = awake == 0 ? step : end;
 		cross.Draw(Through(dashes[awake] + 45f, 5f), Through(dashes[awake] - 45f, 5f));
 		if (far)
-		{
 			end.Draw(Through(dashes[2], 9f));
-		}
 
 		foreach (var s in (StratStep[])[wait, step, end])
 		{
@@ -160,14 +159,15 @@ internal static partial class UwuStrats
 			s.AddOn(StratTone.Spread, healer, 14f);
 			SearingMarks(s, healer);
 			for (var i = 0; i < 4; i++)
-			{
 				s.Draw(Marker(i == awake ? StratTone.Lightning : StratTone.Boss, At(dashes[i], 19f), $"{i + 1}"));
-			}
 		}
 
 		CycloneMarks(wait, dashes[0], dashes[1]);
 		CycloneMarks(step, dashes[1], dashes[2]);
 		CycloneMarks(end, dashes[2], dashes[3]);
+		wait.Guide("Dash", p => p == healer ? "Wait across from the party" : "Wait at the last nail");
+		step.Guide("Dash", "One step counterclockwise");
+		end.Guide("Dash", far ? "One step counterclockwise" : "Stay");
 		return new StratScene("P2 Crimson Cyclone 2", [wait, step, end])
 			.Case("Blue one", $"{Counts[awake]}")
 			.Case("Last nail", Point(last))

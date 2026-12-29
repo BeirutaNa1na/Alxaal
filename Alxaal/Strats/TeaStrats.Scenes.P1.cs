@@ -30,7 +30,7 @@ internal static partial class TeaStrats
 	private static readonly float[] BeforeHand = [-0.6f, -16f, -4.5f, 5f, 2f, -3f, 0.5f, -1.5f, 4f, 0f, -1f, -3f, 1f, -4f, 3f, -1.5f];
 	private static readonly float[] ApartSpots = [11.6f, -12.2f, -11.4f, 11f, -2f, -1f, 0.6f, 2.3f, 6.2f, -8.6f, 8.6f, -6.2f, 3.1f, 0.4f, -4f, 2f];
 
-	/// <summary>Which quarter, clockwise from the side without a tornado, has a position's doll.</summary>
+	// Which quarter, clockwise from the side without a tornado, has a position's doll.
 	private static int DollOrder(PartyPosition p) => p switch { R1 => 0, M2 => 1, M1 => 2, _ => 3 };
 
 	// West, east and south of the open side.
@@ -41,22 +41,18 @@ internal static partial class TeaStrats
 	private static void Tornadoes(StratStep step, float way, StratWhen when = StratWhen.Always)
 	{
 		for (var i = 0; i < 3; i++)
-		{
 			step.Draw(Circle(StratTone.Danger, Tornado(i, way), 7.6f) with { When = when });
-		}
 	}
 
 	private static void Liquid(StratStep step, float way, float x, float z, float handX, float handZ) => step.Draw(
 		Marker(StratTone.Boss, Turn(Off(x, z), way), "Liquid"),
 		Marker(StratTone.Boss, Turn(Off(handX, handZ), way), "Hand"));
 
-	/// <summary>Living Liquid's five waves: at the four closest and where it looks.</summary>
+	// Living Liquid's five waves: at the four closest and where it looks.
 	private static void Waves(StratStep step, Vector2 from, float looks, StratWhen when, params ReadOnlySpan<PartyPosition> hit)
 	{
 		foreach (var p in hit)
-		{
 			step.Draw(Wave(from, step, p, when));
-		}
 
 		step.Draw(Fan(StratTone.Cone, from, looks, 30f) with { When = when });
 	}
@@ -64,17 +60,13 @@ internal static partial class TeaStrats
 	private static void Sluices(StratStep step, StratStep at, StratWhen when, params ReadOnlySpan<PartyPosition> on)
 	{
 		foreach (var p in on)
-		{
 			step.Draw(Circle(step == at ? StratTone.Spread : StratTone.Danger, at.Spots[p], 5f) with { When = when, On = step == at ? p : null });
-		}
 	}
 
 	private static float[] WithHealer(TeaStratPicks picks, float[] spots, Vector2 healer)
 	{
 		if (!picks.DollHealerWithBosses)
-		{
 			return spots;
-		}
 
 		var changed = (float[])spots.Clone();
 		changed[2 * (int)H2] = healer.X;
@@ -128,9 +120,7 @@ internal static partial class TeaStrats
 			takes.Tether(spawn, p, StratTone.Tether, StratWhen.Before);
 			takes.AddOn(StratTone.Shown, p, 8.8f);
 			if (i > 1)
-			{
 				first.AddOn(StratTone.Shown, p, 8.8f);
-			}
 
 			var fed = i > 1 ? last : first;
 			fed.Draw(Arrow(StratTone.Object, fed.Spots[p], i > 1 ? Turn(Off(0f, 0f), way) : Turn(Off(-4.5f, 5.5f), way)));
@@ -149,9 +139,7 @@ internal static partial class TeaStrats
 		var ranged = Turned("Swap: healers and ranged in, tanks and melee out", way, RangedSpots);
 		var tether = Turned("Tanks take the Drainage tethers in the south, everyone else back north", way, DrainageSpots);
 		foreach (var step in (StratStep[])[buster, line, melee, ranged, tether])
-		{
 			Liquid(step, way, 0f, 0f, 0f, -0.3f);
-		}
 
 		buster.Draw(Cone(StratTone.Cone, Center, buster.Spots[MT], 90f, 11.5f), Cone(StratTone.Cone, Center, buster.Spots[OT], 90f, 11.5f));
 		line.Draw(Fan(StratTone.Cone, Center, way, 30f), Fan(StratTone.Cone, Center, south, 30f));
@@ -179,9 +167,7 @@ internal static partial class TeaStrats
 		Tornadoes(line, way);
 		Tornadoes(clean, way);
 		foreach (var p in free[2..])
-		{
 			line.Give(p, ThrottleStatus, 15);
-		}
 
 		clean.Hold(p => p switch { H1 => "Esuna", H2 => "Esuna", _ => null });
 		return new StratScene("P1 Throttle", [line, clean]).Case("No tornado", Point(way)).Case("You", p => p == free[0] || p == free[1] ? "No debuff" : "Throttle");
@@ -194,9 +180,7 @@ internal static partial class TeaStrats
 		var ranged = Turned("Swap: healers and ranged in, tanks and melee out", way, SecondRanged);
 		var tornado = Turned("OT takes the west tornado's wave, M1 the south one, M2 the east one", way, SecondTornado);
 		foreach (var step in (StratStep[])[melee, ranged, tornado])
-		{
 			Tornadoes(step, way);
-		}
 
 		Liquid(melee, way, 0f, 0f, 0f, 0.7f);
 		Liquid(ranged, way, 0f, 0f, -5.5f, 3.6f);
@@ -222,13 +206,9 @@ internal static partial class TeaStrats
 			? Turned("Hand of Parting: both bosses in one place", way, 6.3f, -6.7f, 1.2f, -7.4f, -2f, -1f, 0.2f, 2.3f, 3f, -2.1f, 5.6f, -2.8f, 2.7f, 1.2f, -3.6f, 1.6f)
 			: Turned("Hand of Prayer: more than 20 yalms apart", way, ApartSpots);
 		if (together)
-		{
 			Liquid(step, way, 3.9f, -5.2f, 2.4f, -4.9f);
-		}
 		else
-		{
 			Liquid(step, way, 9.4f, -9.9f, -9.2f, 8.8f);
-		}
 
 		Tornadoes(step, way);
 		return new StratScene("P1 Hand of Prayer / Parting", [step]).Case("Hand", together ? "Parting" : "Prayer");

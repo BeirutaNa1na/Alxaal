@@ -17,7 +17,7 @@ internal static partial class DsrStrats
 	private static readonly Vector2 RedEye = Off(10f, 0f);
 	private static readonly Vector2 BlueEye = Off(-10f, 0f);
 
-	/// <summary>Tanks and melee hold red for the yellow orbs, healers and ranged after them for the blue orbs and the dives.</summary>
+	// Tanks and melee hold red for the yellow orbs, healers and ranged after them for the blue orbs and the dives.
 	private static bool Fighter(PartyPosition p) => p is MT or OT or M1 or M2;
 
 	private static void Eyes(StratStep step, Func<PartyPosition, bool> red)
@@ -32,11 +32,11 @@ internal static partial class DsrStrats
 
 	private static Vector2 InBlueEye(PartyPosition p) => BlueEye + Of(p, -1f, -0.6f, 1f, -0.6f, 0.6f, -1.2f, 0.6f, 1.2f, -1f, 0.6f, 1f, 0.6f, -0.6f, -1.2f, -0.6f, 1.2f);
 
-	#region Where to be between the eyes
+	// --- Where to be between the eyes
 
 	private static Vector2 OrbHit(PartyPosition p) => Center + Of(p, 6.5f, 2.3f, 6.5f, -1.7f, 5f, -5.6f, 5f, 6.6f, -5.9f, -1.8f, -5.9f, 2.3f, -3.3f, -5.6f, -4.2f, 6.6f);
 
-	/// <summary>The tanks after they passed red: on the red eye, out of the blast of the blue orbs next to it.</summary>
+	// The tanks after they passed red: on the red eye, out of the blast of the blue orbs next to it.
 	private static Vector2 OnRedEye(PartyPosition p) => Off(4.5f, p == MT ? -0.7f : 0.7f);
 
 	private static Vector2 OrbYellow(PartyPosition p) => Off(IsSupport(p) ? 16.9f : -16.9f, 0f);
@@ -50,7 +50,7 @@ internal static partial class DsrStrats
 
 	private static Vector2 BesideBlue(PartyPosition p, float far) => OrbBlue(p) + new Vector2(0f, IsFirst(p) ? far : -far);
 
-	/// <summary>While the tethers may still be the wrong way around: the middle until yours is right, then next to your orb.</summary>
+	// While the tethers may still be the wrong way around: the middle until yours is right, then next to your orb.
 	private static Vector2 OrbTrade(PartyPosition p, bool wrong) => wrong ? Near(Center, p) : Fighter(p) ? BesideYellow(p) : BesideBlue(p, 3.1f);
 
 	private static string TradeWords(PartyPosition p, bool wrong) => wrong ? Fighter(p) ? "Get red in the middle" : "Get blue in the middle" : "Next to your orb";
@@ -63,17 +63,13 @@ internal static partial class DsrStrats
 	// Who stands on them first.
 	private static readonly PartyPosition[] DiveHomes = [R1, H1, H2, R2];
 
-	/// <summary>
-	/// The corner to swap in for one of the two who were hit. First: light party 1, or whoever of the first two comes first in its order.
-	/// NAUR: 1 goes counterclockwise from the northwest, 2 clockwise from the northeast. LPDU: 1 from the northwest, 2 from the southwest.
-	/// </summary>
+	// The corner to swap in for one of the two who were hit. First: light party 1, or whoever of the first two comes first in its order. NAUR: 1 goes counterclockwise from the northwest, 2 clockwise
+	// from the northeast. LPDU: 1 from the northwest, 2 from the southwest.
 	private static int DiveSwap(bool na, int[] hit, bool first)
 	{
 		var mine = Array.Find<int>(na ? [0, 3, 2, 1] : [0, 1, 2, 3], at => hit.Contains(at));
 		return first ? mine : Array.Find<int>(na ? [1, 2, 3, 0] : [3, 2, 1, 0], at => hit.Contains(at) && at != mine);
 	}
-
-	#endregion
 
 	private static StratScene OrbScene(Random random)
 	{
@@ -89,14 +85,10 @@ internal static partial class DsrStrats
 		var blue = new StratStep("Healers and ranged pop the blue orbs once they have grown, melee into the blue eye, tanks on the red one until the dives", static p => IsTank(p) ? OnRedEye(p) : Fighter(p) ? InBlueEye(p) : BesideBlue(p, 1.2f))
 			.Guide("Blue", static p => IsTank(p) ? "Hit the red eye" : Fighter(p) ? "Into the blue eye" : "Pop the orb when it grows");
 		foreach (var step in (StratStep[])[hit, trade])
-		{
 			Eyes(step, p => first.Contains(p));
-		}
 
 		foreach (var step in (StratStep[])[yellow, pass])
-		{
 			Eyes(step, Fighter);
-		}
 
 		Eyes(blue, static p => !Fighter(p));
 		foreach (var p in (PartyPosition[])[MT, M1])
@@ -108,9 +100,7 @@ internal static partial class DsrStrats
 		foreach (var p in (PartyPosition[])[H1, H2, R1, R2])
 		{
 			foreach (var step in (StratStep[])[trade, yellow, pass, blue])
-			{
 				step.Draw(Circle(StratTone.Ice, OrbBlue(p), 1.5f) with { When = step == blue ? StratWhen.Before : StratWhen.Always });
-			}
 
 			blue.Draw(Circle(StratTone.Spread, OrbBlue(p), 6f) with { When = StratWhen.After });
 		}
@@ -123,9 +113,7 @@ internal static partial class DsrStrats
 		blue.Layout("◆絶竜詩【P4】Blue ball/邪眼-青色", (_, m) =>
 		{
 			foreach (var p in (PartyPosition[])[R2, R1, H1, H2])
-			{
 				m.Add(Ring(0x001BFF, OrbBlue(p), 1f) with { Thick = 5f, Fill = Filled });
-			}
 		});
 		return new StratScene("P4 Orbs", [hit, trade, yellow, pass, blue])
 			.Case("Your first tether", p => first.Contains(p) ? "Red" : "Blue");
@@ -167,9 +155,7 @@ internal static partial class DsrStrats
 				.Guide(DiveKeys[dive], p => now.Contains(p) ? "Your corner" : "Into the blue eye");
 			Eyes(step, p => now.Contains(p));
 			foreach (var p in dives[dive])
-			{
 				step.AddOn(StratTone.Danger, p, 4f);
-			}
 
 			steps.Add(step);
 		}
@@ -185,9 +171,7 @@ internal static partial class DsrStrats
 					foreach (var p in Everyone)
 					{
 						if (steps[dive].Statuses[p].Exists(static s => s.Id == Clawbound) && !dives[..dive].Exists(hit => hit.Contains(p)))
-						{
 							m.Add(Ring(0xFF0000, p, 4f) with { Thick = 4f, Fill = Filled });
-						}
 					}
 				});
 				continue;
@@ -204,13 +188,9 @@ internal static partial class DsrStrats
 					m.Add(Hint(Corner(Array.FindAll(around, at => places[2].Contains(at))[place])));
 				}
 				else if (dives[..dive].Exists(hit => hit.Contains(me)))
-				{
 					m.Add(Hint(BlueEye));
-				}
 				else if (Home(me) >= 0)
-				{
 					m.Add(Hint(Corner(Home(me))));
-				}
 			});
 		}
 

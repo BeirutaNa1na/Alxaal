@@ -10,16 +10,16 @@ namespace Alxaal.Strats;
 // P3.
 internal static partial class FruStrats
 {
-	/// <summary>Who goes first of two with the same fire, supports and then DPS.</summary>
+	// Who goes first of two with the same fire, supports and then DPS.
 	private static PartyPosition[] RelativityOrder(bool na) => na ? [H2, H1, MT, OT, R2, R1, M1, M2] : [H1, MT, OT, H2, R1, M1, M2, R2];
 
-	/// <summary>How far out the fires go.</summary>
+	// How far out the fires go.
 	private const float FireFar = 18f;
 
-	/// <summary>Where you bait an hourglass: on the side its laser turns away from.</summary>
+	// Where you bait an hourglass: on the side its laser turns away from.
 	private static Vector2 GlassSpot(float way, bool clockwise) => At(way + (clockwise ? -15f : 15f), 11f);
 
-	/// <summary>How far out the first returns are placed, by lane: the eruptions between the hourglasses and the middle, the water in the middle.</summary>
+	// How far out the first returns are placed, by lane: the eruptions between the hourglasses and the middle, the water in the middle.
 	private static float ReturnFar(float lane) => lane switch { 270f => 1f, 90f => 10f, _ => 8f };
 
 	private static StratScene RelativityScene(bool na, Random random)
@@ -58,18 +58,14 @@ internal static partial class FruStrats
 		var holy = random.Shuffled(Everyone);
 		var stack = new PartyPosition[3];
 		for (var i = 0; i < 3; i++)
-		{
 			stack[i] = Array.Find(holy, p => has[p] != $"Fire, {i + 1}0s" && Array.IndexOf(stack, p, 0, i) < 0);
-		}
 
 		float[] clockwise = new float[8];
 		for (var i = 0; i < 8; i++)
-		{
 			clockwise[i] = random.Next(2) == 0 ? -15f : 15f;
-		}
 
-		// Fires, returns and what goes off at the end, with the times from logs: the first returns are at 16 seconds, those of the
-		// eyes at 26. The 20 second fire of a DPS has the water that's stacked in the middle, the other early returns an eruption.
+		// Fires, returns and what goes off at the end, with the times from logs: the first returns are at 16 seconds, those of the eyes at 26. The 20 second fire of a DPS has the water that's stacked
+		// in the middle, the other early returns an eruption.
 		bool Eyes(PartyPosition p) => lane[p] is 0f or 135f or 225f;
 		void Debuffs(StratStep step, int past)
 		{
@@ -78,9 +74,7 @@ internal static partial class FruStrats
 				void Left(uint status, int seconds)
 				{
 					if (seconds > past)
-					{
 						step.Give(p, status, seconds - past);
-					}
 				}
 
 				var fire = has[p] == "Ice" ? 21 : int.Parse(has[p][6..8], CultureInfo.InvariantCulture) + 1;
@@ -88,15 +82,11 @@ internal static partial class FruStrats
 				Left(has[p] == "Ice" ? 2462u : 2455u, fire);
 				var holds = Array.IndexOf(stack, p);
 				if (holds >= 0)
-				{
 					Left(2454, (holds * 10) + 11);
-				}
 
 				Left(2464, back);
 				if (past >= back)
-				{
 					step.Give(p, 2452);
-				}
 
 				Left(Eyes(p) ? 2456u : lane[p] == 270f ? 2461u : 2460u, 43);
 			}
@@ -115,16 +105,12 @@ internal static partial class FruStrats
 			}
 
 			foreach (var glass in (float[])[0f, 45f, 90f, 135f, 180f, 225f, 270f, 315f])
-			{
 				step.Shapes.Add(Marker(glasses.Contains(glass) ? StratTone.Danger : StratTone.Object, At(glass + turn, 9.5f), string.Empty));
-			}
 
 			foreach (var p in Everyone)
 			{
 				if (glasses.Contains(lane[p]))
-				{
 					step.Draw(Cone(StratTone.Danger, At(lane[p] + turn, 9.5f), step.Spots[p], 10f, 12f));
-				}
 			}
 
 			Debuffs(step, past);
@@ -155,9 +141,7 @@ internal static partial class FruStrats
 			foreach (var p in Everyone)
 			{
 				if (outside.Contains(lane[p]) && p != ice)
-				{
 					step.AddOn(StratTone.Fire, p, 8f);
-				}
 			}
 
 			step.Shapes.Add(Circle(StratTone.Stack, Center, 6f));
@@ -176,9 +160,7 @@ internal static partial class FruStrats
 			back.Looks[p] = Bearing(Center, back.Spots[p]);
 			back.Guide("Return", "Look away from the middle");
 			if (!Eyes(p) && lane[p] != 270f)
-			{
 				back.AddOn(StratTone.Spread, p, 6f);
-			}
 		}
 
 		var last = Step("The last hourglasses", [90f, 270f], at => at is 90f or 270f ? Hourglass(at) : Middle, 33);
@@ -197,9 +179,9 @@ internal static partial class FruStrats
 			.Case("Yellow side", Compass[(int)(turn / 45f)]);
 	}
 
-	#region Apocalypse
+	// --- Apocalypse
 
-	/// <summary>Who starts on which side for the waters, in the order that decides who swaps: the earlier one of two with the same water.</summary>
+	// Who starts on which side for the waters, in the order that decides who swaps: the earlier one of two with the same water.
 	private static (PartyPosition[] Left, PartyPosition[] Right) WaterSides(bool byGroup) =>
 		byGroup ? ([MT, M1, R1, H1], [OT, M2, R2, H2]) : ([MT, OT, H1, H2], [M1, M2, R1, R2]);
 
@@ -209,19 +191,14 @@ internal static partial class FruStrats
 		return left.Contains(p) ? (true, Array.IndexOf(left, p)) : (false, Array.IndexOf(right, p));
 	}
 
-	/// <summary>
-	/// Everyone's side and place there. Who has the same water as someone after them on their side goes over, to the place of the one
-	/// who comes the other way.
-	/// </summary>
-	/// <param name="shortFirst">Whether two who swap go in the order of their waters, as AsuMech's party, and not in that of the list.</param>
+	// Everyone's side and place there. Who has the same water as someone after them on their side goes over, to the place of the one who comes the other way. shortFirst: Whether two who swap go in
+	// the order of their waters, as AsuMech's party, and not in that of the list.
 	private static Dictionary<PartyPosition, (bool Left, int Slot)> WaterPlaces<T>(bool byGroup, Func<PartyPosition, T> water, bool shortFirst = false) where T : IEquatable<T>
 	{
 		var places = new Dictionary<PartyPosition, (bool, int)>();
 		var (left, right) = WaterSides(byGroup);
 		foreach (var p in Everyone)
-		{
 			places[p] = HomePlace(byGroup, p);
-		}
 
 		List<PartyPosition> Goes(PartyPosition[] four, Func<PartyPosition, T> water)
 		{
@@ -242,14 +219,12 @@ internal static partial class FruStrats
 
 		var (overLeft, overRight) = (Goes(left, water), Goes(right, water));
 		for (var i = 0; i < Math.Min(overLeft.Count, overRight.Count); i++)
-		{
 			(places[overLeft[i]], places[overRight[i]]) = (places[overRight[i]], places[overLeft[i]]);
-		}
 
 		return places;
 	}
 
-	/// <summary>The first stacks: northwest and southeast in EU, west and east in NA.</summary>
+	// The first stacks: northwest and southeast in EU, west and east in NA.
 	private static Vector2 WaterStack(bool na, bool left) => At((na ? 270f : 315f) + (left ? 0f : 180f), na ? 7f : 8.3f);
 
 	private static string WaterWords(bool left, bool swaps) => $"{(swaps ? "Swap" : "Stay")}: stack {(left ? "left" : "right")}";
@@ -260,8 +235,7 @@ internal static partial class FruStrats
 
 	private static Vector2 TakerSpot(bool na, (bool Left, int Slot) place) => (na ? TakerNA : TakerEU)[place.Slot + (place.Left ? 0 : 4)];
 
-	/// <summary>The way to the side that is safe at first, for the players on the left or the right.</summary>
-	/// <param name="line">The first two explosions' line, clockwise from north.</param>
+	// The way to the side that is safe at first, for the players on the left or the right. line: The first two explosions' line, clockwise from north.
 	private static float SafeSide(bool left, float line, bool clockwise)
 	{
 		var safe = (clockwise ? 315f : 45f) + line;
@@ -269,10 +243,7 @@ internal static partial class FruStrats
 		return own.Contains((int)safe % 360) == left ? safe : safe + 180f;
 	}
 
-	/// <summary>
-	/// The four spots of a side, as Splatoon marks them too: tanks or melee closer in and the other two at the wall, each with 1 on
-	/// the clockwise side.
-	/// </summary>
+	// The four spots of a side, as Splatoon marks them too: tanks or melee closer in and the other two at the wall, each with 1 on the clockwise side.
 	private static Vector2 SpreadSpot(int slot, float side, bool clockwise)
 	{
 		Vector2[] spots = [new(100f, 90.5f), new(93f, 93.5f), new(106f, 81.5f), new(96f, 81f)];
@@ -280,12 +251,10 @@ internal static partial class FruStrats
 		return StratMap.Turn(clockwise ? spot : new Vector2(200f - spot.X, spot.Y), side);
 	}
 
-	/// <summary>The way to where Darkest Dance is baited: next to the safe side, where the explosions are over.</summary>
+	// The way to where Darkest Dance is baited: next to the safe side, where the explosions are over.
 	private static float DanceSide(float safe, bool clockwise) => safe + (clockwise ? -45f : 45f);
 
 	private static string DanceWords(bool baits) => baits ? "Tankbuster: far out" : "Stay in the middle";
-
-	#endregion
 
 	private static StratScene ApocalypseScene(bool na, FruApocalypse strat, Random random)
 	{
@@ -296,9 +265,7 @@ internal static partial class FruStrats
 		var waters = random.Shuffled("Water, 10s", "Water, 10s", "Water, 29s", "Water, 29s", "Water, 38s", "Water, 38s", "No water", "No water");
 		var has = new Dictionary<PartyPosition, string>();
 		for (var i = 0; i < 8; i++)
-		{
 			has[Everyone[i]] = waters[i];
-		}
 
 		var places = WaterPlaces(byGroup, p => has[p]);
 		var swaps = new HashSet<PartyPosition>(Array.FindAll(Everyone, p => places[p].Left != northwest.Contains(p)));
@@ -312,9 +279,7 @@ internal static partial class FruStrats
 				step.Has[p] = Has(p);
 				var seconds = has[p] == "No water" ? 0 : int.Parse(has[p][7..9], CultureInfo.InvariantCulture);
 				if (seconds > past)
-				{
 					step.Give(p, 2461, seconds - past);
-				}
 			}
 
 			return step.WaterSeconds();
@@ -335,16 +300,12 @@ internal static partial class FruStrats
 		void Blasts(List<StratMark> m, int wave, StratWhen when = StratWhen.Always)
 		{
 			foreach (var place in blasts[wave])
-			{
 				m.Add(Ring(0xFF0000, Blast(place), 9f) with { Fill = Filled, When = when });
-			}
 
 			foreach (var place in wave < 5 ? blasts[wave + 1] : [])
 			{
 				if (!blasts[wave].Contains(place))
-				{
 					m.Add(Ring(0xFFFD00, Blast(place), 9f) with { Fill = 0.25f, When = when });
-				}
 			}
 		}
 
@@ -357,16 +318,12 @@ internal static partial class FruStrats
 		void SpreadSpots(PartyPosition me, List<StratMark> m)
 		{
 			for (var slot = 0; slot < 4; slot++)
-			{
 				m.Add(Band(0x00FF21, SpreadSpot(slot, SpreadSide(me), clockwise), 0.5f, 0.7f) with { Fill = 1f, Thick = 1f });
-			}
 		}
 
 		var first = new StratStep("First stacks");
 		foreach (var p in Everyone)
-		{
 			first.Spots[p] = WaterStack(na, Left(p));
-		}
 
 		first.Guide("First stacks", p => WaterWords(places[p].Left, swaps.Contains(p)));
 		first.Shapes.Add(Marker(StratTone.Boss, Center, "Gaia"));
@@ -382,9 +339,7 @@ internal static partial class FruStrats
 		// Gaia jumps at a random player: everyone apart on their own side. Who swapped takes the other one's spot.
 		var taker = new StratStep("Spirit Taker", p => TakerSpot(na, places[p])).Guide("Spirit Taker", "Spread");
 		foreach (var p in Everyone)
-		{
 			taker.AddOn(StratTone.Spread, p, 5f);
-		}
 
 		Waters(taker, 13).Draw(Marker(StratTone.Boss, Center, "Gaia")).Script(Apocalypse, (me, m) =>
 		{
@@ -398,30 +353,20 @@ internal static partial class FruStrats
 
 		// The script's circles before the second stacks are for a whole side, so four players would stand in one: hidden.
 		foreach (var step in (StratStep[])[first, taker, spread])
-		{
 			_ = step.Aside(Apocalypse).Hidden(Apocalypse);
-		}
 
 		foreach (var p in Everyone)
-		{
 			spread.AddOn(StratTone.Spread, p, 6f);
-		}
 
 		foreach (var place in blasts[1])
-		{
 			spread.Shapes.Add(Circle(StratTone.Danger, Blast(place), 9f));
-		}
 
 		var second = new StratStep("Second stacks");
 		foreach (var p in Everyone)
-		{
 			second.Spots[p] = At(Left(p) ? leftSafe : leftSafe + 180f, 4f);
-		}
 
 		foreach (var place in blasts[4])
-		{
 			second.Shapes.Add(Circle(StratTone.Danger, Blast(place), 9f));
-		}
 
 		second.Shapes.Add(Circle(StratTone.Stack, At(leftSafe, 4f), 6f));
 		second.Shapes.Add(Circle(StratTone.Stack, At(leftSafe + 180f, 4f), 6f));
@@ -447,9 +392,7 @@ internal static partial class FruStrats
 		dance.Script(Apocalypse, (_, m) => Blasts(m, 5, StratWhen.Before));
 		var last = new StratStep("Knockback and last stacks");
 		foreach (var p in Everyone)
-		{
 			last.Spots[p] = At(gaia + (Left(p) ? -20f : 20f), 8f);
-		}
 
 		last.Shapes.Add(Marker(StratTone.Boss, At(gaia, 12f), "Gaia"));
 		Waters(last, 34).Script(Apocalypse, (me, m) =>
@@ -470,7 +413,7 @@ internal static partial class FruStrats
 			.Case("They start", $"{Compass[(int)(line / 45f)]} and {Compass[(int)(line / 45f) + 4]}");
 	}
 
-	/// <summary>One tank takes it alone in front; everyone else is behind her.</summary>
+	// One tank takes it alone in front; everyone else is behind her.
 	private static Vector2 HaloSpot(PartyPosition p, bool takes) => takes ? new(100f, 92.5f)
 		: Of(p, 97, 104.5f, 97, 104.5f, 97.5f, 107, 99, 105.5f, 100.5f, 104.5f, 103, 104.5f, 102.5f, 107.5f, 104, 106);
 
@@ -478,7 +421,7 @@ internal static partial class FruStrats
 
 	private static StratScene HaloScene(Random _)
 	{
-		var step = new StratStep("Black Halo", static p => HaloSpot(p, p == MT)).Guide("Halo", static p => HaloWords(p == MT)).Rest(static p => p != MT);
+		var step = new StratStep("Black Halo", static p => HaloSpot(p, p == MT)).Guide("Halo", static p => HaloWords(p == MT));
 		step.Hold(static p => p == MT ? "Tankbuster" : null).Draw(Marker(StratTone.Boss, Center, "Gaia"), Fan(StratTone.Danger, Center, 0f, 90f, 20f));
 		return new StratScene("P3 Black Halo", [step]);
 	}

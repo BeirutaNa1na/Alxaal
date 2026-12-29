@@ -3,34 +3,34 @@ using System.Text.RegularExpressions;
 
 namespace Alxaal.Strats;
 
-/// <summary>How many share each of the four Aetheroplasm orbs of P5 Ultimate Annihilation.</summary>
+// How many share each of the four Aetheroplasm orbs of P5 Ultimate Annihilation.
 public enum UwuOrbs : byte
 {
-	/// <summary>Both tanks for the first two, one tank alone for the last two. NA.</summary>
+	// Both tanks for the first two, one tank alone for the last two. NA.
 	TwoTwoOneOne,
 
-	/// <summary>Both tanks and a melee for the first two, one tank alone for the last two. EU.</summary>
+	// Both tanks and a melee for the first two, one tank alone for the last two. EU.
 	ThreeThreeOneOne,
 
-	/// <summary>Both tanks for all four.</summary>
+	// Both tanks for all four.
 	TwoEach,
 }
 
-/// <summary>Where the party goes for P5 Aetheric Boom, looking at the map. The tanks take the other side.</summary>
+// Where the party goes for P5 Aetheric Boom, looking at the map. The tanks take the other side.
 public enum UwuBoom : byte
 {
 	Right,
 	Left,
 }
 
-/// <summary>The strats an Ultima Weapon party runs, as picked in the Strats window. Saved with the settings.</summary>
+// The strats an Ultima Weapon party runs, as picked in the Strats window. Saved with the settings.
 public sealed class UwuStratPicks : StratPicks
 {
 	public UwuOrbs Orbs { get; set; } = UwuOrbs.ThreeThreeOneOne;
 
 	public UwuBoom Boom { get; set; } = UwuBoom.Right;
 
-	/// <summary>What PF runs in a region when it says nothing else.</summary>
+	// What PF runs in a region when it says nothing else.
 	public static UwuStratPicks For(StratRegion region) => region == StratRegion.NA
 		? new() { Region = region, Orbs = UwuOrbs.TwoTwoOneOne }
 		: new() { Region = region };
@@ -39,18 +39,15 @@ public sealed class UwuStratPicks : StratPicks
 		&& Region == uwu.Region && Orbs == uwu.Orbs && Boom == uwu.Boom;
 }
 
-/// <summary>
-/// The Weapon's Refrain (Ultimate) strats per region and Party Finder text. Both regions run the same ones, from NAUR's guide
-/// (naurffxiv.com/ultimate/uwu), except for who shares the Annihilation orbs: that is from 24 kills on FFLogs, 12 per region,
-/// December 2026. Splatoon has nothing to set for this fight, only layouts and a script that work as they are.
-/// </summary>
+// The Weapon's Refrain (Ultimate) strats per region and Party Finder text. Both regions run the same ones, from NAUR's guide (naurffxiv.com/ultimate/uwu), except for who shares the Annihilation orbs:
+// that is from 24 kills on FFLogs, 12 per region, December 2026. Splatoon has nothing to set for this fight, only layouts and a script that work as they are.
 internal static partial class UwuStrats
 {
 	public const uint Territory = 777;
 
 	private const string Scripts = "SplatoonScriptsOfficial.Duties.Stormblood@";
 
-	#region Party Finder text
+	// --- Party Finder text
 
 	// A mit sheet's name says nothing about the strats.
 	[GeneratedRegex(@"\bnaur\b(?!\s*mit)", RegexOptions.IgnoreCase)]
@@ -74,9 +71,8 @@ internal static partial class UwuStrats
 	[GeneratedRegex(@"party\s*(?:goes\s*)?left|left\s*party|tanks?\s*right|boom\s*left", RegexOptions.IgnoreCase)]
 	private static partial Regex LeftText();
 
-	/// <summary>The strats a Party Finder text names. What it leaves out is what its region usually runs.</summary>
-	/// <param name="home">The region to go by when the text doesn't tell.</param>
-	/// <param name="found">The words it went by, for the player to check; empty when it names no strat.</param>
+	// The strats a Party Finder text names. What it leaves out is what its region usually runs. home: The region to go by when the text doesn't tell. found: The words it went by, for the player to
+	// check; empty when it names no strat.
 	public static UwuStratPicks Read(string text, StratRegion home, out List<string> found)
 	{
 		found = [];
@@ -84,9 +80,7 @@ internal static partial class UwuStrats
 		var lpdu = LpduText().IsMatch(text);
 		var picks = UwuStratPicks.For(naur ? StratRegion.NA : lpdu ? StratRegion.EU : home);
 		if (naur || lpdu)
-		{
 			found.Add(naur ? "NAUR (NA)" : "LPDU (EU)");
-		}
 
 		UwuOrbs? orbs = TwoTwoOneOneText().IsMatch(text) ? UwuOrbs.TwoTwoOneOne
 			: ThreeThreeOneOneText().IsMatch(text) ? UwuOrbs.ThreeThreeOneOne
@@ -112,8 +106,6 @@ internal static partial class UwuStrats
 		return picks;
 	}
 
-	#endregion
-
 	public static string OrbNames(UwuOrbs orbs) => orbs switch
 	{
 		UwuOrbs.TwoTwoOneOne => "2-2-1-1",
@@ -121,7 +113,7 @@ internal static partial class UwuStrats
 		_ => "2-2-2-2",
 	};
 
-	/// <summary>Who goes where, a line per mechanic.</summary>
+	// Who goes where, a line per mechanic.
 	public static string Lineups(UwuStratPicks picks) =>
 		"P1 Thermal Low: off tank first, then the two melee" +
 		"\nP1 sisters: main tank the first one clockwise from north, off tank the first one counterclockwise" +

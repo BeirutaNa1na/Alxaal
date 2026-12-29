@@ -243,7 +243,7 @@ internal static class Fights
 				new("P7 Akh Morn",
 				[
 					new("6/1/1", Tooltip: "3/3/2 for the first one. After it, six in one tower and a tank in each of the others. Usual in NA."),
-					new("3/3/2", Tooltip: "Light parties left and right and the tanks behind him, every time. Usual in EU."),
+					new("3/3/2", Tooltip: "Light parties left and right and the tanks behind Thordan, every time. Usual in EU."),
 				], static p => (int)p.AkhMorn, static (p, i) => p.AkhMorn = (DsrAkhMorn)i),
 			],
 		},
@@ -287,10 +287,12 @@ internal static class Fights
 			Name = "The Weapon's Refrain",
 			Territory = UwuStrats.Territory,
 			Regions = [NaurNA, new("as NAUR", Tooltip: "The same strats as NA, except for the P5 orbs.")],
+			ByTeam = true,
 			Get = static c => c.Uwu,
 			Save = static (c, p) => c.Uwu = p,
 			Usual = UwuStratPicks.For,
 			Play = UwuStrats.Mechanics,
+			Follow = UwuStrats.Live,
 			Options =
 			[
 				new("P5 Orbs",
@@ -310,11 +312,13 @@ internal static class Fights
 		{
 			Name = "The Unending Coil of Bahamut",
 			Territory = UcobStrats.Territory,
-			Regions = [NaurNA, new("Elemental", Tooltip: "The Elemental markers: what the European Party Finder runs.")],
+			Regions = [NaurNA, new("Elemental", Tooltip: "The Elemental markers: what the European Party Finder runs. In AsuMech, pick Tuufless (Elemental).")],
+			ByTeam = true,
 			Get = static c => c.Ucob,
 			Save = static (c, p) => c.Ucob = p,
 			Usual = UcobStratPicks.For,
 			Play = UcobStrats.Mechanics,
+			Follow = UcobStrats.Live,
 		},
 	];
 

@@ -62,12 +62,11 @@ internal static partial class TopStrats
 
 	private static string FirewallWords(bool west) => west ? "On Omega-M" : "On Omega-F";
 
-	// Legs: safe in front of and behind her. Staff: a cross. Sword: away from him; shield: close to him. Female: where she stands,
-	// he is opposite.
+	// Legs: safe in front of and behind her. Staff: a cross. Sword: away from him; shield: close to him. Female: where she stands, he is opposite.
 	private static Vector2 CloneSafe(float female, bool sword, bool staff) =>
 		staff ? At(female + 225f, sword ? 17f : 10f) : sword ? At(female, 7f) : At(female + 180f, 7f);
 
-	/// <summary>A sign's spot on the arena. Eye: where the Optical Unit is.</summary>
+	// A sign's spot on the arena. Eye: where the Optical Unit is.
 	private static Vector2 SignSpot(bool na, bool far, bool left, int shape, float eye)
 	{
 		var (x, y) = SynergySpot(na, far, left, shape);
@@ -77,7 +76,7 @@ internal static partial class TopStrats
 	// The knockback as seen with Omega-F in the north: to the west, or to the south (close tethers) and east (far ones).
 	private static Vector2 PushStart(bool left, bool far, float north) => Turn(left ? Off(-2.5f, 0f) : far ? Off(2.5f, 0f) : Off(0f, 2.5f), north);
 
-	/// <summary>13 yalms on from there.</summary>
+	// 13 yalms on from there.
 	private static Vector2 PushThrow(bool left, bool far, float north) => Push(Center, PushStart(left, far, north), 13f);
 
 	private static Vector2 PushEnd(bool left, bool far, float north) => Turn(left ? Off(far ? -19f : -15.5f, 0f) : far ? Off(19f, 0f) : Off(0f, 15.5f), north);
@@ -108,9 +107,7 @@ internal static partial class TopStrats
 		{
 			step.Hold(p => $"{Shapes[Shape(p)]}, {(far ? "far" : "close")} tether");
 			foreach (var p in Everyone)
-			{
 				step.Give(p, far ? RemoteGlitch : MidGlitch, seconds);
-			}
 
 			for (var i = 0; i < Shapes.Length; i++)
 			{
@@ -118,9 +115,7 @@ internal static partial class TopStrats
 				step.Layout($"P2 - Playstation Partner {Signs[i]}", (me, m) =>
 				{
 					if (Shape(me) == shape)
-					{
 						m.Add(Words(Partner(me), Signs[shape], SignInks[shape], 3f).Led() with { Thick = 4f, Dim = 0f });
-					}
 				});
 			}
 
@@ -153,9 +148,7 @@ internal static partial class TopStrats
 		else
 		{
 			foreach (var side in (float[])[90f, -90f])
-			{
 				clones.Draw(Line(StratTone.Danger, At(axis, 30f) + (At(axis + side, 16f) - Center), At(axis + 180f, 30f) + (At(axis + side, 16f) - Center), 12f));
-			}
 		}
 
 		clones.Draw(Marker(StratTone.Boss, male, "M"), Marker(StratTone.Boss, female, "F"));
@@ -170,17 +163,13 @@ internal static partial class TopStrats
 			else
 			{
 				foreach (var side in (float[])[90f, -90f])
-				{
 					m.Add(Strip(0xFF0000, At(axis, 50f) + (At(axis + side, 16f) - Center), At(axis + 180f, 30f) + (At(axis + side, 16f) - Center), 12f, 0.39f));
-				}
 			}
 		});
 		clones.Layout("P2 - Playstation Extender", (_, m) =>
 		{
 			foreach (var p in Everyone)
-			{
 				m.Add(Words(p, Signs[Shape(p)], SignInks[Shape(p)], 3f) with { Dim = 0f });
-			}
 		});
 
 		// Its spots for the signs are up already, where the sword or the staff hits.
@@ -190,9 +179,7 @@ internal static partial class TopStrats
 		Debuffs(spread, 13);
 		spread.Draw(Line(StratTone.Danger, At(eye, 21f), At(eye + 180f, 21f), 8f), Marker(StratTone.Boss, At(eye, 21f), "Eye"));
 		foreach (var p in Everyone)
-		{
 			spread.AddOn(StratTone.Spread, p, 7f);
-		}
 
 		spread.Script(Scripts + "Party_Synergy", ScriptSpots);
 		spread.Layout("P2 - Optmized Fire III", (me, m) => m.Add(Ring(0xE1FF00, me, 7f) with { Fill = 0.27f }));
@@ -212,9 +199,7 @@ internal static partial class TopStrats
 
 		var blades = new List<StratShape> { Circle(StratTone.Danger, At(north, 13f), 10f) };
 		foreach (var turn in (float[])[45f, 135f, 225f, 315f])
-		{
 			blades.Add(Circle(StratTone.Danger, At(north + turn, 13f), 10f));
-		}
 
 		var push = new StratStep(swap ? $"{stacks[na ? 0 : 1]} and {Partner(swapper)} swap, then the knockback" : "No swap, then the knockback", p => PushStart(GoesLeft(p), far, north))
 			.Guide("Knockback", p => PushWords(Swaps(p), GoesLeft(p)))
@@ -227,25 +212,19 @@ internal static partial class TopStrats
 			Debuffs(step, step == push ? 6 : 2);
 			step.Draw(Marker(StratTone.Boss, At(north, 13f), "F"));
 			foreach (var turn in (float[])[45f, 135f, 225f, 315f])
-			{
 				step.Draw(Marker(StratTone.Boss, At(north + turn, 13f), "M"));
-			}
 
 			foreach (var p in stacks)
 			{
 				step.Has[p] = $"Stack, {step.Has[p]}";
 				if (step == end)
-				{
 					step.AddOn(StratTone.Stack, p, 6f);
-				}
 			}
 
 			step.Script(Scripts + "Party_Synergy", (me, m) =>
 			{
 				if (Swaps(me))
-				{
 					m.Add(Banner(($"Stack swap position!\n\n  {swapper} \n  {Partner(swapper)}\n Go {(GoesLeft(me) ? "Left" : "Right")}", 0xFF0000)));
-				}
 
 				var male = At(north, 13f);
 				var left = Ring(0xFB00FF, Facing(male, north + 180f, 2.5f, 13f), 1f, "Left") with { Ink = 0xFB00FF, Thick = 5f, Fill = 0.39f, Dim = 1f };
@@ -262,9 +241,7 @@ internal static partial class TopStrats
 			step.Layout("P2 - Omega-M aoe", (_, m) =>
 			{
 				foreach (var turn in (float[])[45f, 135f, 225f, 315f])
-				{
 					m.Add(Ring(0xFF9400, At(north + turn, 13f), 10f) with { Fill = 0.31f, Thick = 5f });
-				}
 
 				m.Add(Ring(0xFF0000, At(north, 13f), 10f, "NORTH") with { Fill = 0.39f, Thick = 5f, Ink = 0xFF0000, Size = 3f, Dim = 1f });
 			});
@@ -286,7 +263,7 @@ internal static partial class TopStrats
 	// Clockwise of the clone at the wall, so that its cone goes past the middle.
 	private static Vector2 BladeSpot(float clone) => At(clone + 27f, 19f);
 
-	/// <summary>The same, and a little to the side when the baited line would go through there.</summary>
+	// The same, and a little to the side when the baited line would go through there.
 	private static Vector2 BladeSpot(float clone, Vector2 archer, float line) => Nearest(BladeSpot(clone), at => OutOfLine(at, archer, line), 19.5f);
 
 	private static bool OutOfLine(Vector2 at, Vector2 archer, float line)
@@ -295,14 +272,14 @@ internal static partial class TopStrats
 		return MathF.Abs((away.X * along.Y) - (away.Y * along.X)) >= 5.6f;
 	}
 
-	/// <summary>Out of the baited line, as close to the middle as it gets, and out of the two cones.</summary>
+	// Out of the baited line, as close to the middle as it gets, and out of the two cones.
 	private static Vector2 ArrowDodge(Vector2 archer, float line, float clone) =>
 		Nearest(Center, at => OutOfLine(at, archer, line) && OutOfCone(at, clone) && OutOfCone(at, clone + 180f), 17f);
 
 	private static bool OutOfCone(Vector2 at, float clone) =>
 		MathF.Abs(Apart(Bearing(At(clone, 22f), at), Bearing(At(clone, 22f), BladeSpot(clone)))) >= 46.5f;
 
-	/// <summary>Beyond Defense. Hit: null before it, then whether it hit you (as a tank).</summary>
+	// Beyond Defense. Hit: null before it, then whether it hit you (as a tank).
 	// Tank: the main tank's clone of the step before. Each tank takes the side their own one was on.
 	private static Vector2 ShieldSpot(PartyPosition p, float shield, float tank, bool? hit)
 	{
@@ -360,9 +337,7 @@ internal static partial class TopStrats
 			step.Script(Scripts + "Limitless_Synergy", (_, m) =>
 			{
 				foreach (var (from, p) in ((float, PartyPosition)[])[(ends.MT, mt), (ends.OT, ot)])
-				{
 					m.Add(Wedge(0xFF8000, At(from, 22f), Bearing(At(from, 22f), step.Spots[p]), 90f, 40f, 0.5f) with { Thick = 5f });
-				}
 			});
 		}
 

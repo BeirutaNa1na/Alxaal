@@ -9,17 +9,13 @@ namespace Alxaal.Strats;
 // P4.
 internal static partial class FruStrats
 {
-	#region Darklit's Spirit Taker and tank baits
+	// --- Darklit's Spirit Taker and tank baits
 
-	/// <summary>Where you are in Darklit Dragonsong: in a tower or at a cone, which half, and which of the two there.</summary>
-	/// <param name="Out">Of the two cones on a side, the one that goes far out for Spirit Taker.</param>
+	// Where you are in Darklit Dragonsong: in a tower or at a cone, which half, and which of the two there. Out: Of the two cones on a side, the one that goes far out for Spirit Taker.
 	private readonly record struct DarklitPlace(bool Tower, bool North, bool West, bool Out);
 
-	/// <summary>
-	/// Who goes where, from the chains: EU has healers and tanks left and DPS right, NA supports north and DPS south. Two linked players never
-	/// share a tower, and the two waters end up in different halves: the one without a chain changes places with whoever is across.
-	/// </summary>
-	/// <param name="practice">AsuMech's EU party sorts two free DPS of a kind the other way round.</param>
+	// Who goes where, from the chains: EU has healers and tanks left and DPS right, NA supports north and DPS south. Two linked players never share a tower, and the two waters end up in different
+	// halves: the one without a chain changes places with whoever is across. practice: AsuMech's EU party sorts two free DPS of a kind the other way round.
 	private static Dictionary<PartyPosition, DarklitPlace> DarklitPlaces(bool na, bool practice, Predicate<PartyPosition> chained,
 		Func<PartyPosition, PartyPosition, bool> linked, Predicate<PartyPosition> water)
 	{
@@ -31,9 +27,7 @@ internal static partial class FruStrats
 		var restTwo = (na && !chained(R1) && !chained(R2) ? [R2, R1, M1, M2] : !na && practice ? [R2, R1, M2, M1] : damage).FindAll(p => !chained(p));
 		var places = new Dictionary<PartyPosition, DarklitPlace>();
 		if (one.Count != 2 || two.Count != 2)
-		{
 			return places;
-		}
 
 		var sameRole = linked(one[0], one[1]);
 		var box = sameRole && linked(one[0], two[0]);
@@ -41,9 +35,7 @@ internal static partial class FruStrats
 		// The healer's partner in the north: the one without a link to them.
 		var partner = box ? two[1] : sameRole ? two[0] : one[1];
 		if (na && !sameRole)
-		{
 			partner = one[1];
-		}
 
 		places[one[0]] = new(true, true, true, false);
 		places[partner] = new(true, true, false, false);
@@ -84,52 +76,44 @@ internal static partial class FruStrats
 
 	private static string DarklitWords(DarklitPlace mine) => mine.Tower ? "Take the tower" : "Bait the cone";
 
-	/// <summary>Both water stacks on the half that isn't hit, everyone in their own half.</summary>
-	/// <param name="side">1 in the east, -1 in the west.</param>
+	// Both water stacks on the half that isn't hit, everyone in their own half. side: 1 in the east, -1 in the west.
 	private static Vector2 WaterSpot(bool north, float side) => new(100f + (side * 5f), north ? 95f : 108f);
 
-	/// <summary>Where AsuMech's party spreads for Spirit Taker: the towers' four at the corners, the others in a row through the middle.</summary>
+	// Where AsuMech's party spreads for Spirit Taker: the towers' four at the corners, the others in a row through the middle.
 	private static Vector2 PracticePathSpot(bool na, PartyPosition p, Dictionary<PartyPosition, DarklitPlace> places)
 	{
 		var mine = places[p];
 		if (mine.Tower)
-		{
 			return new(mine.West ? 92.7f : 107.3f, mine.North ? 91.9f : 108.1f);
-		}
 
 		if (na)
-		{
 			return new(mine.West ? IsSupport(p) ? 83.9f : 91.9f : IsSupport(p) ? 108.1f : 100f, 100f);
-		}
 
 		var first = Array.Find([M1, M2, R1, R2], o => places.TryGetValue(o, out var at) && !at.Tower);
 		return new(IsHealer(p) ? 83.9f : IsTank(p) ? 91.9f : p == first ? 100f : 108.1f, 100f);
 	}
 
-	/// <summary>Out of the towers: everyone stays on their side.</summary>
+	// Out of the towers: everyone stays on their side.
 	private static Vector2 PathSpot(bool north, bool west) => new(west ? 94.5f : 105.5f, north ? 93.5f : 109.3f);
 
-	/// <summary>Those who baited a cone, in the row through the middle.</summary>
+	// Those who baited a cone, in the row through the middle.
 	private static Vector2 ConeSpot(bool na, bool west, bool far) => na
 		? far ? west ? new(86.5f, 99.5f) : new(109.5f, 99.8f) : west ? new(94f, 101.5f) : new(101.5f, 101f)
 		: far ? west ? new(87.3f, 98.7f) : new(112f, 99f) : west ? new(96.5f, 101f) : new(103.3f, 101f);
 
-	/// <summary>Who of the two on a side goes far out: EU healers and ranged players, NA the supports. Both or neither: the northern one.</summary>
+	// Who of the two on a side goes far out: EU healers and ranged players, NA the supports. Both or neither: the northern one.
 	private static bool GoesOut(bool na, PartyPosition p, PartyPosition other, bool north)
 	{
 		bool Far(PartyPosition o) => na ? IsSupport(o) : !IsTank(o) && !IsMelee(o);
 		return Far(p) != Far(other) ? Far(p) : north;
 	}
 
-	/// <summary>Not into the middle before the first jump: the chains between the halves last until then, and break when they get short.</summary>
-	/// <param name="side">1 when the baits are in the east, -1 in the west.</param>
+	// Not into the middle before the first jump: the chains between the halves last until then, and break when they get short. side: 1 when the baits are in the east, -1 in the west.
 	private static Vector2 SomberSpot(bool baits, bool second, float side, bool north) => baits
 		? new(100f + (side * (second ? 13.5f : 17f)), second ? 102.5f : 101.5f)
 		: second ? new(100f + (side * 1.5f), north ? 97.5f : 104f) : WaterSpot(north, side);
 
-	private static string SomberWords(bool baits, bool second) => !baits ? second ? "Into the middle" : "Stay here" : second ? "Stay close to her" : "Tankbuster: far out";
-
-	#endregion
+	private static string SomberWords(bool baits, bool second) => !baits ? second ? "Into the middle" : "Stay here" : second ? "Stay close to Gaia" : "Tankbuster: far out";
 
 	private static StratScene DarklitScene(bool na, Random random)
 	{
@@ -159,9 +143,7 @@ internal static partial class FruStrats
 				step.Spots[p] = spot(p);
 				step.Has[p] = (loop.Contains(p) ? "Tether" : "Bait a cone") + (p == waterTether || p == waterFree ? ", water" : string.Empty);
 				if (water > 0 && (p == waterTether || p == waterFree))
-				{
 					step.Give(p, 2461, water);
-				}
 			}
 
 			return step.WaterSeconds();
@@ -171,14 +153,10 @@ internal static partial class FruStrats
 		towers.Shapes.Add(Circle(StratTone.Tower, new Vector2(100f, 92f), 4f));
 		towers.Shapes.Add(Circle(StratTone.Tower, new Vector2(100f, 108f), 4f));
 		for (var i = 0; i < 4; i++)
-		{
 			towers.Shapes.Add(Line(StratTone.Tether, towers.Spots[loop[i]], towers.Spots[loop[(i + 1) % 4]]));
-		}
 
 		foreach (var p in Array.FindAll(Everyone, p => !places[p].Tower))
-		{
 			towers.Shapes.Add(StratMap.Cone(StratTone.Cone, Center, towers.Spots[p], 60f, 20f));
-		}
 
 		towers.Script(Script, (me, m) =>
 		{
@@ -193,9 +171,7 @@ internal static partial class FruStrats
 		// The two cones on the same side: one goes far out, one stays next to the middle.
 		var spread = Step("Spirit Taker", 5, p => places[p] is { Tower: true } mine ? PathSpot(mine.North, mine.West) : ConeSpot(na, places[p].West, places[p].Out)).Guide("Spirit Taker", "Spread");
 		foreach (var p in Everyone)
-		{
 			spread.AddOn(StratTone.Spread, p, 5f);
-		}
 
 		spread.Script(Script, static (_, m) => m.Add(Words(Center, "<< SPLIT >>", size: 4f)));
 
@@ -225,9 +201,7 @@ internal static partial class FruStrats
 			far.Script(Script, (me, m) =>
 			{
 				if (me == MT)
-				{
 					m.Add(Goal(new Vector2(x > 100f ? 118f : 82f, 100f), 1f));
-				}
 			});
 		}
 
@@ -238,7 +212,7 @@ internal static partial class FruStrats
 			.Case("Hallowed Wings", x > 100f ? "West half hit" : "East half hit");
 	}
 
-	#region Crystallize Time's moves
+	// --- Crystallize Time's moves
 
 	private enum CrystalDebuff : byte
 	{
@@ -250,23 +224,20 @@ internal static partial class FruStrats
 		Holy,
 	}
 
-	/// <summary>
-	/// What you have, which side you're on (1 east, -1 west; only for the reds), and whether the last hourglasses are in the northwest and
-	/// southeast.
-	/// </summary>
+	// What you have, which side you're on (1 east, -1 west; only for the reds), and whether the last hourglasses are in the northwest and southeast.
 	private readonly record struct CrystalPlace(CrystalDebuff Has, int Side, bool Mirrored)
 	{
 		public bool Red => Has is CrystalDebuff.RedIce or CrystalDebuff.RedWind;
 
-		/// <summary>The reds with the last hourglass on the other side of the north: their own goes off before it.</summary>
+		// The reds with the last hourglass on the other side of the north: their own goes off before it.
 		public bool Early => Side < 0 != Mirrored;
 	}
 
 	// From here on the winds go to their heads, which the ices have hit by then.
 	private const float WindsTurn = 110.9f;
 
-	// When things go off on the phase's clock, the same within 0.1s in 60 kills (the waves a little less than half a second earlier, so there
-	// is time to react): the hourglasses, then a strip of 10 yalms at a time from
+	// When things go off on the phase's clock, the same within 0.1s in 60 kills (the waves a little less than half a second earlier, so there is time to react): the hourglasses, then a strip of 10
+	// yalms at a time from
 	// each of the two walls.
 	private const float SecondGlasses = 112.5f;
 	private const float FirstGlasses = 107.4f;
@@ -281,7 +252,7 @@ internal static partial class FruStrats
 	private const float SecondWaveHits = 122.7f;
 	private const float SecondWaveHalf = 124.8f;
 
-	/// <summary>The place in the order of rewinds, facing the wall the waves come from: light party 1 left, 2 right, tanks in front.</summary>
+	// The place in the order of rewinds, facing the wall the waves come from: light party 1 left, 2 right, tanks in front.
 	private static Vector2 ReturnSpot(PartyPosition p, float corner) => Turn((IsTank(p), IsGroup1(p)) switch
 	{
 		(true, true) => new Vector2(88f, 92f),
@@ -290,14 +261,9 @@ internal static partial class FruStrats
 		_ => new Vector2(93.2f, 91.15f),
 	}, corner - 315f);
 
-	/// <summary>
-	/// Where to be in Crystallize Time from the debuffs to the return, as in 60 kills: always out of the next hourglass or wave with time
-	/// to walk. Null: Splatoon's spot is fine.
-	/// </summary>
-	/// <param name="puddle">Where the head left the puddle you cleanse in, once it's there.</param>
-	/// <param name="first">1 when the first wave comes from the east, -1 from the west, 0 when it isn't known yet.</param>
-	/// <param name="second">1 when the second one comes from the south, -1 from the north, 0 when it isn't known yet.</param>
-	/// <param name="busy">Whether you still have the claw (reds: hit a head) or the fang (blues: get a cleanse).</param>
+	// Where to be in Crystallize Time from the debuffs to the return, as in 60 kills: always out of the next hourglass or wave with time to walk. Null: Splatoon's spot is fine. puddle: Where the head
+	// left the puddle you cleanse in, once it's there. first: 1 when the first wave comes from the east, -1 from the west, 0 when it isn't known yet. second: 1 when the second one comes from the
+	// south, -1 from the north, 0 when it isn't known yet. busy: Whether you still have the claw (reds: hit a head) or the fang (blues: get a cleanse).
 	private static StratCue? CrystalMove(CrystalPlace mine, PartyPosition p, float clock, Vector2 you, Vector2? puddle, int first, int second, bool busy)
 	{
 		static StratCue To(float x, float z, string text) => new(new Vector2(100f + x, 100f + z), text);
@@ -308,9 +274,7 @@ internal static partial class FruStrats
 		var ice = mine.Has == CrystalDebuff.RedIce;
 		var wind = mine.Has == CrystalDebuff.RedWind;
 		if (ice && busy && !(mine.Early && clock is >= WindsBlow and < HolyHits))
-		{
 			return To(12.3f * mine.Side, 0f, "Wait: the head comes to you");
-		}
 
 		if (wind && busy)
 		{
@@ -321,14 +285,10 @@ internal static partial class FruStrats
 		}
 
 		if (ice && mine.Early && clock < SecondGlasses)
-		{
 			return To(18.8f * mine.Side, 2.4f, "Out of the hourglass");
-		}
 
 		if (ice && !mine.Early && clock < HolyHits)
-		{
 			return To(12.3f * mine.Side, -12.7f, "Stack");
-		}
 
 		if (!mine.Red && clock < HolyHits)
 		{
@@ -342,9 +302,7 @@ internal static partial class FruStrats
 
 		var half = wind ? 17f : -17f;
 		if (first == 0)
-		{
 			return To(ice ? 5f * mine.Side : 0f, half, wind ? "South" : "North");
-		}
 
 		var cleanses = !mine.Red && busy;
 		var pool = (puddle ?? CrystalPuddle(mine.Has)) - Center;
@@ -352,19 +310,13 @@ internal static partial class FruStrats
 
 		// The two puddles at the far wall go first: the wave gets there last.
 		if (cleanses && pa < -10f && clock < FarPuddles)
-		{
 			return clock < LastGlasses ? To(-4.5f * first, half, "North, wait for the hourglass") : new(Center + pool, "Cleanse now");
-		}
 
 		if (clock < FirstWaveHalf)
-		{
 			return To(-1.2f * first, half, wind ? "South, wait for the wave" : "North, wait for the wave");
-		}
 
 		if (!busy && clock < FirstWaveEnds && (you.X - 100f) * first < -9f)
-		{
 			return To(-7.5f * first, Math.Clamp(you.Y - 100f, -10f, 10f), "Out of the last wave");
-		}
 
 		if (clock < SecondWaveKnown || second == 0)
 		{
@@ -397,9 +349,7 @@ internal static partial class FruStrats
 
 		// From further away the walk takes long enough to start a little before it.
 		if (clock >= SecondWaveHalf - (b < -5f ? 1f : 0f))
-		{
 			return new(ReturnSpot(p, Bearing(Center, Center + new Vector2(first, second))), hurries && clock < SecondWaveHalf + 1f ? Hurry : "Place your return") { Flows = hurries };
-		}
 
 		// Behind the second wave already, or still in front of it: only the strip between is hit next.
 		return a < 0f && b is > -1f and <= 9f ? Wave(a, -1.8f, "Out of the next wave")
@@ -407,7 +357,7 @@ internal static partial class FruStrats
 			: Wave(3.5f, -1.2f, "Wait for the wave");
 	}
 
-	/// <summary>Eruption west, blizzard southwest, water southeast, holy east.</summary>
+	// Eruption west, blizzard southwest, water southeast, holy east.
 	private static Vector2 CrystalPuddle(CrystalDebuff has) => has switch
 	{
 		CrystalDebuff.Eruption => new(87.5f, 98f),
@@ -415,8 +365,6 @@ internal static partial class FruStrats
 		CrystalDebuff.Water => new(107.5f, 110f),
 		_ => new(112.5f, 98f),
 	};
-
-	#endregion
 
 	private static StratScene CrystallizeScene(Random random)
 	{
@@ -461,24 +409,16 @@ internal static partial class FruStrats
 				void Left(uint status, int seconds)
 				{
 					if (seconds > past)
-					{
 						step.Give(p, status, seconds - past);
-					}
 				}
 
 				Left(IsBlue(p) ? 3264u : 3263u, IsIce(p) ? 14 : IsWind(p) ? 19 : p == eruption ? 27 : 40);
 				if (p == water)
-				{
 					Left(2461, 12);
-				}
 				else if (p == holy)
-				{
 					Left(2454, 17);
-				}
 				else
-				{
 					Left(IsWind(p) ? 2463u : p == eruption ? 2460u : 2462u, 14);
-				}
 
 				Left(4208, 33);
 			}
@@ -493,9 +433,7 @@ internal static partial class FruStrats
 		void Glasses(StratStep step, Vector2[] at)
 		{
 			foreach (var glass in at)
-			{
 				step.Draw(Circle(StratTone.Danger, glass, 12f));
-			}
 		}
 
 		// The layouts show them earlier than they go off.
@@ -519,14 +457,10 @@ internal static partial class FruStrats
 		void RedHints(StratStep step, StratWhen when) => step.Layout("P4 Red debuffs hint", (_, m) =>
 		{
 			foreach (var p in wind)
-			{
 				m.Add(Words(p, "Wind (SOUTHwest/east)", 0x0AFF00) with { Paper = 0xBF0000, Dim = 0.62f, When = when });
-			}
 
 			foreach (var p in ice)
-			{
 				m.Add(Words(p, "Ice (west/east)", 0x00FFF9) with { Paper = 0xB60000, Dim = 0.62f, When = when });
-			}
 		});
 
 		// The heads leave a puddle where they're hit.
@@ -574,16 +508,12 @@ internal static partial class FruStrats
 		RedHints(hit, StratWhen.Always);
 		hit.AddOn(StratTone.Spread, eruption, 6f);
 		foreach (var p in wind)
-		{
 			hit.Draw(Circle(StratTone.Tether, hit.Spots[p], 2f, "Wind") with { On = p });
-		}
 
 		hit.Script(Script, (me, m) =>
 		{
 			if (!IsBlue(me))
-			{
 				return;
-			}
 
 			m.Add(Goal(hit.Spots[me], 0.5f));
 			Explosions(me, m, StratWhen.Always);
@@ -614,9 +544,7 @@ internal static partial class FruStrats
 		middle.Script(Script, (me, m) =>
 		{
 			if (IsBlue(me))
-			{
 				m.Add(Goal(middle.Spots[me], 1f));
-			}
 		});
 
 		var pop = Timed("Winds take their heads", "Gather", 18, 114.4f);
@@ -646,9 +574,7 @@ internal static partial class FruStrats
 
 		var rewind = new StratStep("Return", p => ReturnSpot(p, corner)).Guide("Return", "Place your return").Hidden(Script);
 		foreach (var p in Everyone)
-		{
 			rewind.Give(p, 4208, 3);
-		}
 
 		rewind.Hold(p => has[p]).Draw(Arrow(StratTone.Ice, At(secondWall, 20f), At(secondWall, 8f)));
 		Wave(rewind, secondWall, 20f, StratWhen.Before);
@@ -668,10 +594,7 @@ internal static partial class FruStrats
 			.Case("Waves meet in the", Compass[(int)(corner / 45f)]);
 	}
 
-	/// <summary>
-	/// Spirit Taker after Crystallize Time, before everyone is sent back: apart, between the corner you placed your return in and the
-	/// middle.
-	/// </summary>
+	// Spirit Taker after Crystallize Time, before everyone is sent back: apart, between the corner you placed your return in and the middle.
 	private static Vector2 LastTakerSpot(PartyPosition p, float corner)
 	{
 		var spot = Of(p, 17, -4.2f, 17, 4.2f, 9.5f, -4.5f, 9.5f, 4.5f, -2, -6.5f, -2, 6.5f, 2, -14, 2, 14);
@@ -679,7 +602,7 @@ internal static partial class FruStrats
 		return Center + (way * spot.X) + (new Vector2(-way.Y, way.X) * spot.Y);
 	}
 
-	/// <summary>Where AsuMech's EU party spreads then: the tanks at the wall, the healers stay, the DPS towards the middle.</summary>
+	// Where AsuMech's EU party spreads then: the tanks at the wall, the healers stay, the DPS towards the middle.
 	private static Vector2 PracticeLastTaker(PartyPosition p, float corner)
 	{
 		var healers = corner is > 0f and < 90f ? new Vector4(-7f, 9.9f, -11.5f, 5f) : new Vector4(-5f, 11.5f, -9.9f, 7f);
@@ -687,11 +610,8 @@ internal static partial class FruStrats
 		return Turn(Center + spot, corner - 225f);
 	}
 
-	/// <summary>
-	/// Akh Rhai lands on everyone and keeps hitting there. EU: together left of Shiva, MT with her on the right, then into the middle.
-	/// NA: in the middle, then out in pairs.
-	/// </summary>
-	/// <param name="shiva">The way to her, clockwise from north.</param>
+	// Akh Rhai lands on everyone and keeps hitting there. EU: together left of Shiva, MT with her on the right, then into the middle. NA: in the middle, then out in pairs. shiva: The way to her,
+	// clockwise from north.
 	private static Vector2 RhaiSpot(bool na, PartyPosition p, bool moves, float shiva) => na
 		? moves ? Center + Of(p, 4.3f, -7f, 7f, -4.3f, -7f, -4.3f, -4.3f, -7f, 4.3f, 7f, 7f, 4.3f, -7f, 4.3f, -4.3f, 7f) : Center
 		: moves ? Center : At(shiva + (p == MT ? 45f : -45f), 9.8f);
@@ -706,9 +626,7 @@ internal static partial class FruStrats
 			var step = new StratStep(moves ? "Akh Rhai: keep out" : "Akh Rhai: bait", p => RhaiSpot(na, p, moves, shiva)).Guide(moves ? "Move" : "Bait", RhaiWords(na, moves));
 			step.Draw(Marker(StratTone.Boss, moves ? Center : At(shiva, 10f), "Shiva"), Circle(StratTone.Danger, RhaiSpot(na, H1, false, shiva), 4f));
 			if (!na)
-			{
 				step.Draw(Circle(StratTone.Danger, RhaiSpot(na, MT, false, shiva), 4f));
-			}
 
 			return step;
 		}
@@ -716,7 +634,7 @@ internal static partial class FruStrats
 		return new StratScene("P4 Akh Rhai", [Step(false), Step(true)]).Case("Shiva is in the", shiva == 0f ? "North" : "South");
 	}
 
-	/// <summary>One tank takes a stack alone in the south, the OT first and the MT after Crystallize Time.</summary>
+	// One tank takes a stack alone in the south, the OT first and the MT after Crystallize Time.
 	private static Vector2 MornSpot(bool alone) => new(100f, alone ? 107.5f : 100f);
 
 	private static string MornWords(bool alone) => alone ? "Akh Morn: you alone" : "Stack";

@@ -4,42 +4,42 @@ using Alxaal.Strats;
 
 namespace Alxaal.Strats;
 
-/// <summary>How a party does P2 Forsaken: the first tower, and who moves when two stacks land on one side.</summary>
+// How a party does P2 Forsaken: the first tower, and who moves when two stacks land on one side.
 public enum DmuTowers : byte
 {
-	/// <summary>Support stack left, DPS stack right (NA Kefkabin, EU LPDU).</summary>
+	// Support stack left, DPS stack right (NA Kefkabin, EU LPDU).
 	Fixed,
 
-	/// <summary>NA only: as Fixed, with the south players swapping sides.</summary>
+	// NA only: as Fixed, with the south players swapping sides.
 	SouthAdjust,
 
-	/// <summary>EU only: whoever has the stack goes with their partner on the first tower.</summary>
+	// EU only: whoever has the stack goes with their partner on the first tower.
 	Buddy,
 }
 
-/// <summary>Who takes which side in P3 Stomp-a-Mole, looking at Kefka. Supports and DPS always start apart.</summary>
+// Who takes which side in P3 Stomp-a-Mole, looking at Kefka. Supports and DPS always start apart.
 public enum DmuStomps : byte
 {
-	/// <summary>Light party 1 left, light party 2 right (NA, EU G1 / G2).</summary>
+	// Light party 1 left, light party 2 right (NA, EU G1 / G2).
 	ByGroup,
 
-	/// <summary>Tanks and melee left, healers and ranged right (EU LPDU).</summary>
+	// Tanks and melee left, healers and ranged right (EU LPDU).
 	ByRole,
 }
 
 public enum DmuBlackHole : byte
 {
-	/// <summary>D > S > A, "Old BH": what PF runs in both regions.</summary>
+	// D > S > A, "Old BH": what PF runs in both regions.
 	Old,
 
-	/// <summary>D > S > A with double tethers.</summary>
+	// D > S > A with double tethers.
 	DoubleTether,
 
-	/// <summary>S > D > A.</summary>
+	// S > D > A.
 	SupportsFirst,
 }
 
-/// <summary>The strats a Dancing Mad party runs, as picked in the Strats window. Saved with the settings.</summary>
+// The strats a Dancing Mad party runs, as picked in the Strats window. Saved with the settings.
 public sealed class DmuStratPicks : StratPicks
 {
 	public DmuTowers Towers { get; set; }
@@ -48,7 +48,7 @@ public sealed class DmuStratPicks : StratPicks
 
 	public DmuBlackHole BlackHole { get; set; }
 
-	/// <summary>What PF runs in a region when it says nothing else: Kefkabin in NA, full LPDU in EU.</summary>
+	// What PF runs in a region when it says nothing else: Kefkabin in NA, full LPDU in EU.
 	public static DmuStratPicks For(StratRegion region) => new()
 	{
 		Region = region,
@@ -59,15 +59,11 @@ public sealed class DmuStratPicks : StratPicks
 		&& Region == dmu.Region && Towers == dmu.Towers && Stomps == dmu.Stomps && BlackHole == dmu.BlackHole;
 }
 
-/// <summary>
-/// Dancing Mad (Ultimate) strats per region and Party Finder text, and the Splatoon configurations that show them.
-/// From 5 NA pulls, the EU recordings and the Kefkabin / LPDU guides (December 2026).
-/// </summary>
+// Dancing Mad (Ultimate) strats per region and Party Finder text, and the Splatoon configurations that show them. From 5 NA pulls, the EU recordings and the Kefkabin / LPDU guides (December 2026).
 internal static partial class DmuStrats
 {
 	public const uint Territory = 1363;
 
-	private const string Pages = "https://github.com/PunishXIV/Splatoon/blob/main/Presets/Dawntrail/Raids/Ultimate%20-%20Dancing%20Mad/";
 	private const string Scripts = "SplatoonScriptsOfficial.Duties.Dawntrail.Dancing_Mad@";
 
 	// Some of the scripts on the same page are by another author, under their own namespace.
@@ -75,10 +71,9 @@ internal static partial class DmuStrats
 	private const string BowelsNA = "Dmad P3 Chesse NA";
 	private const string BowelsEU = "Dmad P3 Chesse EU boss south";
 
-	#region Party Finder text
+	// --- Party Finder text
 
-	// Kefkabin and the other names NAUR's page (naurffxiv.com/ultimate/kefka) lists for its P1 and P2. A mit sheet's name
-	// (ikuya, "LPDU mits") says nothing about the region.
+	// Kefkabin and the other names NAUR's page (naurffxiv.com/ultimate/kefka) lists for its P1 and P2. A mit sheet's name (ikuya, "LPDU mits") says nothing about the region.
 	[GeneratedRegex(@"kefka\s?bin|kroxy|rinon|\bnaur\b|merry\W*go\W*round|fae\s*doc|aaabbbba|\b3-?4-?1\b|melee\s*flex", RegexOptions.IgnoreCase)]
 	private static partial Regex KefkabinText();
 
@@ -110,9 +105,8 @@ internal static partial class DmuStrats
 	[GeneratedRegex(@"\bs\s*>?\s*d\s*>?\s*a\b", RegexOptions.IgnoreCase)]
 	private static partial Regex SupportsFirstText();
 
-	/// <summary>The strats a Party Finder text names. What it leaves out is what its region usually runs.</summary>
-	/// <param name="home">The region to go by when the text doesn't tell.</param>
-	/// <param name="found">The words it went by, for the player to check; empty when it names no strat.</param>
+	// The strats a Party Finder text names. What it leaves out is what its region usually runs. home: The region to go by when the text doesn't tell. found: The words it went by, for the player to
+	// check; empty when it names no strat.
 	public static DmuStratPicks Read(string text, StratRegion home, out List<string> found)
 	{
 		found = [];
@@ -125,9 +119,7 @@ internal static partial class DmuStrats
 		if (picks.Region == StratRegion.NA)
 		{
 			if (kefkabin)
-			{
 				found.Add("Kefkabin (NA)");
-			}
 
 			if (SouthAdjustText().IsMatch(text))
 			{
@@ -136,18 +128,13 @@ internal static partial class DmuStrats
 			}
 
 			if (NewStompText().IsMatch(text))
-			{
 				found.Add("New Stomps");
-			}
 		}
 		else
 		{
-			// Buddy towers and G1 / G2 stomps go together (5 of 7 such groups), so one of them alone means both, unless the
-			// text says LPDU for the rest.
+			// Buddy towers and G1 / G2 stomps go together (5 of 7 such groups), so one of them alone means both, unless the text says LPDU for the rest.
 			if (lpdu)
-			{
 				found.Add("LPDU (EU)");
-			}
 
 			if (buddy || (groups && !lpdu))
 			{
@@ -161,9 +148,7 @@ internal static partial class DmuStrats
 				found.Add(groups ? "G1 / G2 stomps" : "G1 / G2 stomps (usual with buddy towers)");
 			}
 			else if (RoleStompText().IsMatch(text))
-			{
 				found.Add("Role stomps");
-			}
 		}
 
 		if (DoubleTetherText().IsMatch(text))
@@ -177,16 +162,12 @@ internal static partial class DmuStrats
 			found.Add("S > D > A black hole");
 		}
 		else if (OldHoleText().IsMatch(text))
-		{
 			found.Add("Old BH");
-		}
 
 		return picks;
 	}
 
-	#endregion
-
-	#region Splatoon
+	// --- Splatoon
 
 	private static bool IsSupport(PartyPosition p) => p is PartyPosition.MT or PartyPosition.OT or PartyPosition.H1 or PartyPosition.H2;
 
@@ -196,12 +177,12 @@ internal static partial class DmuStrats
 
 	private static bool IsMelee(PartyPosition p) => p is PartyPosition.M1 or PartyPosition.M2;
 
-	/// <summary>Whether a position stands left in Stomp-a-Mole, looking at Kefka.</summary>
+	// Whether a position stands left in Stomp-a-Mole, looking at Kefka.
 	public static bool StompsLeft(DmuStomps stomps, PartyPosition p) => stomps == DmuStomps.ByRole
 		? !IsHealer(p) && !IsRanged(p)
 		: p is PartyPosition.MT or PartyPosition.H1 or PartyPosition.M1 or PartyPosition.R1;
 
-	/// <summary>The Splatoon settings for these strats on this position.</summary>
+	// The Splatoon settings for these strats on this position.
 	public static List<SplatoonWant> Wants(DmuStratPicks picks, PartyPosition position, SplatoonHas has)
 	{
 		var na = picks.Region == StratRegion.NA;
@@ -237,27 +218,24 @@ internal static partial class DmuStrats
 
 		return
 		[
-			new ScriptWant("P2 Forsaken", Scripts + "P2_Forsaken", "Declutter", [], Pages + "Phase%202.md"),
+			new ScriptWant("P2 Forsaken", Scripts + "P2_Forsaken", "Declutter", []),
 			new ScriptWant("P2 towers", Scripts + "P2_Forsaken_Fixed_Partner", partner,
 			[
 				new("FirstTowerFollowsPartner", "Follow partner for first tower", picks.Towers == DmuTowers.Buddy),
 				new("SouthAdjusts", "South adjust mode", picks.Towers == DmuTowers.SouthAdjust),
 
-				// After the eighth tower EU goes north and NA in between the last two towers. Without either the script would
-				// send you by the kind of bait, as for the others.
+				// After the eighth tower EU goes north and NA in between the last two towers. Without either the script would send you by the kind of bait, as for the others.
 				new("LastBaitAlwaysFixed", "Last bait: at fixed position", !na),
 				new("LastBaitAlwaysBetweenTowers", "Last bait: always between towers", na),
-			], Pages + "Phase%202/1.%20Forsaken%20Fixed%20Partner%20script.md"),
+			]),
 
 			// NA stacks all 8 for Vacuum Wave: the pair's knockback dots would send the player elsewhere.
 			new LayoutWant("P3 Bowels of Agony", naLayout ? BowelsNA : BowelsEU, bowels, naLayout ? BowelsEU : BowelsNA,
-				new("Knockback:", pair, !na), Pages + "Phase%203/1.%20Bowels%20of%20Agony.md"),
-			new ScriptWant("P3 Black hole", Scripts + "P3_Blackhole_Lite", hole, [], Pages + "Phase%203/2.%20Black%20Hole%20Lite%20script.md"),
+				new("Knockback:", pair, !na)),
+			new ScriptWant("P3 Black hole", Scripts + "P3_Blackhole_Lite", hole, []),
 
 			// Two layouts, one for DPS and one for supports: each shows only on its own jobs.
-			new LayoutWant("P3 Stomp-a-Mole", "Dmad P3 Stomp a mole", stomp, null, null, Pages + "Phase%203.md"),
+			new LayoutWant("P3 Stomp-a-Mole", "Dmad P3 Stomp a mole", stomp, null, null),
 		];
 	}
-
-	#endregion
 }

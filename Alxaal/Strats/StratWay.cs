@@ -7,13 +7,11 @@ internal static class StratWalk
 	// This close to a thing on the floor touches it.
 	private const float Touch = 2.6f;
 
-	/// <summary>The way to a mark: straight, around the hole in the middle on the shorter side, or around what lies on the floor.</summary>
+	// The way to a mark: straight, around the hole in the middle on the shorter side, or around what lies on the floor.
 	public static List<Vector2> Way(Vector2 me, StratCue cue)
 	{
 		if (cue.People is { Count: > 0 } people)
-		{
 			return Between(me, cue.At, people, cue.Pools ?? []);
-		}
 
 		const float Clear = 1.5f;
 		var way = new List<Vector2> { me };
@@ -25,30 +23,22 @@ internal static class StratWalk
 			var turn = MathF.IEEERemainder(StratMap.Bearing(StratMap.Center, cue.At) - from, 360f);
 			var steps = (int)MathF.Ceiling(MathF.Abs(turn) / 10f);
 			for (var i = 1; i < steps; i++)
-			{
 				way.Add(StratMap.At(from + (turn * i / steps), cue.Around + Clear));
-			}
 		}
 
 		way.Add(cue.At);
 		var avoid = cue.Pools is { } pools ? new List<(Vector2 At, float Radius)>(pools) : [];
 		foreach (var thing in cue.Avoid ?? [])
-		{
 			avoid.Add((thing, Touch));
-		}
 
 		if (avoid.Count > 0)
-		{
 			GoAround(way, avoid);
-		}
 
 		return way;
 	}
 
-	/// <summary>
-	/// The way between people: the cheapest one over a grid, where being near someone costs more the closer it is. That way it also
-	/// works out of the middle of a group, and through a gap only when going around would be much longer.
-	/// </summary>
+	// The way between people: the cheapest one over a grid, where being near someone costs more the closer it is. That way it also works out of the middle of a group, and through a gap only when
+	// going around would be much longer.
 	private static List<Vector2> Between(Vector2 me, Vector2 to, List<Vector2> people, List<(Vector2 At, float Radius)> pools)
 	{
 		const float Cell = 0.7f;
@@ -68,9 +58,7 @@ internal static class StratWalk
 			foreach (var (thing, radius) in pools)
 			{
 				if (Vector2.Distance(at, thing) < radius && Vector2.Distance(to, thing) >= radius)
-				{
 					cost += 30f;
-				}
 			}
 
 			return cost;
@@ -80,14 +68,10 @@ internal static class StratWalk
 		var line = to - me;
 		var free = true;
 		for (var i = 0; free && i <= 40; i++)
-		{
 			free = Cost(me + (line * (i / 40f))) <= 1f;
-		}
 
 		if (free || line.Length() < Cell * 1.5f)
-		{
 			return [me, to];
-		}
 
 		static Vector2 At(int cell) => StratMap.Center + new Vector2((cell % Size) - Half, (cell / Size) - Half) * Cell;
 		static int Of(Vector2 at)
@@ -115,9 +99,7 @@ internal static class StratWalk
 					var (x, y) = (cx + dx, cy + dy);
 					var next = (y * Size) + x;
 					if ((dx == 0 && dy == 0) || x < 0 || y < 0 || x >= Size || y >= Size || Vector2.Distance(At(next), StratMap.Center) > 19.2f)
-					{
 						continue;
-					}
 
 					var spent = best[cell] + (Cost(At(next)) * (dx != 0 && dy != 0 ? 1.414f : 1f));
 					if (spent < best[next])
@@ -134,17 +116,13 @@ internal static class StratWalk
 		if (best[end] < float.MaxValue)
 		{
 			for (var cell = from[end]; cell != start; cell = from[cell])
-			{
 				way.Add(At(cell));
-			}
 		}
 
 		// The first corner lies a little ahead, not in the next cell: otherwise the walk wobbles.
 		way.Reverse();
 		while (way.Count > 1 && Vector2.Distance(way[0], me) < Cell * 1.6f)
-		{
 			way.RemoveAt(0);
-		}
 
 		way.Insert(0, me);
 		return way;
@@ -159,9 +137,7 @@ internal static class StratWalk
 			var (from, to) = (way[i], way[i + 1]);
 			var line = to - from;
 			if (line.LengthSquared() < 0.01f)
-			{
 				continue;
-			}
 
 			var ahead = Vector2.Normalize(line);
 			var (first, nearest) = (((Vector2 At, float Radius)?)null, float.MaxValue);
@@ -170,9 +146,7 @@ internal static class StratWalk
 				var along = Vector2.Dot(thing - from, ahead);
 				if (along > 0f && along < line.Length() && along < nearest && Vector2.Distance(from + (ahead * along), thing) < radius
 					&& Vector2.Distance(from, thing) >= radius && Vector2.Distance(to, thing) >= radius)
-				{
 					(first, nearest) = ((thing, radius), along);
-				}
 			}
 
 			if (first is { } block)

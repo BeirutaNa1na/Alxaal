@@ -4,32 +4,30 @@ using static Alxaal.Strats.PartyPosition;
 
 namespace Alxaal.Strats;
 
-/// <summary>What the strats of several fights ask about a position, and Splatoon's way to write positions down.</summary>
+// What the strats of several fights ask about a position, and Splatoon's way to write positions down.
 internal static class StratRoles
 {
 	public static bool IsTank(PartyPosition p) => p is MT or OT;
 
 	public static bool IsHealer(PartyPosition p) => p is H1 or H2;
 
-	/// <summary>Tanks and healers, as mechanics that pick supports or DPS see them.</summary>
+	// Tanks and healers, as mechanics that pick supports or DPS see them.
 	public static bool IsSupport(PartyPosition p) => p <= H2;
 
-	/// <summary>Light party 1: MT, H1, M1 and R1.</summary>
+	// Light party 1: MT, H1, M1 and R1.
 	public static bool IsFirst(PartyPosition p) => p is MT or H1 or M1 or R1;
 
-	/// <summary>The same role in the other light party.</summary>
+	// The same role in the other light party.
 	public static PartyPosition Partner(PartyPosition p) => (PartyPosition)((int)p ^ 1);
 
 	public static string Names(params PartyPosition[] order) => string.Join(" ", order);
 
-	/// <summary>A Splatoon priority list by role, in this order.</summary>
+	// A Splatoon priority list by role, in this order.
 	public static JObject Priority(params PartyPosition[] order)
 	{
 		var list = new JArray();
 		foreach (var p in order)
-		{
 			list.Add(new JObject { ["Name"] = "", ["Jobs"] = new JArray(), ["Role"] = Role(p) });
-		}
 
 		return new JObject { ["PriorityLists"] = new JArray { new JObject { ["List"] = list, ["IsRole"] = true } } };
 	}

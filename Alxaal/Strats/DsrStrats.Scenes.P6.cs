@@ -23,23 +23,17 @@ internal static partial class DsrStrats
 	private static void Dragons(StratStep step, bool nidhogg = true, bool hraesvelgr = true)
 	{
 		if (nidhogg)
-		{
 			step.Draw(Marker(StratTone.Boss, Nidhogg, "Nidhogg"));
-		}
 
 		if (hraesvelgr)
-		{
 			step.Draw(Marker(StratTone.Boss, Hraesvelgr, "Hraesvelgr"));
-		}
 	}
 
-	/// <summary>The breath of the dragon each player is tethered to, and what the tanks take: 0 Nidhogg glows, 1 Hraesvelgr, 2 both.</summary>
+	// The breath of the dragon each player is tethered to, and what the tanks take: 0 Nidhogg glows, 1 Hraesvelgr, 2 both.
 	private static void Breaths(StratStep step, PartyPosition[] fire, int glow)
 	{
 		foreach (var p in NonTanks)
-		{
 			step.Draw(Cone(fire.Contains(p) ? StratTone.Fire : StratTone.Ice, fire.Contains(p) ? Nidhogg : Hraesvelgr, step.Spots[p], 12f, 60f));
-		}
 
 		step.Draw(Donut(StratTone.Danger, Center, 20f, 35f));
 		if (glow == 2)
@@ -60,7 +54,7 @@ internal static partial class DsrStrats
 
 	private static int BreathHome(bool na, PartyPosition p) => Array.FindIndex([0, 1, 2], i => BreathPair(na, i).Contains(p));
 
-	/// <summary>Whose turn it is to trade when this pair has one color twice, and the other pair too.</summary>
+	// Whose turn it is to trade when this pair has one color twice, and the other pair too.
 	private static PartyPosition Trades(bool na, int pair, int other, bool practice = false) => pair switch
 	{
 		0 => BreathPair(na, 0)[1],
@@ -73,7 +67,7 @@ internal static partial class DsrStrats
 		_ => other == 0 ? M1 : M2,
 	};
 
-	/// <summary>The corner of the triangle a player ends in: two pairs with one color each trade a player.</summary>
+	// The corner of the triangle a player ends in: two pairs with one color each trade a player.
 	private static int BreathEnd(bool na, PartyPosition p, Predicate<PartyPosition> fire, bool practice = false)
 	{
 		bool Same(int pair) => BreathPair(na, pair) is var two && fire(two[0]) == fire(two[1]);
@@ -108,17 +102,13 @@ internal static partial class DsrStrats
 			.Guide("Breath", p => IsTank(p) ? TankWords(glow, p == MT) : Ends(p) != Pair(p) ? $"Trade: {Corners[Ends(p)].ToLowerInvariant()}" : Corners[Ends(p)]);
 		var spread = new StratStep("Mortal Vow goes to a DPS: DPS apart, tanks and healers together", VowSpread).Guide("Vow", VowWords);
 		foreach (var step in (StratStep[])[pre, breath, spread])
-		{
 			Dragons(step);
-		}
 
 		foreach (var step in (StratStep[])[pre, breath])
 		{
 			step.Hold(p => IsTank(p) ? null : fire.Contains(p) ? "Fire" : "Ice");
 			foreach (var p in NonTanks)
-			{
 				step.Tether(fire.Contains(p) ? Nidhogg : Hraesvelgr, p, fire.Contains(p) ? StratTone.Fire : StratTone.Ice, step == pre ? StratWhen.Always : StratWhen.Before);
-			}
 		}
 
 		Breaths(breath, fire, glow);
@@ -128,9 +118,7 @@ internal static partial class DsrStrats
 		{
 			// It can't tell which of the two in the front has to go, so it isn't set up for them.
 			if (me is M1 or M2)
-			{
 				return;
-			}
 
 			var at = IsTank(me)
 				? glow == 2 ? Center : Off(me == MT ? -15f : 15f, -12f)
@@ -161,7 +149,7 @@ internal static partial class DsrStrats
 		return new StratScene("P6 Akh Afah", [stack]);
 	}
 
-	/// <summary>Half the arena under Hraesvelgr's glowing wing, and what Splatoon shows of it.</summary>
+	// Half the arena under Hraesvelgr's glowing wing, and what Splatoon shows of it.
 	private static void Wing(StratStep step, bool north)
 	{
 		var z = north ? -11f : 11f;
@@ -186,23 +174,21 @@ internal static partial class DsrStrats
 		m.Add(Ring(0x1000FF, OT, 10f) with { Fill = 0.27f });
 	});
 
-	/// <summary>Where Splatoon rings the party's spots, in yalms west of Hraesvelgr and to both sides of him.</summary>
+	// Where Splatoon rings the party's spots, in yalms west of Hraesvelgr and to both sides of him.
 	private static void Rings(StratStep step, string name, params (float Side, float Away)[] spots) => step.Layout(name, (_, m) =>
 	{
 		foreach (var (side, away) in spots)
-		{
 			m.Add(Ring(0x00FF08, Off(22f - away, -side), 3f) with { Thick = 5f, Fill = Filled });
-		}
 	});
 
 	private const string GiveWords = "Pass Mortal Vow on";
 	private const string TakeWords = "Take Mortal Vow";
 
-	/// <summary>The one with Mortal Vow and the one who takes it meet, everyone else stays away.</summary>
+	// The one with Mortal Vow and the one who takes it meet, everyone else stays away.
 	private static StratStep Pass(string title, PartyPosition from, PartyPosition to, Vector2 at, Vector2 others)
 	{
 		var pass = new StratStep(title, p => p == from ? at - new Vector2(0.5f, 0f) : p == to ? at + new Vector2(0.5f, 0f) : Near(others, p))
-			.Guide("Pass", p => p == from ? GiveWords : p == to ? TakeWords : null).Rest(p => p != from && p != to);
+			.Guide("Pass", p => p == from ? GiveWords : p == to ? TakeWords : null);
 		pass.AddOn(StratTone.Stack, from, 5f);
 		pass.Give(from, MortalVow, 1);
 		return pass;
@@ -211,10 +197,8 @@ internal static partial class DsrStrats
 	private const float WingWait = 5f;
 	private const string WingWaitWords = "Safe side, close to the middle";
 
-	/// <summary>
-	/// Hallowed Wings with Nidhogg's dive. Place: 0 the tank in the middle, 1 the tank at the wall, 2 the party. Safe: 1 for the south
-	/// half, -1 for the north. Head down hits the two closest to Hraesvelgr, head up the two farthest.
-	/// </summary>
+	// Hallowed Wings with Nidhogg's dive. Place: 0 the tank in the middle, 1 the tank at the wall, 2 the party. Safe: 1 for the south half, -1 for the north. Head down hits the two closest to
+	// Hraesvelgr, head up the two farthest.
 	private static Vector2 WingSpot(bool down, bool east, float safe, int place)
 	{
 		var (tanks, party) = (down, east) switch
@@ -228,7 +212,7 @@ internal static partial class DsrStrats
 		return Off(at.X, at.Y * safe);
 	}
 
-	/// <summary>The same with Nidhogg's Hot Tail or Hot Wing.</summary>
+	// The same with Nidhogg's Hot Tail or Hot Wing.
 	private static Vector2 SecondWingSpot(bool down, bool tail, float safe, int place) => Off(place switch
 	{
 		0 => down ? 2f : -1f,
@@ -283,10 +267,8 @@ internal static partial class DsrStrats
 	// Nobody has a fixed order for it. In the kills melees are mostly the ones close to Nidhogg.
 	private static int FlameRank(PartyPosition p) => p switch { M1 => 0, M2 => 1, R1 => 2, R2 => 3, H1 => 4, H2 => 5, MT => 6, _ => 7 };
 
-	/// <summary>
-	/// Where to start for Akh Morn: the side of the last orbs, away from Hraesvelgr's dive, and next to Nidhogg when he dives in the
-	/// middle. Lane: -1 west, 0 middle, 1 east. Second: north (negative) or south, where the second set of orbs is.
-	/// </summary>
+	// Where to start for Akh Morn: the side of the last orbs, away from Hraesvelgr's dive, and next to Nidhogg when he dives in the middle. Lane: -1 west, 0 middle, 1 east. Second: north (negative)
+	// or south, where the second set of orbs is.
 	private static Vector2 FlameCorner(int lane, float second) => new(lane < 0 ? 1f : -1f, second < 0f ? 1f : -1f);
 
 	private static Vector2 FlamePath(Vector2 corner, int hit) =>
@@ -294,7 +276,7 @@ internal static partial class DsrStrats
 
 	private static float FlameRow(Vector2 corner, bool tail) => tail ? -corner.Y * 13f : 0f;
 
-	/// <summary>From west to east: four spreads, then the two stacks.</summary>
+	// From west to east: four spreads, then the two stacks.
 	private static Vector2 FlameSpot(int place, float row) => Off(place < 4 ? -20f + (6.5f * place) : place == 4 ? 7.5f : 17f, row);
 
 	private static string FlameWords(int kind) => kind switch { 0 => "Spread", 1 => "Stack, with one without a debuff", _ => "No debuff: into a stack" };
@@ -306,9 +288,7 @@ internal static partial class DsrStrats
 		var stacks = order[4..6];
 		var none = order[6..];
 		foreach (var group in (PartyPosition[][])[spreads, stacks, none])
-		{
 			Array.Sort(group, static (a, b) => FlameRank(a).CompareTo(FlameRank(b)));
-		}
 
 		var lane = random.Next(3) - 1;
 		var second = new Vector2(random.Flip() ? 1f : -1f, random.Flip() ? 1f : -1f);
@@ -340,9 +320,7 @@ internal static partial class DsrStrats
 		void Blast(StratStep step, int set)
 		{
 			foreach (var orb in sets[set])
-			{
 				step.Draw(Line(StratTone.Danger, orb - new Vector2(44f, 0f), orb + new Vector2(44f, 0f), 3f), Line(StratTone.Danger, orb - new Vector2(0f, 44f), orb + new Vector2(0f, 44f), 3f));
-			}
 		}
 
 		foreach (var step in (StratStep[])[start, walk, middle])
@@ -350,9 +328,7 @@ internal static partial class DsrStrats
 			for (var set = step == middle ? 1 : 0; set < 3; set++)
 			{
 				foreach (var orb in sets[set])
-				{
 					step.Draw(Circle(StratTone.Object, orb, 1f));
-				}
 			}
 
 			step.AddOn(StratTone.Stack, order[7], 6f);
@@ -365,15 +341,11 @@ internal static partial class DsrStrats
 			{
 				var left = step == start ? 16 : step == walk ? 11 : step == middle ? 8 : 1;
 				if (!none.Contains(p))
-				{
 					step.Give(p, spreads.Contains(p) ? EntangledFlames : EntangledPyre, left);
-				}
 			}
 
 			for (var hit = 0; hit < (step == start ? 0 : step == walk ? 2 : 4); hit++)
-			{
 				step.Draw(Circle(StratTone.Danger, Path(hit), 6f));
-			}
 		}
 
 		start.Draw(Line(StratTone.Danger, Off(lane * 11f, -25f), Off(lane * 11f, 25f), 11f));
@@ -381,23 +353,15 @@ internal static partial class DsrStrats
 		Blast(middle, 1);
 		Blast(middle, 2);
 		if (tail)
-		{
 			line.Draw(Line(StratTone.Danger, Off(-22f, 0f), Off(28f, 0f), 8f));
-		}
 		else
-		{
 			line.Draw(Line(StratTone.Danger, Off(-22f, -14.5f), Off(28f, -14.5f), 10.5f), Line(StratTone.Danger, Off(-22f, 14.5f), Off(28f, 14.5f), 10.5f));
-		}
 
 		foreach (var p in spreads)
-		{
 			line.AddOn(StratTone.Spread, p, 5f);
-		}
 
 		foreach (var p in stacks)
-		{
 			line.AddOn(StratTone.Stack, p, 4f);
-		}
 
 		Dragons(pass);
 
@@ -417,16 +381,12 @@ internal static partial class DsrStrats
 		start.Layout("DSR P6 Hraesvelgr's Cauterize", (_, m) => m.Add(Strip(0xFF4A00, Off(lane * 11f, -22f), Off(lane * 11f, 22f), 11f)));
 		// It comes on a timer, while the first orbs are about to explode in the middle.
 		foreach (var step in (StratStep[])[walk, middle])
-		{
 			step.Layout("DSR P6 WF Move Center", (_, m) => m.Add(Ring(0x00FFF3, Center, 2f).Led() with { Thick = 5f, Fill = Filled }));
-		}
 
 		line.Layout("DSR P6 spread/stack debuff aoe markers", (_, m) =>
 		{
 			foreach (var p in order[..6])
-			{
 				m.Add(Ring(spreads.Contains(p) ? 0xFF0000u : 0x00FF27u, p, 5f) with { Fill = 0.2f });
-			}
 		});
 		HotMarks(line, tail);
 		const string script = Scripts + "P6_Wroth_Flames";
@@ -489,13 +449,9 @@ internal static partial class DsrStrats
 
 		Busters(dodge);
 		if (tail)
-		{
 			dodge.Draw(Line(StratTone.Danger, Off(-22f, 0f), Off(28f, 0f), 8f));
-		}
 		else
-		{
 			dodge.Draw(Line(StratTone.Danger, Off(-22f, -14.5f), Off(28f, -14.5f), 10.5f), Line(StratTone.Danger, Off(-22f, 14.5f), Off(28f, 14.5f), 10.5f));
-		}
 
 		HotMarks(dodge, tail);
 		Dragons(pass);
@@ -530,16 +486,12 @@ internal static partial class DsrStrats
 		{
 			breath.Tether(fire.Contains(p) ? Nidhogg : Hraesvelgr, p, fire.Contains(p) ? StratTone.Fire : StratTone.Ice, StratWhen.Before);
 			foreach (var step in (StratStep[])[wait, lanes])
-			{
 				step.Give(p, fire.Contains(p) ? Boiling : Freezing, step == wait ? 7 : 1);
-			}
 		}
 
 		Breaths(breath, fire, glow);
 		foreach (var step in (StratStep[])[wait, lanes])
-		{
 			step.Draw(Marker(StratTone.Boss, Off(burn * 11f, -24f), "Nidhogg"), Marker(StratTone.Boss, Off(-burn * 11f, -24f), "Hraesvelgr"));
-		}
 
 		lanes.Draw(Line(StratTone.Fire, Off(burn * 11f, -25f), Off(burn * 11f, 25f), 11f), Line(StratTone.Ice, Off(-burn * 11f, -25f), Off(-burn * 11f, 25f), 11f));
 		north.Draw(Circle(StratTone.Danger, Center, 10f), Circle(StratTone.Danger, Off(0f, 25f), 10f));
@@ -565,16 +517,11 @@ internal static partial class DsrStrats
 
 	private static string SecondBreathWords(bool na, bool fire) => na ? "Your own spot" : fire ? "Fire: stretch from Nidhogg" : "Ice: stretch from Hraesvelgr";
 
-	/// <summary>
-	/// Everyone alone. NAUR has fixed spots. LPDU: one healer in the south, the others in the north; fire goes east, ice west and one
-	/// stays in the middle.
-	/// </summary>
+	// Everyone alone. NAUR has fixed spots. LPDU: one healer in the south, the others in the north; fire goes east, ice west and one stays in the middle.
 	private static Dictionary<PartyPosition, Vector2> SecondBreath(bool na, Predicate<PartyPosition> fire, PartyPosition south)
 	{
 		if (na)
-		{
 			return new() { [H1] = Off(0f, -19.3f), [R2] = Off(7.3f, -17.9f), [M2] = Off(3f, -10.5f), [H2] = Off(0f, 19.3f), [R1] = Off(-7.4f, 18f), [M1] = Off(-3f, 10.5f) };
-		}
 
 		var spots = new Dictionary<PartyPosition, Vector2> { [south] = Off(0f, 19.4f) };
 		PartyPosition[] dps = [M1, M2, R1, R2];
@@ -594,9 +541,7 @@ internal static partial class DsrStrats
 		foreach (var (side, way) in ((List<PartyPosition>, float)[])[(east, 1f), (west, -1f)])
 		{
 			for (var i = 0; i < side.Count; i++)
-			{
 				spots[side[i]] = i == 0 ? Off(13f * way, -13.7f) : Off(7.3f * way, -17.9f);
-			}
 		}
 
 		return spots;

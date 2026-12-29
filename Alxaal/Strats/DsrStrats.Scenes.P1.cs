@@ -19,7 +19,7 @@ internal static partial class DsrStrats
 
 	private static string BashWords(PartyPosition p) => p == OT ? "Take the tether, north" : p == MT ? "Stay close" : "Stack";
 
-	/// <summary>The second one: close, or around him with the tanks north and the others along his south side.</summary>
+	// The second one: close, or around him with the tanks north and the others along his south side.
 	private static Vector2 DimensionSpot(PartyPosition p, bool full) => !full ? Base(p)
 		: At(Place(p, 353f, 7f, 165f, 195f, 150f, 210f, 175f, 185f), 9f);
 
@@ -48,9 +48,7 @@ internal static partial class DsrStrats
 		{
 			m.Add(Ring(0xFF0000, Center, 6f) with { Thick = 5f, Fill = Filled });
 			if (full)
-			{
 				m.Add(Ring(0xFF0000, Center, 6f) with { Thick = 5f, Fill = 0.12f });
-			}
 		});
 		return new StratScene("P1 Empty / Full Dimension", [first, second]).Case("Second one", full ? "Full: out" : "Empty: in");
 	}
@@ -87,9 +85,7 @@ internal static partial class DsrStrats
 			}).Guide(set == 0 ? "First" : "Second", p => SlashWords(sets[set].Contains(p), set == 1));
 			step.Hold(p => sets[set].Contains(p) ? "Line" : "Stack");
 			foreach (var spot in spots)
-			{
 				step.Draw(Line(StratTone.Danger, Center, Tear(spot), 4f));
-			}
 
 			step.Draw(Fan(StratTone.Stack, Center, set == 0 ? 180f : 0f, 120f, 40f), Marker(StratTone.Boss, Center, "Grinnaux"));
 			step.Layout("DSR P1 Slash Safespots", (_, m) =>
@@ -104,19 +100,13 @@ internal static partial class DsrStrats
 			step.Layout("◆絶竜詩【P1】シェイカー/Hyperdimensional Slash", (_, m) =>
 			{
 				foreach (var spot in (Vector2[])[new(82.85f, 90.18f), new(90.1f, 82.84f), new(109.82f, 82.96f), new(117.29f, 90.11f)])
-				{
 					m.Add(Ring(0xFF24D7, spot, 1.3f) with { Thick = 5f, Fill = Filled });
-				}
 
 				foreach (var spot in (Vector2[])[new(117.15f, 109.96f), new(109.9f, 117.18f), new(90.12f, 117.18f), new(82.91f, 109.92f)])
-				{
 					m.Add(Ring(0x0046FF, spot, 1.3f) with { Thick = 5f, Fill = Filled });
-				}
 			});
 			if (set == 1)
-			{
 				step.Layout("DSR P1 Aetherial Tear AoE", (_, m) => Tears(m, NorthSlash));
-			}
 
 			steps.Add(step);
 		}
@@ -127,9 +117,7 @@ internal static partial class DsrStrats
 	private static void Tears(List<StratMark> m, params ReadOnlySpan<Vector2> spots)
 	{
 		foreach (var spot in spots)
-		{
 			m.Add(Ring(0xFF0000, Tear(spot), 9f) with { Thick = 4f, Fill = 0.12f });
-		}
 	}
 
 	// He crosses the arena four times. The quarter he never touches is between his first dash and the side opposite to where he landed.
@@ -144,7 +132,7 @@ internal static partial class DsrStrats
 		? At(dash + (Apart(lands + 180f, dash) / 9f), 11.2f)
 		: Tight(At(SafeQuarter(lands, dash), 14.5f), p);
 
-	private static string BladeWords(bool lastHit) => lastHit ? "Step out, his last hit is on you" : "Safe quarter";
+	private static string BladeWords(bool lastHit) => lastHit ? "Step out, Adelphel's last hit is on you" : "Safe quarter";
 
 	private static StratScene BladeScene(Random random)
 	{
@@ -154,27 +142,21 @@ internal static partial class DsrStrats
 		Vector2[] path = [At(lands, 22f), At(dash, 22f), At(dash + 180f, 22f), At(opposite, 22f), At(lands, 22f)];
 
 		var before = new StratStep("Opposite of Adelphel, stack", p => BladeStart(p, lands)).Guide("Start", "Knockback from here").Throw(p => BladeThrow(p, lands));
-		var push = new StratStep("Knocked back to the wall", p => BladeThrow(p, lands)).Rest();
-		var dodge = new StratStep("Into the quarter he doesn't cross", p => BladeSafe(p, lands, dash, false)).Guide("Safe", BladeWords(false));
-		var last = new StratStep("His last hit is a tankbuster: his tank steps out", p => BladeSafe(p, lands, dash, p == MT)).Guide("Last hit", p => BladeWords(p == MT));
+		var push = new StratStep("Knocked back to the wall", p => BladeThrow(p, lands));
+		var dodge = new StratStep("Into the quarter Adelphel doesn't cross", p => BladeSafe(p, lands, dash, false)).Guide("Safe", BladeWords(false));
+		var last = new StratStep("Adelphel's last hit is a tankbuster: Adelphel's tank steps out", p => BladeSafe(p, lands, dash, p == MT)).Guide("Last hit", p => BladeWords(p == MT));
 		foreach (var step in (StratStep[])[before, push])
-		{
 			step.Draw(Marker(StratTone.Boss, Center, "Grinnaux"), Marker(StratTone.Boss, At(lands, 21f), "Adelphel"));
-		}
 
 		foreach (var p in (PartyPosition[])[MT, OT])
-		{
 			before.AddOn(StratTone.Stack, p, 5f);
-		}
 
 		push.Draw(Arrow(StratTone.Shown, At(opposite, 5f), At(opposite, 21f)));
 		for (var i = 0; i < 4; i++)
 		{
 			dodge.Draw(Line(StratTone.Danger, path[i], path[i + 1], 3f));
 			for (var part = 0f; part < 1f; part += 1f / 3f)
-			{
 				dodge.Draw(Circle(StratTone.Danger, Vector2.Lerp(path[i], path[i + 1], part), 9f));
-			}
 		}
 
 		last.AddOn(StratTone.Spread, MT, 5f);
@@ -191,9 +173,7 @@ internal static partial class DsrStrats
 			for (var i = 0; i < 4; i++)
 			{
 				for (var part = 0f; part < 1f; part += 1f / 3f)
-				{
 					m.Add(Ring(0xFF0000, Vector2.Lerp(path[i], path[i + 1], part), 9f) with { Thick = 4f, Fill = 0.12f });
-				}
 			}
 		});
 		return new StratScene("P1 Shining Blade", [before, push, dodge, last])
@@ -233,20 +213,14 @@ internal static partial class DsrStrats
 			step.Hold(Symbol);
 			step.Draw(Marker(StratTone.Boss, Center, "Grinnaux"));
 			foreach (var p in Everyone)
-			{
 				step.Give(p, BurningChains);
-			}
 		}
 
 		foreach (var way in (float[])[0f, 45f, 90f, 135f])
-		{
 			end.Draw(Line(StratTone.Tether, At(way, 17.5f), At(way + 180f, 17.5f)) with { When = StratWhen.Before });
-		}
 
 		foreach (var p in Everyone)
-		{
 			end.AddOn(StratTone.Spread, p, 6f);
-		}
 
 		start.Layout("DSR P1 Grinnaux Knockback", (_, m) => m.Add(Ring(0x00FFE6, Center, 2f) with { Fill = Filled }));
 		start.Layout("DSR Grinnaux knockback precise", (_, m) =>
@@ -255,9 +229,7 @@ internal static partial class DsrStrats
 
 			// Thin lines on the four ways, as wide as the ring.
 			foreach (var way in (float[])[0f, 45f, 90f, 135f])
-			{
 				m.Add(Strip(0x00FFE6, At(way, 2f), At(way + 180f, 2f)) with { Thick = 5f });
-			}
 		});
 		return new StratScene("P1 Holy Chains", [start, end]).Case("Your symbol", Symbol);
 	}
@@ -267,7 +239,7 @@ internal static partial class DsrStrats
 	// Who takes Charibert's cones, in order.
 	private static readonly PartyPosition[][] ConePairs = [[H1, H2], [M1, M2], [R1, R2], [MT, OT]];
 
-	/// <summary>The time of the cones: 0 to 3. The pair before drops its puddles, east and west in turn; everyone else stays behind him.</summary>
+	// The time of the cones: 0 to 3. The pair before drops its puddles, east and west in turn; everyone else stays behind him.
 	private static Vector2 PrisonSpot(PartyPosition p, int now)
 	{
 		var turn = ((int)p / 2) switch { 0 => 3, 1 => 0, 2 => 1, _ => 2 };
@@ -278,9 +250,9 @@ internal static partial class DsrStrats
 	}
 
 	private static string PrisonWords(PartyPosition p, int now) => ConePairs[now].Contains(p) ? "Your cones"
-		: now > 0 && ConePairs[now - 1].Contains(p) ? "Drop your puddle" : "Wait behind him";
+		: now > 0 && ConePairs[now - 1].Contains(p) ? "Drop your puddle" : "Wait behind Charibert";
 
-	/// <summary>Charibert's cones around the prison: in P1, and once more before the other timeline.</summary>
+	// Charibert's cones around the prison: in P1, and once more before the other timeline.
 	private static StratScene PrisonScene(string title)
 	{
 		var prison = Prison;
@@ -293,9 +265,7 @@ internal static partial class DsrStrats
 			var step = new StratStep($"{Names(pairs[now])} take the cones{(now > 0 ? $", {Names(pairs[now - 1])} drop their puddles {(now % 2 == 0 ? "west" : "east")}" : string.Empty)}", p => PrisonSpot(p, now)).Guide(Places[now], p => PrisonWords(p, now));
 			step.Draw(Donut(StratTone.Danger, prison, 9f, 30f), Marker(StratTone.Boss, charibert, "Charibert"));
 			foreach (var p in pairs[now])
-			{
 				step.Draw(Cone(StratTone.Cone, charibert, step.Spots[p], 30f, 18f));
-			}
 
 			if (now > 0)
 			{
@@ -307,17 +277,13 @@ internal static partial class DsrStrats
 			}
 
 			if (title.StartsWith("P1", StringComparison.Ordinal))
-			{
 				step.Layout("DSR P1 Prison Cone", (me, m) => m.Add(Wedge(0xFF0000, charibert, Bearing(charibert, step.Spots[me]), 30f, 10f)));
-			}
 			step.Layout("DSR P1 Prison Skyblind", (_, m) =>
 			{
 				if (now > 0)
 				{
 					foreach (var p in pairs[now - 1])
-					{
 						m.Add(Ring(0xFF0000, p, 2f) with { Thick = 4f, Fill = Filled });
-					}
 				}
 			});
 			steps.Add(step);

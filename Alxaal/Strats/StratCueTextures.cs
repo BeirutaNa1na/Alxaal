@@ -7,10 +7,8 @@ using Lumina.Data.Files;
 
 namespace Alxaal.UI;
 
-/// <summary>
-/// The game's own pictures for Alxaal's marks, in white so that they can take any colour: the reticle of the Gold Saucer's Air Force One
-/// and the arrow of knockbacks. Read from the game's files the first time they are needed, in the background.
-/// </summary>
+// The game's own pictures for Alxaal's marks, in white so that they can take any colour: the reticle of the Gold Saucer's Air Force One and the arrow of knockbacks. Read from the game's files the first
+// time they are needed, in the background.
 internal static class StratCueTextures
 {
 	private const string ReticleFile = "ui/uld/RideShooting_hr1.tex";
@@ -19,13 +17,13 @@ internal static class StratCueTextures
 	private static readonly object Gate = new();
 	private static Task<IDalamudTextureWrap?[]>? _load;
 
-	/// <summary>The four blades with their ring. Null: not loaded.</summary>
+	// The four blades with their ring. Null: not loaded.
 	public static IDalamudTextureWrap? Blades => Get(0);
 
-	/// <summary>The broken ring that turns around the middle.</summary>
+	// The broken ring that turns around the middle.
 	public static IDalamudTextureWrap? Ring => Get(1);
 
-	/// <summary>An arrow head with a fading tail, to the right.</summary>
+	// An arrow head with a fading tail, to the right.
 	public static IDalamudTextureWrap? Chevron => Get(2);
 
 	public static void Dispose()
@@ -35,9 +33,7 @@ internal static class StratCueTextures
 			_load?.ContinueWith(static load =>
 			{
 				foreach (var wrap in load.Result)
-				{
 					wrap?.Dispose();
-				}
 			}, TaskContinuationOptions.OnlyOnRanToCompletion);
 			_load = null;
 		}

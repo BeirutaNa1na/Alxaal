@@ -140,8 +140,8 @@ internal sealed class PreviewWindow : PluginWindow
 	}
 
 	// The mark for a step. Steps without words of their own still have a spot, unless there is nowhere to go.
-	private static StratCue? CueFor(StratStep step, PartyPosition me) => step.Key != null ? step.Cue(me)
-		: step.Idle(me) ? null
+	private StratCue? CueFor(StratStep step, PartyPosition me) => step.Key != null ? step.Cue(me)
+		: _mechanic is { } mechanic && IdleSteps.Has(mechanic) ? null
 		: new StratCue(step.Spots[me], "Your spot") { Look = step.Looks.TryGetValue(me, out var look) ? look : null };
 
 	private void Go(int step)

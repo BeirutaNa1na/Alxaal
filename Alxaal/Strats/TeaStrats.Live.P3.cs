@@ -14,7 +14,7 @@ internal static partial class TeaStrats
 	private const uint OrbTether = 12;
 	private const uint WormholeOne = 0x1EA1DF;
 
-	#region Temporal Stasis
+	// --- Temporal Stasis
 
 	private static List<StratLive> LiveStasis(TeaStratPicks picks)
 	{
@@ -25,27 +25,19 @@ internal static partial class TeaStrats
 		{
 			// The debuffs come with the cast.
 			if (w.Clock < 7.7f || !w.Party.Exists(static p => p.Statuses.ContainsKey(HouseArrest)) || w.Object(BruteJustice) is not { } justice)
-			{
 				return null;
-			}
 
 			var side = justice.At.X < Center.X ? -1f : 1f;
 			var support = IsSupport(w.Position);
 			var z = support ? -1.4f : 1.8f;
 			if (w.Has(AggravatedAssault))
-			{
 				return new(Off(18.6f * side, support ? -0.9f : 0.9f), "Aggravated Assault: at the wall behind Brute Justice");
-			}
 
 			if (w.Has(HouseArrest))
-			{
 				return new(Off(6f * red, z), "House Arrest: at this boss");
-			}
 
 			if (!w.Has(RestrainingOrder))
-			{
 				return new(Off(-6f * red, z), "No debuff: at this boss");
-			}
 
 			// AsuMech's NA party takes the closer side.
 			var west = w.Keep<bool>("far west", w => w.Practice && na && w.Party.Find(static p => !p.You && p.Statuses.ContainsKey(RestrainingOrder)) is { } other
@@ -60,9 +52,7 @@ internal static partial class TeaStrats
 		];
 	}
 
-	#endregion
-
-	#region Alexander Prime
+	// --- Alexander Prime
 
 	private static List<StratLive> LivePrime(TeaStratPicks picks)
 	{
@@ -86,9 +76,7 @@ internal static partial class TeaStrats
 		{
 			var ties = w.Links.FindAll(static l => l.Id == OrbTether);
 			if (ties.Count < 4 || Side(w, 0f, 21.5f) is not { } alexander)
-			{
 				return null;
-			}
 
 			if (ties.FindIndex(l => l.To == w.You.Id) is >= 0 and var mine)
 			{
@@ -102,14 +90,10 @@ internal static partial class TeaStrats
 			foreach (var p in (ReadOnlySpan<PartyPosition>)[MT, OT, M1, M2, H1, H2, R1, R2])
 			{
 				if (p == w.Position)
-				{
 					return 10 + Math.Min(place, 3);
-				}
 
 				if (w.Who(p) is { } other && !ties.Exists(l => l.To == other.Id))
-				{
 					place++;
-				}
 			}
 
 			return null;
@@ -118,9 +102,7 @@ internal static partial class TeaStrats
 		static StratCue? Place(StratWorld w)
 		{
 			if (Job(w) is not { } job)
-			{
 				return null;
-			}
 
 			var (x, z) = job switch
 			{
@@ -134,14 +116,10 @@ internal static partial class TeaStrats
 				_ => (5.2f, -7f),
 			};
 			if (Side(w, x, z) is not { } at)
-			{
 				return null;
-			}
 
 			if (job >= 10)
-			{
 				return w.Clock < 46.9f ? new(at, "Crystal: your corner of the box") : null;
-			}
 
 			// It goes off as it touches you.
 			var done = w.Keep<bool>("orb is gone", w => w.Clock > 52.8f
@@ -169,9 +147,9 @@ internal static partial class TeaStrats
 		StratCue? Flames3(StratWorld w)
 		{
 			var (x, z, text) = w.Position == first
-				? w.Clock < 57.9f ? (-17.7f, -4.3f, "First flame: right at him") : (-13.8f, -11.5f, "Out of the flames")
+				? w.Clock < 57.9f ? (-17.7f, -4.3f, "First flame: right at Brute Justice") : (-13.8f, -11.5f, "Out of the flames")
 				: w.Position == second
-				? w.Clock < 57.8f ? (-9f, 3.5f, "Second flame: wait") : w.Clock < 60.1f ? (-15.1f, 0.1f, "Second flame: right at him") : (-6f, -5.5f, "Out of the flame")
+				? w.Clock < 57.8f ? (-9f, 3.5f, "Second flame: wait") : w.Clock < 60.1f ? (-15.1f, 0.1f, "Second flame: right at Brute Justice") : (-6f, -5.5f, "Out of the flame")
 				: (-15.2f, 9f, "Everyone shares the third flame");
 			if (!IsTank(w.Position))
 			{
@@ -186,17 +164,13 @@ internal static partial class TeaStrats
 		static float? Heart(StratWorld w)
 		{
 			if (w.Clock < 70f || w.Object(TrueHeart) is not { } heart)
-			{
 				return w.Keep<float>("heart", static _ => null);
-			}
 
 			var from = w.Keep<Vector2>("heart from", w => w.Clock < 70.5f ? heart.At : null);
 			return w.Keep<float>("heart", _ =>
 			{
 				if (from is not { } start || Vector2.Distance(start, heart.At) < 1.2f)
-				{
 					return null;
-				}
 
 				var ahead = Vector2.Normalize(heart.At - start);
 				var at = start - Center;
@@ -212,26 +186,18 @@ internal static partial class TeaStrats
 		{
 			_ = HadOrder(w);
 			if (Heart(w) is not { } way)
-			{
 				return null;
-			}
 
 			var tanks = way + (picks.Tanks == TeaSide.Left ? -90f : 90f);
 			var party = tanks + 180f;
 			if (IsTank(w.Position))
-			{
 				return new(StratMap.At(tanks + (w.Position == MT ? -4f : 4f), 17.6f), "Tanks: this side");
-			}
 
 			if (w.Has(SharedSentence))
-			{
 				return new(StratMap.At(tanks, 16.4f), "Shared Sentence: with the tanks");
-			}
 
 			if (w.Has(RestrainingOrder))
-			{
 				return new(StratMap.At(party, 18.2f), "Restraining Order: at the wall");
-			}
 
 			if (w.Has(AggravatedAssault))
 			{
@@ -246,24 +212,16 @@ internal static partial class TeaStrats
 		StratCue? Sword(StratWorld w)
 		{
 			if (w.Position == (na ? H1 : H2))
-			{
-				return new(Off(0f, -2f), "Alpha Sword: north of him");
-			}
+				return new(Off(0f, -2f), "Alpha Sword: north of Cruise Chaser");
 
 			if (w.Position == (na ? H2 : H1))
-			{
-				return new(Off(0f, 2.5f), "Alpha Sword: south of him");
-			}
+				return new(Off(0f, 2.5f), "Alpha Sword: south of Cruise Chaser");
 
 			if (w.Position == OT)
-			{
 				return new(Off(18.5f, 0f), "Super Jump: at the wall");
-			}
 
 			if (HadOrder(w) && !IsTank(w.Position))
-			{
-				return new(Off(-3f, 0.2f), "Alpha Sword: west of him");
-			}
+				return new(Off(-3f, 0.2f), "Alpha Sword: west of Cruise Chaser");
 
 			// After the third one a little further away from OT.
 			var place = w.Position switch { MT => Off(0f, -0.6f), M1 => Off(0.9f, 0f), M2 => Off(0.2f, 0.6f), R1 => Off(1f, -1f), _ => Off(1f, 0.9f) } - Center;
@@ -274,22 +232,16 @@ internal static partial class TeaStrats
 		{
 			var marked = w.MarkedOnes("alex2_robo_ballistick1t", 157.5f);
 			if (marked.Count < 2)
-			{
 				return null;
-			}
 
 			var (one, two) = (w.PositionOf(marked[0]), w.PositionOf(marked[1]));
 			if (one > two)
-			{
 				(one, two) = (two, one);
-			}
 
 			// The first one of the list goes east: a melee, if there is one.
 			var east = one;
 			if (w.Position == one || w.Position == two)
-			{
 				return w.Position == east ? new(Off(4.4f, -0.3f), "Circle: with the tanks") : new(Off(-5.2f, -0.3f), "Circle: with the healers");
-			}
 
 			return w.Position switch
 			{
@@ -311,7 +263,7 @@ internal static partial class TeaStrats
 
 		return
 		[
-			StratLive.Idle(Orbs, "Before", Phase, 0f, 22.4f, w => !IsTank(w.Position) ? Fight(w, 0f, 0f) : (w.Position == OT) == picks.OffTankFirst ? Off(0f, -6.1f) : Off(-6.4f, 1f)),
+			StratLive.Idle(Orbs, "Before", Phase, 0f, 22.4f, w => !IsTank(w.Position) ? Fight(w, 0f, 0f) : (w.Position == OT) == picks.OffTankFirst ? Off(0f, -6.1f) : Off(-6.4f, 1f), "Behind Alexander"),
 			new(Orbs, "Wait", Phase, 28.5f, 41f, static w => Job(w) == null ? new(Near(Center, w.Position), "Wait in the middle") : null),
 			new(Orbs, "Place", Phase, 34f, 53f, Place),
 			new(Orbs, "Run", Phase, 46.9f, 54.4f, Shatter),
@@ -320,13 +272,13 @@ internal static partial class TeaStrats
 				: Near(Center + ((at - Center) * 2f), w.Position), "Wait: watch where the True Heart flies") : null),
 			new(Cross, "Split", Phase, 70.4f, 78f, Split),
 			new(Swords, "Sword", Phase, 78f, 88.2f, Sword),
-			StratLive.Idle(Swords, "After", Phase, 88.2f, 121f, static w => Fight(w, -0.4f, w.Clock > 110f ? 0.8f : 4f)),
+			StratLive.Idle(Swords, "After", Phase, 88.2f, 121f, static w => Fight(w, -0.4f, w.Clock > 110f ? 0.8f : 4f), "Behind Alexander"),
 			new(Hole, "Wait", Phase, 120.8f, 132f, static w => NumberAgain(w) == null ? new(Near(Center, w.Position), "Wait in the middle") : null),
 			new(Hole, "Number", Phase, 130.3f, 160f, static w => Wormhole(w) is not { } cue ? null
 				: PushIn(w) is { } push && push < PushTold ? cue with { Text = $"{cue.Text} + {Brace(w)}!" } : cue),
 			new(Last, "Circles", Phase, 158.4f, 163.9f, Enumerations),
 			new(Holy, "Holy", Phase, 163.8f, 180.6f, static w => IsTank(w.Position) ? null : new(Near(Off(-0.9f, 5.6f), w.Position), "Everyone together: Mega Holy")),
-			StratLive.Idle(Holy, "Holy", Phase, 163.8f, 193f, static w => Fight(w, 0f, 1.6f)),
+			StratLive.Idle(Holy, "Holy", Phase, 163.8f, 193f, static w => Fight(w, 0f, 1.6f), "Behind Alexander"),
 			new(Holy, "Adds", Phase, 192f, 204f, static w => new(Near(Off(2.4f, 6.4f), w.Position), "Between the two of them")),
 			StratLive.Idle(Holy, "Adds", Phase, 204f, 239f, static w => Near(Off(1.6f, 6.4f), w.Position), "Between the two of them"),
 			new(Holy, "Judgment", Phase, 239.3f, 253f, static w => new(Near(Off(0f, 3f), w.Position), IsTank(w.Position) ? "Divine Judgment: a tank's limit break" : "Everyone together")),
@@ -338,26 +290,24 @@ internal static partial class TeaStrats
 		for (var n = 1; n <= 8; n++)
 		{
 			if (w.MarkedOnes($"m0361trg_a{n}t", 129f).Exists(static p => p.You))
-			{
 				return n;
-			}
 		}
 
 		return null;
 	});
 
-	// When Cruise Chaser hits 1 to 8, from 24 kills. He throws the odd ones 5y ahead, and the even ones back unless they look at him: out of
-	// the arena from the corners, so everyone presses Surecast or Arm's Length for it.
+	// When Cruise Chaser hits 1 to 8, from 24 kills. He throws the odd ones 5y ahead, and the even ones back unless they look at him: out of the arena from the corners, so everyone presses Surecast
+	// or Arm's Length for it.
 	private static readonly float[] PushedAt = [140.3f, 142f, 144.6f, 146.2f, 148.75f, 150.4f, 153f, 154.75f];
 
 	// Told this long before, and pressed by Alxaal a bit later: it lasts 6 seconds.
 	private const float PushTold = 5f;
 	private const float PushPressed = 4.5f;
 
-	/// <summary>Seconds until Cruise Chaser throws you in the Wormhole. Null: not yet, already done, or nothing can throw you.</summary>
+	// Seconds until Cruise Chaser throws you in the Wormhole. Null: not yet, already done, or nothing can throw you.
 	private static float? PushIn(StratWorld w) => NumberAgain(w) is { } number && PushedAt[number - 1] - w.Clock is >= 0f and var left && !w.Has(StratPlayer.Immune) ? left : null;
 
-	/// <summary>Whether Alxaal presses the player's knockback immunity now.</summary>
+	// Whether Alxaal presses the player's knockback immunity now.
 	public static bool Braces(StratWorld w) => PushIn(w) is <= PushPressed;
 
 	private static string Brace(StratWorld w) => w.You.Magical ? "Surecast" : "Arm's Length";
@@ -366,9 +316,7 @@ internal static partial class TeaStrats
 	{
 		if (NumberAgain(w) is not { } number || w.Keep<float>("wormhole turn", static w => w.Object(AlexanderPrime) is { } him && Vector2.Distance(him.At, Center) > 15f
 			? him.At.Y < Center.Y ? 180f : 0f : null) is not { } turn)
-		{
 			return null;
-		}
 
 		Vector2 T(float x, float z) => Turn(Off(x, z), turn);
 
@@ -433,9 +381,7 @@ internal static partial class TeaStrats
 		static Vector2 Out(StratWorld w, Vector2 spot)
 		{
 			if (w.Keep<Vector2>("out of the line", w => w.Clock < 131.6f ? null : Clear(w, spot)) is { } kept)
-			{
 				return kept;
-			}
 
 			return spot;
 		}
@@ -445,9 +391,7 @@ internal static partial class TeaStrats
 			const float Width = 4.4f;
 			var saws = w.Objects.FindAll(static o => o.Id == SteamChakram);
 			if (saws.Count < 2)
-			{
 				return null;
-			}
 
 			foreach (var saw in saws)
 			{
@@ -464,6 +408,4 @@ internal static partial class TeaStrats
 			return Vector2.Distance(spot, Center) > 18.5f ? Center + (Vector2.Normalize(spot - Center) * 18.5f) : spot;
 		}
 	}
-
-	#endregion
 }

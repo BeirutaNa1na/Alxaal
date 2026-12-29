@@ -50,13 +50,9 @@ internal static partial class TeaStrats
 		{
 			var step = steps[i + 1];
 			if (next[i] is { } at)
-			{
 				step.Draw(Circle(StratTone.Danger, At(way + at, 14f), 10f), Circle(StratTone.Danger, At(way + at + 180f, 14f), 10f));
-			}
 			else
-			{
 				step.Draw(Circle(StratTone.Danger, Center, 10f));
-			}
 		}
 
 		steps[1].Draw(Circle(StratTone.Shown, At(way, 14f), 10f), Circle(StratTone.Shown, At(way + 180f, 14f), 10f));
@@ -77,16 +73,12 @@ internal static partial class TeaStrats
 				{
 					// It only draws for whoever is within 6 yalms of him.
 					if (Vector2.Distance(step.Spots[me], from) <= 6f)
-					{
 						m.Add(Wedge(0xFF0000, from, bearing + 90f, 90f, 34f));
-					}
 				});
 				chaser = spot;
 			}
 			else
-			{
 				step.Draw(Line(StratTone.Cone, chaser, chaser + (Vector2.Normalize(spot - chaser) * 45f), 5f), Marker(StratTone.Boss, chaser, "CC"));
-			}
 		}
 
 		for (var i = 0; i < steps.Count; i++)
@@ -101,9 +93,7 @@ internal static partial class TeaStrats
 				foreach (var p in Everyone)
 				{
 					if (Number(p) >= gone)
-					{
 						m.Add(Words(p, $"{Number(p)}", size: 2f));
-					}
 				}
 			});
 		}
@@ -117,9 +107,7 @@ internal static partial class TeaStrats
 				foreach (var side in (float[])[0f, 180f])
 				{
 					if (at is { } pair)
-					{
 						m.Add(Ring(0xFF0000, At(way + pair + side, 14f), 10f) with { Fill = Filled });
-					}
 
 					if (label > 0)
 					{
@@ -129,9 +117,7 @@ internal static partial class TeaStrats
 				}
 
 				if (at is null)
-				{
 					m.Add(Ring(0xFF0000, Center, 10f) with { Fill = Filled });
-				}
 			});
 		}
 

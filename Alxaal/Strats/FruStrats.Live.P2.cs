@@ -7,18 +7,18 @@ namespace Alxaal.Strats;
 // Alxaal's marks for P2 and the crystals after it.
 internal static partial class FruStrats
 {
-	/// <summary>The lock-on mark of Frigid Stone.</summary>
+	// The lock-on mark of Frigid Stone.
 	private const string FrigidStone = "tag_ae5m_8s_0v";
 
 	private const uint HolyPuddle = 0x1EBC4F;
 	private const string RayMark = "share_laser_5sec_0t";
 
-	/// <summary>Your part in Light Rampant. Tower: which one, -1 for the puddles. First: from the north (NA west).</summary>
+	// Your part in Light Rampant. Tower: which one, -1 for the puddles. First: from the north (NA west).
 	private readonly record struct RampantPlace(int Tower, bool First);
 
 	private readonly record struct RedMirrors(float One, float Two);
 
-	/// <summary>A slide over the ice, and when the way is free on the phase's clock.</summary>
+	// A slide over the ice, and when the way is free on the phase's clock.
 	private readonly record struct SlideWay(Vector2 To, float Go);
 
 	private static List<StratLive> LiveP2(bool na)
@@ -41,9 +41,7 @@ internal static partial class FruStrats
 		static StratCue? Kick(StratWorld w, bool drop)
 		{
 			if (Axis(w) is not { } axis || SupportsMarked(w) is not { } supports || Axe(w) is not { } axe)
-			{
 				return null;
-			}
 
 			var marked = IsSupport(w.Position) == supports;
 			var at = At(DustWay(w.Position, marked, axis), drop ? DustDrop(axe, marked) : DustKick(axe, marked));
@@ -54,9 +52,7 @@ internal static partial class FruStrats
 		static float? Thrown(StratWorld w)
 		{
 			if (Axis(w) is not { } axis || SupportsMarked(w) is not { } supports || Axe(w) is not { } axe)
-			{
 				return null;
-			}
 
 			var stars = w.HitsFrom(40199, 41f);
 			if (stars.Count < 4)
@@ -65,9 +61,7 @@ internal static partial class FruStrats
 				foreach (var p in Everyone)
 				{
 					if (IsSupport(p) == supports)
-					{
 						stars.Add(At(DustWay(p, true, axis), DustDrop(axe, true)));
-					}
 				}
 			}
 
@@ -78,17 +72,13 @@ internal static partial class FruStrats
 		(float Start, float Turn)? Run(StratWorld w)
 		{
 			if (w.Started(40208) is not [var holy, ..])
-			{
 				return null;
-			}
 
 			_ = Puddles(w, 0f);
 			var start = Axis(w) is { } axis ? DustSide(w.Position, axis)
 				: w.Keep("holy start", static w => w.Clock > 50.2f && Vector2.Distance(w.You.At, Center) > 9f ? Eighth(Bearing(Center, w.You.At)) : (float?)null);
 			if (start is not { } from)
-			{
 				return null;
-			}
 
 			// AsuMech's NA party sets off a little further on when she is on your own line.
 			var turn = HolyTurn(na, from, Eighth(Bearing(Center, holy.At)));
@@ -102,9 +92,7 @@ internal static partial class FruStrats
 			foreach (var thing in w.Objects)
 			{
 				if (thing.Id == HolyPuddle && w.Keep($"puddle {thing.At.X:F0} {thing.At.Y:F0}", static w => (float?)w.Clock) is { } since && since + 10.9f > at)
-				{
 					there.Add(thing.At);
-				}
 			}
 
 			return there;
@@ -117,9 +105,7 @@ internal static partial class FruStrats
 		StratCue? Gaze(StratWorld w)
 		{
 			if (Run(w) is not var (start, turn))
-			{
 				return null;
-			}
 
 			var at = HolySpot(start, turn, 4);
 			return new(at, "Look away")
@@ -132,40 +118,31 @@ internal static partial class FruStrats
 		static StratCue? Cross(StratWorld w)
 		{
 			if (w.Started(40208) is not [var holy, ..])
-			{
 				return null;
-			}
 
 			var shiva = Bearing(Center, holy.At);
 			var from = w.Keep("ice start", static w => (Vector2?)w.You.At) ?? w.You.At;
 			return w.Keep("cross", w =>
 			{
 				if (SlideSpot(from, shiva, true, Puddles(w, 65f)) != null)
-				{
 					return null;
-				}
 
 				for (var go = w.Clock + 0.7f; go < 61.6f; go += 0.1f)
 				{
 					if (SlideSpot(from, shiva, false, Puddles(w, go), Puddles(w, 65f), true) is { } to)
-					{
 						return new SlideWay(to, go);
-					}
 				}
 
 				return (SlideWay?)null;
 			}) is { } way ? new(way.To, "Slide over here") { Slides = true, Lead = MathF.Max(way.Go - w.Clock, 0.7f) } : null;
 		}
 
-		// Her reflection's two cleaves, from where you are on the ice: front first is only safe behind her. A way that a puddle still
-		// covers is shown with the time to wait for it.
+		// Her reflection's two cleaves, from where you are on the ice: front first is only safe behind her. A way that a puddle still covers is shown with the time to wait for it.
 		static StratCue? Slide(StratWorld w, bool second)
 		{
 			_ = Puddles(w, 0f);
 			if (w.Keep("cleave", static w => w.Cast(40193, 40194)) is not { } cleave)
-			{
 				return null;
-			}
 
 			var from = w.Keep($"ice {second}", static w => (Vector2?)w.You.At) ?? w.You.At;
 			if (w.Keep($"slide {second}", w =>
@@ -176,17 +153,13 @@ internal static partial class FruStrats
 					for (var go = w.Clock + (second ? 0.4f : 0.7f); go < (second ? 67.6f : 65.4f); go += 0.1f)
 					{
 						if (SlideSpot(from, shiva, behind, Puddles(w, go), second || !sure ? null : Puddles(w, 67.3f)) is { } to)
-						{
 							return new SlideWay(to, go);
-						}
 					}
 				}
 
 				return SlideSpot(from, shiva, behind) is { } any ? new SlideWay(any, w.Clock) : (SlideWay?)null;
 			}) is not { } way)
-			{
 				return null;
-			}
 
 			var wait = way.Go - w.Clock;
 			return new(way.To, SlideWords(from, way.To)) { Slides = true, Lead = MathF.Max(wait, second ? 0.4f : 0.7f) };
@@ -207,9 +180,7 @@ internal static partial class FruStrats
 			foreach (var p in w.Party)
 			{
 				if (!p.Dead && Vector2.Distance(p.At, Center) > 1f)
-				{
 					way += Vector2.Normalize(p.At - Center);
-				}
 			}
 
 			return way.Length() > 3f ? new(At(Bearing(Center, Center + way), 6f), "Stack in one line") : null;
@@ -220,9 +191,7 @@ internal static partial class FruStrats
 		StratCue? First(StratWorld w)
 		{
 			if (Blue(w) is not { } blue)
-			{
 				return null;
-			}
 
 			// She casts where she stands; until then her spot is the one she's pulled to.
 			var shiva = w.Cast(40203) is { } kick && Vector2.Distance(kick.At, Center) > 3f ? kick.At : At(blue + 180f, 8f);
@@ -248,9 +217,7 @@ internal static partial class FruStrats
 		StratCue? AtMirrors(StratWorld w)
 		{
 			if (Blue(w) is not { } blue || Reds(w) is not { } reds || Which(w, 110f, 40220, 40221) is not { } pairs)
-			{
 				return null;
-			}
 
 			return new(w.Practice ? PracticeAfterMirror(na, w.Position, pairs, RedMirror(MT, blue, reds.One, reds.Two), RedMirror(H1, blue, reds.One, reds.Two))
 				: AfterMirrorSpot(na, w.Position, pairs, RedMirror(w.Position, blue, reds.One, reds.Two), Clockwise(blue, reds)), BanishWords(pairs));
@@ -264,9 +231,7 @@ internal static partial class FruStrats
 			{
 				var free = Array.FindAll(Everyone, p => !Chained(who(p)));
 				if (free is not [var one, var two])
-				{
 					return null;
-				}
 
 				return w.Position == one || w.Position == two
 					? new RampantPlace(-1, DropsFirst(na, w.Position, w.Position == one ? two : one))
@@ -278,9 +243,7 @@ internal static partial class FruStrats
 		StratCue? Hammers(StratWorld w)
 		{
 			if (Rampage(w) is not { Tower: < 0 } mine)
-			{
 				return null;
-			}
 
 			var down = Passed(w, 136.4f, 138f, 139.55f, 141.1f);
 			return new(PuddlePath(na, mine.First)[down], down == 0 ? "First puddle here" : down == 4 ? "Last puddle here" : "Next puddle here") { Around = down == 0 ? 0f : 0.1f };
@@ -288,8 +251,8 @@ internal static partial class FruStrats
 
 		StratCue? LightTower(StratWorld w) => Rampage(w) is { Tower: >= 0 } mine ? new(RampantTowers[mine.Tower], "Your tower") : null;
 
-		// As in kills: a moment on the start spot so that everyone can see who has no chain, then halfway to the tower, and in once the first
-		// puddles are down. The towers in the north and south have no such spot: the puddles begin there.
+		// As in kills: a moment on the start spot so that everyone can see who has no chain, then halfway to the tower, and in once the first puddles are down. The towers in the north and south have
+		// no such spot: the puddles begin there.
 		StratCue? RampantWait(StratWorld w) => new StratCue(RampantStart(w.Position), Rampage(w) is not { } mine ? "Your start spot"
 			: mine.Tower < 0 ? "Wait, then the puddles" : $"Wait, then tower {Compass[(int)(Eighth(Bearing(Center, RampantTowers[mine.Tower])) / 45f) % 8]}");
 
@@ -308,9 +271,7 @@ internal static partial class FruStrats
 		{
 			// Whoever drops the puddles has one more to go.
 			if (Half(w) is not { } half || (w.Clock < 142.65f && Rampage(w) is not { Tower: >= 0 }))
-			{
 				return null;
-			}
 
 			var northFirst = w.Keep("orbs", static w => w.Cast(40219) is { } orb ? MathF.Abs(MathF.IEEERemainder(Bearing(Center, orb.At), 120f)) < 25f : (bool?)null);
 			return step == 0 || northFirst != null ? new(OrbSpot(half < 100f, northFirst ?? half >= 100f, step), OrbWords(step)) { Pools = LightPools(w) } : null;

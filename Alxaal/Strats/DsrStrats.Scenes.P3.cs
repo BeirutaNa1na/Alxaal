@@ -14,7 +14,7 @@ internal static partial class DsrStrats
 	private const uint DiveUp = 2756;
 	private const uint DiveDown = 2757;
 
-	#region Where to be in Dive from Grace
+	// --- Where to be in Dive from Grace
 
 	// Places in the line: 0 east, 1 south, 2 west. The second in line only have two: 0 northeast, 2 northwest.
 	private static readonly Vector2[] OddSpots = [At(90f, 6.7f), At(180f, 6.7f), At(270f, 6.7f)];
@@ -22,7 +22,7 @@ internal static partial class DsrStrats
 
 	private static Vector2 DiveSpot(int line, int place) => line == 1 ? EvenSpots[place / 2] : OddSpots[place];
 
-	/// <summary>Your place with an arrow in your line: arrows take the sides, circles the south. Null: any that is free.</summary>
+	// Your place with an arrow in your line: arrows take the sides, circles the south. Null: any that is free.
 	private static int? ArrowPlace(uint dive, bool arrows, bool west) => dive switch
 	{
 		DiveUp => west ? 0 : 2,
@@ -30,7 +30,7 @@ internal static partial class DsrStrats
 		_ => arrows ? 1 : null,
 	};
 
-	/// <summary>Whose turn it is to take the towers a line left: the thirds, then the firsts from the sides, then the seconds and the first from the south.</summary>
+	// Whose turn it is to take the towers a line left: the thirds, then the firsts from the sides, then the seconds and the first from the south.
 	private static int TakesTower(int line, int number, int place) => line switch
 	{
 		0 => number == 2 ? place : -1,
@@ -42,14 +42,12 @@ internal static partial class DsrStrats
 
 	private static Vector2 Beyond(Vector2 tower, float more) => At(Bearing(Center, tower), Vector2.Distance(Center, tower) + more);
 
-	/// <summary>Around Nidhogg's swings: toward a tower or north.</summary>
+	// Around Nidhogg's swings: toward a tower or north.
 	private static Vector2 DiveWheel(PartyPosition p, Vector2? tower, bool inside) => tower is { } at ? At(Bearing(Center, at), inside ? 3.5f : 10f) : DiveNorth(p, inside ? 3.5f : 10f);
 
 	private static string WheelWords(bool tower, bool inside, bool soak) => (inside ? "In" : "Out") + (tower ? soak ? ", take the tower" : ", toward your tower" : ", north");
 
 	private static string FaceWords(uint dive, bool west) => dive == DiveCircle ? "Place your tower here" : west ? "Face west" : "Face east";
-
-	#endregion
 
 	private static StratScene DiveScene(DsrHogg hogg, Random random)
 	{
@@ -59,9 +57,7 @@ internal static partial class DsrStrats
 		var arrows = random.Shuffled(0, 1, 2)[..(random.Flip() ? 1 : 2)];
 		int Number(PartyPosition p) => Array.FindIndex(lines, line => line.Contains(p));
 		foreach (var line in lines)
-		{
 			Array.Sort(line);
-		}
 
 		// Everyone with an arrow looks the same way: west with the up arrow in the east, or the other way around.
 		var west = hogg == DsrHogg.West;
@@ -77,9 +73,7 @@ internal static partial class DsrStrats
 		for (var line = 0; line < 3; line++)
 		{
 			foreach (var p in lines[line])
-			{
 				places[p] = ArrowPlace(Dive(p), arrows.Contains(line), west) ?? (Array.IndexOf(lines[line], p) * (line == 1 ? 2 : 1));
-			}
 		}
 
 		// Where a dive leaves its tower: 14 yalms in front of or behind whoever has the arrow.
@@ -128,9 +122,7 @@ internal static partial class DsrStrats
 				step.Give(p, InLine[Number(p)]);
 				var left = steps.IndexOf(drops[Number(p)]) - steps.IndexOf(step);
 				if (left >= 0)
-				{
 					step.Give(p, Dive(p), left == 0 ? 2 : 4 + (left * 4));
-				}
 
 				if (left == 0)
 				{
@@ -145,37 +137,27 @@ internal static partial class DsrStrats
 		}
 
 		foreach (var step in (StratStep[])[drop1, drop3])
-		{
 			step.Draw(Circle(StratTone.Stack, At(0f, 8f), 6f));
-		}
 
 		foreach (var (step, line) in ((StratStep, int)[])[(wheel1, 0), (soak1, 0), (soak2, 1), (wheel2, 2), (soak3, 2)])
 		{
 			foreach (var p in lines[line])
-			{
 				step.Draw(Circle(StratTone.Tower, Lands(p), 5f));
-			}
 		}
 
 		foreach (var (step, line) in ((StratStep, int)[])[(bait1, 0), (bait2, 1), (bait3, 2)])
 		{
 			foreach (var p in lines[line])
-			{
 				step.Draw(Line(StratTone.Danger, Lands(p), At(Bearing(Center, Lands(p)), 30f), 4f), Marker(StratTone.Object, Lands(p), "Nidhogg"));
-			}
 		}
 
 		foreach (var (step, inside) in ((StratStep, bool)[])[(wheel1, lashFirst[0]), (soak1, !lashFirst[0]), (wheel2, lashFirst[1]), (soak3, !lashFirst[1])])
 		{
 			step.Draw(inside ? Donut(StratTone.Danger, Center, 8f, 30f) : Circle(StratTone.Danger, Center, 8f));
 			if (inside)
-			{
 				step.Layout("DSR P3 Lash Marker", (_, m) => m.Add(Band(0xFF0000, Center, 8f, 28f) with { Thick = 4f, Fill = 0.5f }));
-			}
 			else
-			{
 				step.Layout("DSR P3 Gnash Marker", (_, m) => m.Add(Ring(0xFF0000, Center, 8f) with { Thick = 4f, Fill = 0.49f }));
-			}
 		}
 
 		const string script = Scripts + "P3_Dive_from_Grace_Neo";
@@ -198,16 +180,12 @@ internal static partial class DsrStrats
 			foreach (var p in lines[Number(me)])
 			{
 				if (p != me)
-				{
 					m.Add(Ring(0xEF00FF, p, 0f).Led() with { Thick = 4f });
-				}
 			}
 		});
 		// Its spots are 8 yalms out, on the edge of both swings.
 		foreach (var step in (StratStep[])[wheel1, soak1, wheel2, soak3])
-		{
 			_ = step.Aside(script);
-		}
 
 		foreach (var (step, stage) in ((StratStep, int)[])[(drop1, 0), (wheel1, 1), (soak1, 1), (bait1, 2), (soak2, 3), (bait2, 4), (drop3, 4), (wheel2, 5), (soak3, 5), (bait3, 6)])
 		{
@@ -267,14 +245,14 @@ internal static partial class DsrStrats
 	// First, second and third in line.
 	private static readonly uint[] InLine = [3004, 3005, 3006];
 
-	#region Where to be at the four towers
+	// --- Where to be at the four towers
 
 	// From the northeast clockwise: who stays at the tower and who goes where one is missing.
 	private static readonly (PartyPosition Stays, PartyPosition Flexes)[] TowerPairs = [(R1, MT), (H2, M2), (R2, OT), (H1, M1)];
 
 	private static int TowerHome(PartyPosition p) => Array.FindIndex(TowerPairs, pair => pair.Stays == p || pair.Flexes == p);
 
-	/// <summary>Who takes which of the four towers, by how many each one asks for: clockwise first, then counterclockwise, then across.</summary>
+	// Who takes which of the four towers, by how many each one asks for: clockwise first, then counterclockwise, then across.
 	private static Dictionary<PartyPosition, int> TakeTowers(int[] need)
 	{
 		var left = (int[])need.Clone();
@@ -311,19 +289,17 @@ internal static partial class DsrStrats
 
 	private static Vector2 TowerApart(PartyPosition p) => new((IsSupport(p) ? -0.7f : 0.7f) * (IsFirst(p) ? 1f : -1f), (int)p % 2 == 0 ? -0.6f : 0.6f);
 
-	/// <summary>Next to your tower; the main tank turns him northeast, so whoever waits there stays out of his cone.</summary>
+	// Next to your tower; the main tank turns him northeast, so whoever waits there stays out of his cone.
 	private static Vector2 LanceSpot(PartyPosition p) => p == MT ? TowerCorner(0, 6.5f) : p == R1 ? TowerCorner(0, 15f) : TowerCorner(TowerHome(p), 8f) + TowerApart(p);
 
 	private static Vector2 SplitSide(PartyPosition p, int tower, float far = 10.5f) => At(tower < 2 ? 90f : 270f, far) + (TowerApart(p) * 1.2f);
-
-	#endregion
 
 	private static StratScene FourTowersScene(bool na, Random random)
 	{
 		int[][] sets = [[1, 1, 3, 3], [1, 2, 2, 3], [1, 1, 2, 4], [2, 2, 2, 2]];
 		var need = random.Shuffled(sets[random.Next(4)]);
 		var tower = TakeTowers(need);
-		var lance = new StratStep("Main tank northeast, out of the cone once he casts, pairs next to their towers", LanceSpot).Guide("Start", static p => p == MT ? "Turn him northeast" : "Next to your tower");
+		var lance = new StratStep("Main tank northeast, out of the cone once Nidhogg casts, pairs next to their towers", LanceSpot).Guide("Start", static p => p == MT ? "Turn Nidhogg northeast" : "Next to your tower");
 		lance.Draw(Fan(StratTone.Danger, Center, 45f, 90f, 13f), Marker(StratTone.Boss, Center, "Nidhogg"));
 		lance.Layout("DSR P3 Drachenlance Cone", static (_, m) => m.Add(Wedge(0x00FFFF, Center, 45f, 90f, 13f) with { Thick = 3f }));
 		var soak = new StratStep("As many in each tower as it asks for", p => TowerCorner(tower[p], 11.31f) + TowerApart(p)).Guide("Towers", "Your tower");
@@ -338,17 +314,13 @@ internal static partial class DsrStrats
 			p => !IsTank(p) ? Side(p) : na ? At(p == MT ? 0f : 180f, 8f) : p == MT ? Toward(Center, Side(targets[0])) : Toward(TowerCorner(quiet, 9f), Side(targets[1])))
 			.Guide("Split", p => IsTank(p) ? "Take a tether" : tower[p] < 2 ? "East" : "West");
 		foreach (var step in (StratStep[])[soak, bait, split])
-		{
 			step.Draw(Marker(StratTone.Boss, Center, "Nidhogg"));
-		}
 
 		for (var i = 0; i < 4; i++)
 		{
 			soak.Draw(Circle(StratTone.Tower, TowerCorner(i, 11.31f), 5f, need[i].ToString()));
 			foreach (var step in (StratStep[])[bait, split])
-			{
 				step.Draw(Line(step == bait ? StratTone.Shown : StratTone.Danger, TowerCorner(i, 11.31f), TowerCorner(i, 30f), 4f), Marker(StratTone.Object, TowerCorner(i, 11.31f), "Nidhogg"));
-			}
 
 			var from = TowerCorner(i, 11.31f);
 			split.Layout("DSR P3 Geirskogul Lines", (_, m) => m.Add(Strip(0xFF0000, from, At(Bearing(Center, from), 41.3f), 4f, 0.27f) with { Thick = 4f }));
