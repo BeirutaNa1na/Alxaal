@@ -179,7 +179,23 @@ internal static partial class FruStrats
 			var waves = w.Started(40252);
 			var first = waves.Count > 0 ? waves[0].At.X > 100f ? 1 : -1 : 0;
 			var second = waves.Count > 1 ? waves[1].At.Y > 100f ? 1 : -1 : 0;
-			return CrystalMove(new(has, mine, mirrored), w.Position, w.Clock, w.You.At, Pool(w, has), first, second, busy);
+			var cue = CrystalMove(new(has, mine, mirrored), w.Position, w.Clock, w.You.At, Pool(w, has), first, second, busy);
+
+			// Away from where the wind in your corner really stands.
+			return cue is { Throw: not null } thrown && WindNear(w) is { } wind ? thrown with { Throw = PushFrom(wind, WindPush) } : cue;
+		}
+
+		static Vector2? WindNear(StratWorld w)
+		{
+			Vector2? near = null;
+			foreach (var p in w.Party)
+			{
+				if (p is { You: false, Dead: false } && p.Statuses.ContainsKey(Claw) && p.Statuses.ContainsKey(2463)
+					&& (near is not { } other || Vector2.Distance(p.At, w.You.At) < Vector2.Distance(other, w.You.At)))
+					near = p.At;
+			}
+
+			return near;
 		}
 
 		// Splatoon's script shows where to go in the end, but not when: it is only taken down while Alxaal has a spot.

@@ -202,7 +202,7 @@ internal static partial class FruStrats
 			var (ahead, beside) = !thrown ? (Vector2.Distance(gaia, Center) - 3.5f, 2f) : w.Practice ? (Vector2.Distance(gaia, Center) - 2f, 4f) : (3f, 5f);
 			var outward = At(way, 1f) - Center;
 			var spot = Center + (outward * ahead) + (new Vector2(-outward.Y, outward.X) * (left ? -beside : beside));
-			return new(spot, thrown ? "Last stack" : "Knockback from here") { Throw = thrown ? null : Push(gaia, spot, 21f) };
+			return new(spot, thrown ? "Last stack" : "Knockback from here") { Throw = thrown ? null : PushFrom(gaia, 21f) };
 		}
 
 		StratCue? Dance(StratWorld w)

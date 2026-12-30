@@ -242,6 +242,9 @@ internal static partial class FruStrats
 	private const float SecondGlasses = 112.5f;
 	private const float FirstGlasses = 107.4f;
 	private const float WindsBlow = 110.4f;
+
+	// How far they throw the others, away from who has the wind.
+	private const float WindPush = 30f;
 	private const float HolyHits = 114.3f;
 	private const float FirstWaveHalf = 118.5f;
 	private const float SecondWaveKnown = 120.3f;
@@ -297,7 +300,7 @@ internal static partial class FruStrats
 			return clock >= WindsBlow ? To(12.3f * late, -12.7f, "Stack")
 				: mine.Has == CrystalDebuff.Eruption ? To(11.8f * late, -15.3f, "Alone here")
 				: clock < FirstGlasses ? To(-11.8f * late, 14.9f, "Out of the hourglass")
-				: To(-8.7f * late, 15.1f, "The wind throws you to the corner") with { Throw = new Vector2(100f + (12.3f * late), 87.3f) };
+				: To(-8.7f * late, 15.1f, "The wind throws you to the corner") with { Throw = PushFrom(new Vector2(100f - (9.7f * late), 116.8f), WindPush) };
 		}
 
 		var half = wind ? 17f : -17f;

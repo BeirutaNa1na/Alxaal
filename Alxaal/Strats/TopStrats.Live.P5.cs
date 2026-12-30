@@ -314,7 +314,7 @@ internal static partial class TopStrats
 				? new(SigmaLine(na, Row(sign), column == 0, north), "Your sign's place") : null),
 			new(Name, "Spread", Phase, 120.4f, 129.7f, w => Place(w) is { } place && Far(w) is { } far && North(w) is { } north
 				? new(SigmaSpread(far, place, north), w.MarkedOnes(CannonMark, 118f).Exists(static p => p.You) ? "Marked: spread here" : "No mark: this spot") : null),
-			new(Name, "Knockback", Phase, 132f, 138.2f, w => Towers(w, 1.8f, "Knockback to your tower") is { } cue ? cue with { Throw = Towers(w, 14.8f, string.Empty)?.At } : null),
+			new(Name, "Knockback", Phase, 132f, 138.2f, w => Towers(w, 1.8f, "Knockback to your tower") is { } cue ? cue with { Throw = PushFrom(Center, 13f) } : null),
 			// Remote Glitch: your partner is in the tower across, and that is only far enough away from the walls.
 			new(Name, "Towers", Phase, 138.2f, 142.2f, w => Towers(w, Far(w) == true ? 19f : 16.5f, "Your tower")),
 			new(Hello, "Wait", Phase, 146.3f, 156.5f, static w => World(w, false, false)),

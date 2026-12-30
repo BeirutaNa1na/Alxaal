@@ -28,6 +28,9 @@ public sealed class Config : IPluginConfiguration
 	/// <summary>Who had which position in the last parties.</summary>
 	public List<SavedTeam> Parties = [];
 
+	/// <summary>The version whose news this player has seen.</summary>
+	public string SeenNews = string.Empty;
+
 	public void Save() => Svc.PluginInterface.SavePluginConfig(this);
 }
 

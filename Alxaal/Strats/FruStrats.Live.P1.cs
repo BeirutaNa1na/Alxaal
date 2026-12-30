@@ -147,7 +147,7 @@ internal static partial class FruStrats
 				return null;
 
 			var lane = TowerLanes(na, [towers.North, towers.Middle, towers.South]).GetValueOrDefault(w.Position, 1);
-			return new(StrikeSpot(na, w.Position, lane, towers.Side, wide, second), StrikeWords(second, wide)) { Throw = second && !wide ? StrikeThrow(StrikeSpot(na, w.Position, lane, towers.Side, wide, second)) : null };
+			return new(StrikeSpot(na, w.Position, lane, towers.Side, wide, second), StrikeWords(second, wide)) { Throw = second && !wide ? StrikeThrow : null };
 		}
 
 		StratCue? InTower(StratWorld w)
@@ -171,7 +171,7 @@ internal static partial class FruStrats
 			// The line lands at 66.8, and whoever swaps must be across before the next one at 71.2.
 			new(Utopian, "First line", Phase, 62.8f, 66.4f, FirstLine),
 			new(Utopian, "Your side", Phase, 66.4f, 71.3f, w => Heavens(w, 7f, 12f, "next to the line")),
-			new(Utopian, "Knockback", Phase, 71.3f, 73.6f, w => Heavens(w, 1.5f, 6f, "knockback from here") is { } cue ? cue with { Throw = StrikeThrow(cue.At) } : null),
+			new(Utopian, "Knockback", Phase, 71.3f, 73.6f, w => Heavens(w, 1.5f, 6f, "knockback from here") is { } cue ? cue with { Throw = StrikeThrow } : null),
 			new(Utopian, "Stacks", Phase, 75.3f, 80f, w => Heavens(w, 5.5f, 4.5f, "stack")),
 			// One line, in the order that gives the sides.
 			new(Faith, "Line up", Phase, 87f, 96f, w => new(FaithLine(na, w.Position), "Line up")),

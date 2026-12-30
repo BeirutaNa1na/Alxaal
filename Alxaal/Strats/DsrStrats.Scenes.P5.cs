@@ -284,7 +284,7 @@ internal static partial class DsrStrats
 		var anchor = new StratStep("Dooms on their spots, others in the middle: circles go to the two farthest", p => IsDoomed(p) ? Chain(p) : DeathMiddle(warrior, Place(p)))
 			.Guide("Anchor", p => !IsDoomed(p) ? "Middle" : Outer(p) ? "Far out for the circle" : "Your corner");
 		var chains = new StratStep("Opposite of your symbol, crosses toward Guerrique and away: look away from both", Chain)
-			.Guide("Chains", p => $"{Symbol(p)}, across from the other one").Throw(p => At(warrior + Way(p), 16f));
+			.Guide("Chains", p => $"{Symbol(p)}, across from the other one").Throw(static _ => PushFrom(Center, 16f, 21f));
 		var knock = new StratStep("Knocked back: dooms into the puddles, everyone alone",
 			p => IsDoomed(p) ? Puddle(Array.Find(others, other => Place(other) == Place(p))) : At(warrior + Way(p), 16f))
 			.Guide("Knockback", p => IsDoomed(p) ? "Into the puddle" : "Alone, break the chain");

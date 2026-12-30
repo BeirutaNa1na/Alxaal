@@ -76,9 +76,6 @@ internal static partial class TopStrats
 	// The knockback as seen with Omega-F in the north: to the west, or to the south (close tethers) and east (far ones).
 	private static Vector2 PushStart(bool left, bool far, float north) => Turn(left ? Off(-2.5f, 0f) : far ? Off(2.5f, 0f) : Off(0f, 2.5f), north);
 
-	// 13 yalms on from there.
-	private static Vector2 PushThrow(bool left, bool far, float north) => Push(Center, PushStart(left, far, north), 13f);
-
 	private static Vector2 PushEnd(bool left, bool far, float north) => Turn(left ? Off(far ? -19f : -15.5f, 0f) : far ? Off(19f, 0f) : Off(0f, 15.5f), north);
 
 	private static string PushWords(bool swaps, bool left) => $"{(swaps ? "Swap: k" : "K")}nockback {(left ? "left" : "right")}";
@@ -203,7 +200,7 @@ internal static partial class TopStrats
 
 		var push = new StratStep(swap ? $"{stacks[na ? 0 : 1]} and {Partner(swapper)} swap, then the knockback" : "No swap, then the knockback", p => PushStart(GoesLeft(p), far, north))
 			.Guide("Knockback", p => PushWords(Swaps(p), GoesLeft(p)))
-			.Throw(p => PushThrow(GoesLeft(p), far, north));
+			.Throw(static _ => PushFrom(Center, 13f));
 		push.Draw(Arrow(StratTone.Shown, Center, Turn(Off(-13f, 0f), north)), Arrow(StratTone.Shown, Center, Turn(far ? Off(13f, 0f) : Off(0f, 13f), north)));
 		var end = new StratStep(far ? "Stacks at the wall" : "Stacks", p => PushEnd(GoesLeft(p), far, north)).Guide("Stacks", "Stack");
 		end.Draw([.. blades]);

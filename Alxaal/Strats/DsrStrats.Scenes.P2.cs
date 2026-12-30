@@ -406,7 +406,7 @@ internal static partial class DsrStrats
 		private bool Thrown(PartyPosition p) => !Runs(p) && !Wall(p) && First[p].In;
 
 		// Where the knockback takes those who start in the middle.
-		public Vector2? Throw(PartyPosition p, bool practice) => Thrown(p) ? SecondTower(p, practice) : null;
+		public Func<Vector2, Vector2>? Throw(PartyPosition p) => Thrown(p) ? PushFrom(Center, 16f, 21f) : null;
 
 		public string RunWords(PartyPosition p) => Runs(p) ? "Run along the wall" : Thrown(p) ? "Knockback from here" : "Next tower";
 	}
@@ -438,7 +438,7 @@ internal static partial class DsrStrats
 		var swap = new StratStep("Meteors north and south, the one there takes their spot", p => MeteorHome(side[p], p)).Guide("Meteors", plan.SwapWords);
 		var soak = new StratStep("First towers: the meteors' role at the wall", plan.Soak).Guide("Towers", "Your tower");
 		var run = new StratStep("Meteors run clockwise along the wall, others to their next tower",
-			p => plan.Run(p, 0.75f)).Guide("Run", plan.RunWords, 14f).Throw(p => plan.Throw(p, false));
+			p => plan.Run(p, 0.75f)).Guide("Run", plan.RunWords, 14f).Throw(plan.Throw);
 		var end = new StratStep("Knockback into the second towers", p => At(Second(p), 18f)).Guide("Second towers", "Your tower", 14f);
 		var steps = new List<StratStep> { home, swap, soak, run, end };
 		foreach (var step in steps)

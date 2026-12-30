@@ -141,7 +141,7 @@ internal static partial class DsrStrats
 		var opposite = lands + 180f;
 		Vector2[] path = [At(lands, 22f), At(dash, 22f), At(dash + 180f, 22f), At(opposite, 22f), At(lands, 22f)];
 
-		var before = new StratStep("Opposite of Adelphel, stack", p => BladeStart(p, lands)).Guide("Start", "Knockback from here").Throw(p => BladeThrow(p, lands));
+		var before = new StratStep("Opposite of Adelphel, stack", p => BladeStart(p, lands)).Guide("Start", "Knockback from here").Throw(static _ => PushFrom(Center, 16f, 21f));
 		var push = new StratStep("Knocked back to the wall", p => BladeThrow(p, lands));
 		var dodge = new StratStep("Into the quarter Adelphel doesn't cross", p => BladeSafe(p, lands, dash, false)).Guide("Safe", BladeWords(false));
 		var last = new StratStep("Adelphel's last hit is a tankbuster: Adelphel's tank steps out", p => BladeSafe(p, lands, dash, p == MT)).Guide("Last hit", p => BladeWords(p == MT));
@@ -206,7 +206,7 @@ internal static partial class DsrStrats
 		// Circles: the melee west when only one of them is, else the first of the two.
 		var west = dps[0] < dps[1] ? dps[0] : dps[1];
 		float Way(PartyPosition p) => Symbol(p) == "Circle" ? p == west ? 270f : 90f : ChainWay(p, Symbol(p));
-		var start = new StratStep("Around Grinnaux, opposite of your symbol", p => ChainStart(Way(p))).Guide("Start", p => ChainWords(Symbol(p))).Throw(p => ChainEnd(Way(p)));
+		var start = new StratStep("Around Grinnaux, opposite of your symbol", p => ChainStart(Way(p))).Guide("Start", p => ChainWords(Symbol(p))).Throw(static _ => PushFrom(Center, 16f, 21f));
 		var end = new StratStep("Knocked back: chains break, everyone alone", p => ChainEnd(Way(p))).Guide("End", "Alone, break the chain");
 		foreach (var step in (StratStep[])[start, end])
 		{

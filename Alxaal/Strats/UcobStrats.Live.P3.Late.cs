@@ -51,7 +51,7 @@ internal static partial class UcobStrats
 			new(Fall, "Count", Phase, 177.5f, 180.6f, w => Tower(w) is { } tower && Puddles(w) is { Count: > 0 } puddles
 				? Past(w, new(Clear(tower, 5f, at => OffTwisters(w, at, 2.8f) && puddles.TrueForAll(p => Vector2.Distance(p, at) > 7f)), "Inside the Megaflare circles") { Lead = 0.1f }) : null),
 			new(Fall, "Throw", Phase, 180.6f, 182.25f, w => Tower(w) is { } tower
-				? Past(w, new(At(tower, 9f), "In line with your tower") { Lead = 0.1f, Throw = At(tower, 21f) }) : null),
+				? Past(w, new(At(tower, 9f), "In line with your tower") { Lead = 0.1f, Throw = PushFrom(Center, 11f, 21f) }) : null),
 			new(Fall, "Tower", Phase, 182.25f, 184.7f, w => Tower(w) is { } tower ? Past(w, new(At(tower, 21f), "Your tower")) : null),
 			new(Fall, "Slices", Phase, 184.7f, 194.6f, Slices),
 			new(Fall, "Stack", Phase, 194.6f, 202.2f, w => new(Tight(Center, w.Position), w.Clock < 197.2f ? "Share the Fireball" : "Gigaflare: everyone together") { Lead = 0.1f, Pools = [.. Floor(w, HypernovaPuddle).ConvertAll(static at => (at, 5.6f))] }),

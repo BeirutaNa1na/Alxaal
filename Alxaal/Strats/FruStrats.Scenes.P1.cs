@@ -333,7 +333,7 @@ internal static partial class FruStrats
 			after.Draw(Arrow(StratTone.Fire, new(100f + side, 91f), new(100f + (side * 16f), 91f)), Arrow(StratTone.Fire, new(100f + side, 109f), new(100f + (side * 16f), 109f)));
 
 		line.Guide("Line", StrikeWords(false, wide));
-		after.Guide("After", StrikeWords(true, wide)).Throw(p => wide ? null : StrikeThrow(after.Spots[p]));
+		after.Guide("After", StrikeWords(true, wide)).Throw(_ => wide ? null : StrikeThrow);
 		step.Guide("Towers", p => TowerWords(na, IsTank(p)));
 		foreach (var before in (ReadOnlySpan<StratStep>)[line, after])
 		{

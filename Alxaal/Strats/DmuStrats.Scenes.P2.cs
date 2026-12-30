@@ -26,8 +26,8 @@ internal static partial class DmuStrats
 	private static readonly TowerSpots EvenRightNA = new(default, new(102f, 105f), new(98f, 111f), new(107f, 107f), new(106f, 99f));
 	private static readonly TowerSpots OddLeftEU = new(new(99.9f, 105.9f), new(103.3f, 108.4f), default, new(103.8f, 110.7f), new(99.4f, 103.2f));
 	private static readonly TowerSpots OddRightEU = new(new(96.6f, 107f), default, new(103.5f, 108.8f), default, new(95.3f, 107f));
-	private static readonly TowerSpots EvenLeftEU = new(default, new(97.9f, 104.9f), new(101.8f, 111f), new(92.3f, 107.5f), new(93.2f, 98.2f));
-	private static readonly TowerSpots EvenRightEU = new(default, new(102f, 104.9f), new(98.2f, 111f), new(107.6f, 107.4f), new(106.7f, 98.7f));
+	private static readonly TowerSpots EvenLeftEU = new(default, new(98.05f, 105.1f), new(101.8f, 111f), new(92.3f, 107.5f), new(93.2f, 98.2f));
+	private static readonly TowerSpots EvenRightEU = new(default, new(101.95f, 105.1f), new(98.2f, 111f), new(107.6f, 107.4f), new(106.7f, 98.7f));
 
 	private static PartyPosition Partner(PartyPosition p) => p switch
 	{
@@ -41,8 +41,11 @@ internal static partial class DmuStrats
 		_ => M2,
 	};
 
-	// Where the last bait of the towers goes in every recorded pull.
-	private static readonly Vector2 LastBait = new(100f, 90f);
+	// Where the last bait of the towers goes in every recorded pull, in reach of Kefka for melee.
+	private static readonly Vector2 LastBait = new(100f, 91f);
+
+	// The towers' marks, in yalms: some spots are this close to the edge of a tower, so the whole ring is in or out of it.
+	private const float TowerMark = 0.4f;
 
 	// NA's last bait: in between the last two towers.
 	private static Vector2 LastBaitBetween(Vector2 one, Vector2 other) => At(Bearing(Center, (one + other) / 2f), 8f);

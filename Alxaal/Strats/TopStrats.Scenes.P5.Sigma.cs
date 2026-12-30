@@ -158,7 +158,7 @@ internal static partial class TopStrats
 		spread.Draw(Marker(StratTone.Boss, Center, "Final"));
 
 		// 13 yalms from the middle, and on into the tower.
-		var push = Step($"Towers {(flipped ? "opposite Omega-M" : "on Omega-M's side")}: knockback toward your waymark's tower", p => At(Tower(p), 1.8f), 4).Guide("Knockback", "Knockback to your tower").Throw(p => At(Tower(p), 14.8f));
+		var push = Step($"Towers {(flipped ? "opposite Omega-M" : "on Omega-M's side")}: knockback toward your waymark's tower", p => At(Tower(p), 1.8f), 4).Guide("Knockback", "Knockback to your tower").Throw(static _ => PushFrom(Center, 13f));
 		var land = Step("In the towers", p => At(Tower(p), 16.5f), 1).Guide("Towers", "Your tower");
 		foreach (var step in (StratStep[])[push, land])
 		{

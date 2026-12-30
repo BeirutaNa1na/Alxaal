@@ -5,8 +5,8 @@ using Dalamud.Interface.Utility;
 namespace Alxaal.UI;
 
 // Alxaal's own mark for a spot, the same in the fight and in the strats preview, so it can't be taken for one of Splatoon's: a turning reticle, the one of the Gold Saucer's Air Force One, a dashed line
-// that runs to it, and the words on a dark plate that starts with Alxaal's name. Gold on the way, green once you are there, red while you look the wrong way or move when you mustn't. A knockback from
-// there is a row of the game's own arrows that run where it takes you.
+// that runs to it, and the words on a dark plate that starts with Alxaal's name. Gold on the way, green once you are there, red while you look the wrong way or move when you mustn't. A knockback is a row
+// of the game's own arrows that run from where you stand now to where it would take you, with a ring where you land.
 internal static class StratCueArt
 {
 	private const int Sides = 40;
@@ -73,8 +73,10 @@ internal static class StratCueArt
 		if (!cue.Still && Vector2.Distance(me, cue.At) > radius)
 			DrawWay(dl, StratWalk.Way(me, cue), screen, radius, scale, main, alpha);
 
-		if (cue.Throw is { } lands)
-			DrawThrow(dl, cue.At, lands, screen, radius, main, alpha * (1f - left));
+		// What isn't the ring itself doesn't get smaller with it.
+		var wide = MathF.Max(radius, 1f);
+		if (cue.Throw is { } throws)
+			DrawThrow(dl, me, throws(me), screen, wide, scale, main, alpha * (1f - left));
 
 		var ring = new Vector2?[Sides];
 		for (var i = 0; i < Sides; i++)
@@ -116,10 +118,10 @@ internal static class StratCueArt
 			// The way to look doesn't turn with the ring.
 			if (cue.Look is { } look)
 			{
-				var tip = Around(cue.At, look, radius * 2.6f);
+				var tip = Around(cue.At, look, wide * 2.6f);
 				Stroke(dl, screen(Around(cue.At, look, radius * 1.2f)), screen(tip), color, thick);
-				Stroke(dl, screen(tip), screen(Around(tip, look + 150f, radius * 0.7f)), color, thick);
-				Stroke(dl, screen(tip), screen(Around(tip, look - 150f, radius * 0.7f)), color, thick);
+				Stroke(dl, screen(tip), screen(Around(tip, look + 150f, wide * 0.7f)), color, thick);
+				Stroke(dl, screen(tip), screen(Around(tip, look - 150f, wide * 0.7f)), color, thick);
 			}
 		}
 	}
@@ -127,10 +129,20 @@ internal static class StratCueArt
 	// The reticle is a bit larger than the spot, and doesn't fill its picture to the edge.
 	private const float BladesSize = 1.4f;
 
-	// Arrows that run from the spot to where the knockback takes you, as those of the game: they fade in at the start and out at the end.
-	private static void DrawThrow(ImDrawListPtr dl, Vector2 from, Vector2 to, Func<Vector2, Vector2?> screen, float radius, Vector4 main, float alpha)
+	// Arrows that run from you to where the knockback takes you, as those of the game: they fade in at the start and out at the end. The ring there is where you land.
+	private static void DrawThrow(ImDrawListPtr dl, Vector2 from, Vector2 to, Func<Vector2, Vector2?> screen, float radius, float scale, Vector4 main, float alpha)
 	{
 		const float Speed = 6f;
+		const float Landing = 0.5f;
+		if (Vector2.Distance(from, to) <= 1f)
+			return;
+
+		foreach (var (color, thick) in Strokes(scale, main, alpha))
+		{
+			for (var i = 0; i < Sides; i++)
+				Stroke(dl, screen(Around(to, 360f * i / Sides, radius * Landing)), screen(Around(to, 360f * (i + 1) / Sides, radius * Landing)), color, thick);
+		}
+
 		var length = Vector2.Distance(from, to);
 		var start = radius * BladesSize;
 		if (!(length - start > 1f) || StratCueTextures.Chevron is not { } chevron)
@@ -256,9 +268,10 @@ internal static class StratCueArt
 			length += Vector2.Distance(way[i - 1], way[i]);
 
 		// Longer dashes on a longer way, so there are never very many.
-		var dash = MathF.Max(radius * 0.8f, length / 40f);
+		var wide = MathF.Max(radius, 1f);
+		var dash = MathF.Max(wide * 0.8f, length / 40f);
 		var gap = dash * 0.6f;
-		var start = ((float)(ImGui.GetTime() % 60d) * radius * 2f % (dash + gap)) - dash - gap;
+		var start = ((float)(ImGui.GetTime() % 60d) * wide * 2f % (dash + gap)) - dash - gap;
 		foreach (var (color, thick) in Strokes(scale, main, alpha))
 		{
 			for (var at = start; at < length; at += dash + gap)

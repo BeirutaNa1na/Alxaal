@@ -376,12 +376,16 @@ internal static partial class DmuStrats
 			.Case("First lanes", $"Northwest {names[west[0]]}, northeast {names[east[0]]}");
 	}
 
-	// Clockwise from the south, a waymark for each stack: C, 4, 1, 2, 3. All recorded pulls went this way.
+	// Clockwise from the south, a waymark for each stack: C, 4, 1, 2, 3. All recorded pulls went this way. The holes are 8 yalms wide around a grid of 13.5: the corners are right between the four
+	// around them, 1.5 yalms from each, and at C the parties stand 1.8 from the one in the middle.
 	private static readonly (string Name, Vector2 At)[] ForsakenStacks =
-		[("C", new(100f, 109f)), ("4", new(93f, 107f)), ("1", new(93f, 93f)), ("2", new(107f, 93f)), ("3", new(107f, 107f))];
+		[("C", new(100f, 109.8f)), ("4", new(93.25f, 106.75f)), ("1", new(93.25f, 93.25f)), ("2", new(106.75f, 93.25f)), ("3", new(106.75f, 106.75f))];
 
-	// The hole in the middle is 8 yalms wide to each side.
-	private const float HoleEdge = 10f;
+	// The hole in the middle is 8 yalms wide to each side. The way around it (StratWalk.Way: 1.5 further out) is then in the middle of the lane, as the holes in the corners begin at 11.1.
+	private const float HoleEdge = 8f;
+
+	// The mark, in yalms: with the points of its reticle it still stays off the holes.
+	private const float HoleMark = 0.7f;
 
 	private static string ForsakenWords(int stack) => stack == ForsakenStacks.Length - 1
 		? $"Stack at {ForsakenStacks[stack].Name}, the last"

@@ -319,7 +319,7 @@ internal static partial class UwuStrats
 		foreach (var step in (StratStep[])[stand, south, north])
 			step.Draw(Marker(StratTone.Boss, Center, "Ultima"));
 
-		stand.Guide("Stand", "Right beside Ultima: you get knocked outward").Throw(p => Off(IsTank(p) ? -party * 11f : party * 11f, 11f));
+		stand.Guide("Stand", "Right beside Ultima: you get knocked outward").Throw(static _ => PushFrom(Center, 8f));
 		south.Guide("South", "Into the south orb");
 		north.Guide("North", "Into the north orb");
 		return new StratScene("P5 Aetheric Boom", [stand, south, north]);

@@ -55,7 +55,7 @@ internal static partial class UcobStrats
 		Vector2 EraSpot(StratWorld w) => Tight(EraStack(na || w.Practice), w.Position);
 
 		StratCue? EraStart(StratWorld w) => (w.Phase.Length == 0 && Adds(w)) || w.WasHit(UmbralEraHit, 30f, false) || (w.Phase.Length == 0 && w.Clock > 1.7f && !w.Objects.Exists(static o => o.Id == Bahamut)) || !NaelLeft(w) || Boss(w, Twintania) is not null
-			? null : new(EraSpot(w), "Seventh Umbral Era: it throws you back from here") { Lead = w.Practice ? 0.2f : null, Throw = EraThrow(na || w.Practice) };
+			? null : new(EraSpot(w), "Seventh Umbral Era: it throws you back from here") { Lead = w.Practice ? 0.2f : null, Throw = PushFrom(Center, 11f, 21f) };
 
 		// She flickers back into view for a second after she left (AsuMech, 2026-12-29).
 		static bool NaelLeft(StratWorld w) => w.Phase.Length == 0 ? Boss(w, Nael) is null : w.Keep<bool>("nael left", static w => Boss(w, Nael) is null ? true : null) is true;

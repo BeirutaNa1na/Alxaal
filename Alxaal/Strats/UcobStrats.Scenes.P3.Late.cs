@@ -90,7 +90,7 @@ internal static partial class UcobStrats
 		dives.Guide("Dives", "Out of the two dives");
 		inner.Guide("Twisters", "Inward, off your Twister");
 		count.Guide("Count", "Inside the Megaflare circles");
-		line.Guide("Throw", "In line with your tower").Throw(p => At(Tower(p), 21f));
+		line.Guide("Throw", "In line with your tower").Throw(static _ => PushFrom(Center, 11f, 21f));
 		land.Guide("Tower", "Your tower");
 		slices.Guide("Slices", "Where the first slice was");
 		stack.Guide("Stack", "Share the Fireball");

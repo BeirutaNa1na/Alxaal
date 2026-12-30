@@ -25,7 +25,7 @@ public sealed class Plugin : IDalamudPlugin
 	public Plugin(IDalamudPluginInterface pluginInterface)
 	{
 		ECommonsMain.Init(pluginInterface, this);
-		Config = pluginInterface.GetPluginConfig() as Config ?? new Config();
+		Config = pluginInterface.GetPluginConfig() as Config ?? new Config { SeenNews = NewsWindow.Notes };
 
 		var preview = new PreviewWindow();
 		_team = new TeamWindow();
@@ -33,6 +33,7 @@ public sealed class Plugin : IDalamudPlugin
 		_windows.AddWindow(_main);
 		_windows.AddWindow(preview);
 		_windows.AddWindow(_team);
+		_windows.AddWindow(new NewsWindow());
 
 		Svc.Commands.AddHandler(Command, new CommandInfo(OnCommand)
 		{

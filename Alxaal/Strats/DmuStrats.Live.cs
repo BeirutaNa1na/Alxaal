@@ -134,7 +134,27 @@ internal static partial class DmuStrats
 		static StratCue? Trapped(StratWorld w, string name, Func<PartyPosition, bool, Vector2> spot)
 		{
 			var trap = Trap(w, name);
-			return new(spot(w.Position, trap), TrapWords(trap)) { Throw = trap ? null : TrapThrow(spot(w.Position, true), spot(w.Position, false)) };
+			return new(spot(w.Position, trap), TrapWords(trap)) { Throw = trap ? null : Thrower(w, name, spot(w.Position, true)) };
+		}
+
+		// Away from where the closest one with the trap really stands; usual: where they should, until someone has it. Nothing once it has gone off, as the next ones get theirs a second later.
+		static Func<Vector2, Vector2>? Thrower(StratWorld w, string name, Vector2 usual)
+		{
+			var (seen, gone) = ($"{name} seen", $"{name} gone");
+			Vector2? holder = null;
+			foreach (var p in w.Party)
+			{
+				if (p is { You: false, Dead: false } && p.Statuses.ContainsKey(TrapStatus)
+					&& (holder is not { } other || Vector2.Distance(p.At, w.You.At) < Vector2.Distance(other, w.You.At)))
+					holder = p.At;
+			}
+
+			if (holder == null && w.Recall<bool>(seen))
+				w.Remember(gone, true);
+			else if (holder != null)
+				w.Remember(seen, true);
+
+			return w.Recall<bool>(gone) ? null : PushFrom(holder ?? usual, TrapPush);
 		}
 
 		// The others of your role group, or of the other one.
@@ -194,11 +214,11 @@ internal static partial class DmuStrats
 		{
 			var knocked = Knocked(w) == true;
 			if (w.Keep("one ice", IceNorthEast) is not { } northEast)
-				return knocked ? new(new(IsSupport(w.Position) ? 96f : 104f, 87f), "Knockback: wait north") : OwnSide(w);
+				return knocked ? new(new(IsSupport(w.Position) ? 96f : 104f, 87f), "Knockback: wait north") { Throw = PushFrom(Statue, StatuePush) } : OwnSide(w);
 
 			var stacks = w.Keep("one fire", FireStacks);
 			var land = FireSpot(w.Position, stacks ?? true, northEast);
-			return knocked ? new(PushStart(land), "Knockback from here") { Throw = Push(Statue, PushStart(land), 13f) } : new(land, stacks switch { true => "Stack", false => "Spread", _ => "Safe side" });
+			return knocked ? new(PushStart(land), "Knockback from here") { Throw = PushFrom(Statue, StatuePush) } : new(land, stacks switch { true => "Stack", false => "Spread", _ => "Safe side" });
 		}
 
 		static StratCue? Fire(StratWorld w) => w.Keep("one ice", IceNorthEast) is { } northEast && w.Keep("one fire", FireStacks) is { } stacks
@@ -603,7 +623,7 @@ internal static partial class DmuStrats
 	private static StratCue? Aero(StratWorld w, bool na)
 	{
 		var exdeath = KnockedToExdeath(w, na);
-		return new(AeroSpot(exdeath), exdeath ? "Knocked to Exdeath" : "Knocked to Chaos") { Throw = AeroThrow(exdeath) };
+		return new(AeroSpot(exdeath), exdeath ? "Knocked to Exdeath" : "Knocked to Chaos") { Throw = PushFrom(Center, AeroPush) };
 	}
 
 	private static List<StratLive> LiveP2(DmuStratPicks picks)
@@ -647,9 +667,11 @@ internal static partial class DmuStrats
 
 		static StratCue? Run(StratWorld w) => TrinesSoFar(w) is { Count: >= 3 } trines ? new(TrineSpot(w.Position, trines), TrineWords(w.Position)) : null;
 
+		static StratCue? Small(StratCue? cue) => cue is { } mark ? mark with { Size = TowerMark } : null;
+
 		// Splatoon's script tells the debuffs by statuses of which AsuMech only gives the stack's, so its spots are wrong there.
-		StratLive Take(int set, float from, float to) => new(Towers, $"Tower {set}", Phase, from, to, w => Tower(w, picks, set)) { WrongInPractice = FixedPartner };
-		static StratLive End(int set, float from, float to) => new(Towers, $"Bait {set}", Phase, from, to, w => EndBait(w, set)) { WrongInPractice = FixedPartner };
+		StratLive Take(int set, float from, float to) => new(Towers, $"Tower {set}", Phase, from, to, w => Small(Tower(w, picks, set))) { WrongInPractice = FixedPartner };
+		static StratLive End(int set, float from, float to) => new(Towers, $"Bait {set}", Phase, from, to, w => Small(EndBait(w, set))) { WrongInPractice = FixedPartner };
 		return
 		[
 			new(Embraces, "Embrace", Phase, 15f, 22.9f, static w => Embrace(w, false)) { Walk = static w => EmbraceAt(w, false) },
@@ -800,12 +822,12 @@ internal static partial class DmuStrats
 			var at = w.Keep("wave spot", w => w.Cast(47891) is null ? null : (Vector2?)WaveFrom(from, WaveSpot(na, w.Position, wind), wind)) ?? WaveSpot(na, w.Position, wind);
 			var away = w.Has(1602);
 			if (!away && !w.Has(1603))
-				return new(at, "Knockback from here") { Throw = Push(from, at, 10f) };
+				return new(at, "Knockback from here") { Throw = PushFrom(from, 10f) };
 
 			return new(at, away ? "Knockback from here, look away from Exdeath" : "Knockback from here, look at Exdeath")
 			{
 				Look = (Bearing(at, from) + (away ? 180f : 0f)) % 360f,
-				Throw = Push(from, at, 10f),
+				Throw = PushFrom(from, 10f),
 			};
 		}
 
@@ -1094,7 +1116,7 @@ internal static partial class DmuStrats
 				stack++;
 			}
 
-			return new(ForsakenStacks[stack].At, ForsakenWords(stack)) { Around = HoleEdge };
+			return new(ForsakenStacks[stack].At, ForsakenWords(stack)) { Around = stack > 0 ? HoleEdge : 0f, Size = HoleMark };
 		}
 
 		return

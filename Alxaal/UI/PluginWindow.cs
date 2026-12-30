@@ -52,6 +52,17 @@ internal abstract class PluginWindow : Window
 		dl.PopClipRect();
 	}
 
+	protected static void DrawText(string text, UiTextStyle style, float width)
+	{
+		ImGui.PushTextWrapPos(ImGui.GetCursorPosX() + width);
+		using (UiText.Push(style))
+		{
+			ImGui.TextWrapped(text);
+		}
+
+		ImGui.PopTextWrapPos();
+	}
+
 	/// <summary>The title with the close button, and a line under it.</summary>
 	protected void DrawHeader(string title, string? under = null, float? wide = null)
 	{

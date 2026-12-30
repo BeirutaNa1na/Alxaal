@@ -227,8 +227,11 @@ internal readonly record struct StratCue(Vector2 At, string Text)
 	// Stand still wherever you are.
 	public bool Still { get; init; }
 
-	// Where the knockback at this spot takes you.
-	public Vector2? Throw { get; init; }
+	// Where the knockback takes you from where you stand (StratMap.PushFrom).
+	public Func<Vector2, Vector2>? Throw { get; init; }
+
+	// How large the mark is in the fight, and how close to the spot counts as there, in yalms. Smaller where a yalm decides between in and out.
+	public float Size { get; init; } = 1f;
 
 	// Up to this many degrees off still counts as facing the right way.
 	public float LookWithin => Exact ? 8f : 30f;
@@ -408,10 +411,10 @@ internal sealed class StratStep(string title)
 
 	public StratStep Guide(string key, string text, float around = 0f) => Guide(key, _ => text, around);
 
-	private Func<PartyPosition, Vector2?>? _throw;
+	private Func<PartyPosition, Func<Vector2, Vector2>?>? _throw;
 
-	// Where a knockback takes each position from their spot in this step. Null: nowhere.
-	public StratStep Throw(Func<PartyPosition, Vector2?> to)
+	// Where a knockback takes each position from where they stand in this step. Null: nowhere.
+	public StratStep Throw(Func<PartyPosition, Func<Vector2, Vector2>?> to)
 	{
 		_throw = to;
 		return this;
@@ -753,10 +756,17 @@ internal static class StratMap
 	// Where a knockback from a point takes a player, inside the arena.
 	public static Vector2 Push(Vector2 from, Vector2 player, float distance, float edge = 19.5f)
 	{
+		// Right on the point there is no way to go.
+		if (Vector2.Distance(from, player) < 0.01f)
+			return player;
+
 		var to = player + (Vector2.Normalize(player - from) * distance);
 		var off = to - Center;
 		return off.Length() > edge ? Center + (Vector2.Normalize(off) * edge) : to;
 	}
+
+	// The same for wherever the player stands, for StratCue.Throw. The distances are those of the game's Knockback sheet.
+	public static Func<Vector2, Vector2> PushFrom(Vector2 from, float distance, float edge = 19.5f) => player => Push(from, player, distance, edge);
 
 	// The closest spot in the arena that is safe; the point itself when there is none.
 	public static Vector2 Nearest(Vector2 from, Func<Vector2, bool> safe, float edge = 18f)

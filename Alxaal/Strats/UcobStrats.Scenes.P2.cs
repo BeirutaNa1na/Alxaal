@@ -62,7 +62,7 @@ internal static partial class UcobStrats
 
 		var dive = new StratStep("Dalamud Dive: off tank alone where Nael should land", p => p == OT ? nael : Tight(At(way + 180f, 2f), p));
 		dive.AddOn(StratTone.Danger, OT, 5f);
-		tower.Guide("Together", "Heavensfall: it throws you south").Throw(_ => At(180f, 17f));
+		tower.Guide("Together", "Heavensfall: it throws you south").Throw(static _ => PushFrom(Center, 11f, 21f));
 		first.Guide("First", "Between the slices");
 		second.Guide("Second", "One slice over");
 		dive.Guide("Second", p => p == OT ? "Dalamud Dive: alone where Nael should land" : null);
@@ -74,7 +74,7 @@ internal static partial class UcobStrats
 		var stack = EraStack(na);
 		var step = new StratStep("Nael is gone and Bahamut Prime lands: together, the knockback throws you to the wall behind you", p => Tight(stack, p));
 		step.Draw(Circle(StratTone.Object, Center, 2f), Arrow(StratTone.Object, stack, EraThrow(na)), Marker(StratTone.Boss, Center, "Bahamut"));
-		step.Guide("Throw", "Seventh Umbral Era: it throws you back from here").Throw(_ => EraThrow(na));
+		step.Guide("Throw", "Seventh Umbral Era: it throws you back from here").Throw(static _ => PushFrom(Center, 11f, 21f));
 		return new StratScene(Era, [step]);
 	}
 

@@ -3,7 +3,7 @@
     "Author": "Beiruta",
     "Name": "Alxaal",
     "InternalName": "Alxaal",
-    "AssemblyVersion": "0.2.0.0",
+    "AssemblyVersion": "0.3.0.0",
     "Description": "Pick your strat and role, and Alxaal shows where you have to stand, right on the floor: gold on the way, green once you are there, red while you look the wrong way or move when you mustn't. Every mechanic has a preview on a small map, with the debuffs you want to see. Works in the real fights and in AsuMech. It only draws: it never moves or presses anything for you.",
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/BeirutaNa1na/Alxaal",
@@ -27,10 +27,10 @@
     "AcceptsFeedback": true,
     "IsHide": false,
     "IsTestingExclusive": false,
-    "LastUpdate": 1798558955,
-    "DownloadCount": 10,
-    "DownloadLinkInstall": "https://github.com/BeirutaNa1na/Alxaal/releases/download/v0.2.0.0/Alxaal.zip",
-    "DownloadLinkUpdate": "https://github.com/BeirutaNa1na/Alxaal/releases/download/v0.2.0.0/Alxaal.zip",
-    "DownloadLinkTesting": "https://github.com/BeirutaNa1na/Alxaal/releases/download/v0.2.0.0/Alxaal.zip"
+    "LastUpdate": 1798663870,
+    "DownloadCount": 23,
+    "DownloadLinkInstall": "https://github.com/BeirutaNa1na/Alxaal/releases/download/v0.3.0.0/Alxaal.zip",
+    "DownloadLinkUpdate": "https://github.com/BeirutaNa1na/Alxaal/releases/download/v0.3.0.0/Alxaal.zip",
+    "DownloadLinkTesting": "https://github.com/BeirutaNa1na/Alxaal/releases/download/v0.3.0.0/Alxaal.zip"
   }
 ]

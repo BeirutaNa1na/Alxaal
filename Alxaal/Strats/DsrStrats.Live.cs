@@ -169,11 +169,11 @@ internal static partial class DsrStrats
 			new(Slash, "First", Phase, 38f, 45.4f, static w => SlashAt(w, false)),
 			new(Slash, "Second", Phase, 45.4f, 52.5f, static w => SlashAt(w, true)),
 			Home(Blade, "Before", 52.8f, 54.4f),
-			new(Blade, "Start", Phase, 54f, 60.4f, static w => Lands(w) is { } lands ? new(BladeStart(w.Position, lands), "Knockback from here") { Throw = BladeThrow(w.Position, lands) } : null),
+			new(Blade, "Start", Phase, 54f, 60.4f, static w => Lands(w) is { } lands ? new(BladeStart(w.Position, lands), "Knockback from here") { Throw = PushFrom(Center, 16f, 21f) } : null),
 			new(Blade, "Safe", Phase, 60.4f, LastHit, Safe),
 			new(Blade, "Last hit", Phase, LastHit, 69.2f, Safe),
 			Home(Chains, "Before", 69.8f, 79f),
-			new(Chains, "Start", Phase, 79f, 86.6f, static w => Way(w) is { } way && Chained(w, 79f) is var (symbol, _) ? new(ChainStart(way), ChainWords(symbol)) { Throw = ChainEnd(way) } : null),
+			new(Chains, "Start", Phase, 79f, 86.6f, static w => Way(w) is { } way && Chained(w, 79f) is var (symbol, _) ? new(ChainStart(way), ChainWords(symbol)) { Throw = PushFrom(Center, 16f, 21f) } : null),
 			new(Chains, "End", Phase, 86.6f, 88.5f, static w => Way(w) is { } way ? new(ChainEnd(way), "Alone, break the chain") : null),
 			Home("P1 Empty / Full Dimension", "Before", 89.3f, 98.3f),
 			new("P1 Empty / Full Dimension", "Second", Phase, 98f, 104.8f, static w =>
@@ -341,7 +341,7 @@ internal static partial class DsrStrats
 
 			// A step ahead of where to be now, so that the comets fall behind you.
 			var part = Math.Clamp((w.Clock + 0.8f - 135.2f) / 11.8f, 0f, 1f);
-			return new(plan.Run(w.Position, part), plan.RunWords(w.Position)) { Around = plan.Runs(w.Position) ? 14f : 0f, Throw = plan.Throw(w.Position, w.Practice) };
+			return new(plan.Run(w.Position, part), plan.RunWords(w.Position)) { Around = plan.Runs(w.Position) ? 14f : 0f, Throw = plan.Throw(w.Position) };
 		}
 
 		static StratCue? Swings(StratWorld w, bool second, bool side)
@@ -876,7 +876,7 @@ internal static partial class DsrStrats
 			return new(at, Chained(w, 110f) is var (symbol, _) ? $"{symbol}, across from the other one" : "Your corner")
 			{
 				Look = w.Object(DarkThordan) is { } thordan && Vector2.Distance(thordan.At, Center) > 15f && Eye(w, 107f) is { } eye ? LookAway(at, thordan.At, At(eye, 40f)) : null,
-				Throw = At(warrior + way, 16f),
+				Throw = PushFrom(Center, 16f, 21f),
 			};
 		}
 

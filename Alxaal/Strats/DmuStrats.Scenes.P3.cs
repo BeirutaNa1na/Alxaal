@@ -20,7 +20,8 @@ internal static partial class DmuStrats
 
 	private static Vector2 AeroSpot(bool exdeath) => exdeath ? new(101.5f, 100f) : new(98.5f, 100.2f);
 
-	private static Vector2 AeroThrow(bool exdeath) => exdeath ? new(116.5f, 100f) : new(83.5f, 100.5f);
+	// Away from the middle.
+	private const float AeroPush = 15f;
 
 	// Closest to your own boss as they lock, while the tanks bring them to the middle.
 	private static Vector2 LockSpot(PartyPosition p, bool exdeath) => IsTank(p) ? new(exdeath ? 106f : 95f, 100f) : exdeath ? new(109f, 101f) : new(92f, 101f);
@@ -37,9 +38,9 @@ internal static partial class DmuStrats
 		bool Ex(PartyPosition p) => AtExdeath(na, p);
 		var exdeath = Marker(StratTone.Boss, new(112f, 100f), "Exdeath");
 		var chaos = Marker(StratTone.Boss, new(88f, 100f), "Chaos");
-		var push = new StratStep("Aero III Assault", p => AeroSpot(Ex(p))).Guide("Aero", p => Ex(p) ? "Knocked to Exdeath" : "Knocked to Chaos").Throw(p => AeroThrow(Ex(p)));
+		var push = new StratStep("Aero III Assault", p => AeroSpot(Ex(p))).Guide("Aero", p => Ex(p) ? "Knocked to Exdeath" : "Knocked to Chaos").Throw(static _ => PushFrom(Center, AeroPush));
 		push.Hold(static _ => "Knockback, 15 yalms").Draw(exdeath, chaos);
-		push.Draw(Arrow(StratTone.Tether, AeroSpot(true), AeroThrow(true)), Arrow(StratTone.Tether, AeroSpot(false), AeroThrow(false)));
+		push.Draw(Arrow(StratTone.Tether, AeroSpot(true), Push(Center, AeroSpot(true), AeroPush)), Arrow(StratTone.Tether, AeroSpot(false), Push(Center, AeroSpot(false), AeroPush)));
 
 		StratStep Locked(string title, Func<PartyPosition, Vector2> spot, StratShape ex, StratShape ch)
 		{
@@ -259,7 +260,7 @@ internal static partial class DmuStrats
 		jump.AddOn(StratTone.Danger, R1, 20f);
 
 		// Exdeath pushes everyone away from the wind's side. EU spreads around Exdeath, NA stays together.
-		var push = new StratStep("Vacuum Wave", p => WaveSpot(na, p, wind)).Guide("Vacuum", "Knockback from here").Throw(p => Push(boss, WaveSpot(na, p, wind), 10f));
+		var push = new StratStep("Vacuum Wave", p => WaveSpot(na, p, wind)).Guide("Vacuum", "Knockback from here").Throw(_ => PushFrom(boss, 10f));
 		foreach (var p in Everyone)
 		{
 			push.Looks[p] = (Bearing(push.Spots[p], boss) + (IsHead(p) ? 180f : 0f)) % 360f;

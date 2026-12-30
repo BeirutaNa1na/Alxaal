@@ -284,7 +284,7 @@ internal static partial class FruStrats
 			Wait(Dust, 16.5f, 34.4f),
 			new(Dust, "Kick", Phase, 34.4f, 40.2f, static w => Kick(w, false)),
 			new(Dust, "Drop", Phase, 40.2f, 42.8f, static w => Kick(w, true)),
-			new(Dust, "Knockback", Phase, 42.8f, 47.8f, static w => Thrown(w) is { } way ? new(At(way, 3.5f), "Knockback from here") { Throw = At(way, 15.5f) } : null),
+			new(Dust, "Knockback", Phase, 42.8f, 47.8f, static w => Thrown(w) is { } way ? new(At(way, 3.5f), "Knockback from here") { Throw = PushFrom(Center, 12f) } : null),
 			new(Dust, "Needles", Phase, 48f, 50.2f, static w => Thrown(w) is { } way ? new(At(way, 17.5f), "Between the needles") : null),
 			new(Dust, "Run", Phase, 50.2f, 57.4f, Holy),
 			new(Dust, "Gaze", Phase, 57.4f, 60f, Gaze),
@@ -312,7 +312,7 @@ internal static partial class FruStrats
 			new(Rampant, "Banish", Phase, 154.8f, 158f, static w =>
 				Which(w, 148f, 40220, 40221) is { } pairs ? new(BanishSpot(w.Position, pairs), BanishWords(pairs)) : null),
 			new(Rampant, "House", Phase, 158f, 167.6f, static w => new(HouseSpot(w.Position), "Your clock spot")),
-			new(Crystals, "Knockback", Phase, 184.5f, 188.6f, static w => new(ZeroSpot(w.Position), "Knockback from here") { Throw = At(Crystal(w.Position), 13.5f) }),
+			new(Crystals, "Knockback", Phase, 184.5f, 188.6f, static w => new(ZeroSpot(w.Position), "Knockback from here") { Throw = PushFrom(Center, 10f) }),
 			new(Crystals, "Crystals", Phase, 205f, 218.1f, w => AtCrystal(w, false)),
 			new(Crystals, "Other side", Phase, 218.1f, 221.5f, w => AtCrystal(w, true)),
 			new(Crystals, "Crystals", Phase, 221.5f, 224.8f, w => AtCrystal(w, false)),

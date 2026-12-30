@@ -74,7 +74,7 @@ internal static partial class UwuStrats
 
 			var land = Spot(wall, -13.2f, 4f * gap);
 			var stand = titan + (Vector2.Normalize(land - titan) * 3.8f);
-			return new(Tight(stand, w.Position), "In line with the gap between the bombs") { Throw = land };
+			return new(Tight(stand, w.Position), "In line with the gap between the bombs") { Throw = PushFrom(titan, 24f) };
 		}
 
 		// Who gets a gaol: by their markers, or else by position. Null: not known yet.

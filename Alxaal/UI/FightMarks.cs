@@ -146,7 +146,6 @@ internal sealed class FightMarks
 	private void DrawCue(ImDrawListPtr dl, StratCue cue, Vector3 me, float facing, Func<Vector2, Vector2?> screen)
 	{
 		const float Fade = 0.25f;
-		const float RingRadius = 1f;
 
 		var age = (float)(ImGui.GetTime() - _cueSince);
 		var alpha = Math.Clamp(age / Fade, 0f, 1f);
@@ -154,9 +153,9 @@ internal sealed class FightMarks
 		var view = ImGuiHelpers.MainViewport;
 		var edge = new Vector2(12f) * ImGuiHelpers.GlobalScale;
 		using var font = ImRaii.PushFont(Ui.TitleMedium);
-		var state = cue.State(here, RingRadius, facing, Player.IsMoving);
-		StratCueArt.DrawSpot(dl, cue, state, here, screen, RingRadius, age, alpha);
-		StratCueArt.DrawWords(dl, WithTurn(cue, facing), state, here, screen, RingRadius, view.Pos + edge, view.Pos + view.Size - edge, alpha);
+		var state = cue.State(here, cue.Size, facing, Player.IsMoving);
+		StratCueArt.DrawSpot(dl, cue, state, here, screen, cue.Size, age, alpha);
+		StratCueArt.DrawWords(dl, WithTurn(cue, facing), state, here, screen, cue.Size, view.Pos + edge, view.Pos + view.Size - edge, alpha);
 	}
 
 	// Where the facing must be exact: how far to turn, as you can't see a few degrees.

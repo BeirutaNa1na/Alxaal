@@ -92,7 +92,7 @@ internal static partial class UcobStrats
 		static bool Falling(StratWorld w) => Boss(w, Twintania) is null && w.Objects.Exists(static o => o.Id == Nael);
 
 		static StratCue? Together(StratWorld w) => !Falling(w) || (w.Phase.Length == 0 && Adds(w)) || w.WasHit(HeavensfallHit, 30f, false) || w.Started(BurstCast).Count > 0 ? null
-			: new(Tight(Off(0f, 4.5f), w.Position), "Heavensfall: it throws you south") { Throw = At(180f, 17f) };
+			: new(Tight(Off(0f, 4.5f), w.Position), "Heavensfall: it throws you south") { Throw = PushFrom(Center, 11f, 21f) };
 
 		// Between the slices of the first Thermionic Burst, then a slice further for the second.
 		StratCue? Streams(StratWorld w, int set)

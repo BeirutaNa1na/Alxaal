@@ -161,10 +161,12 @@ internal static partial class DmuStrats
 		return iceNorthEast ? at with { Y = 200f - at.Y } : at;
 	}
 
-	// The statue pushes 13 yalms, so those it pushes start that much closer to it.
+	private const float StatuePush = 13f;
+
+	// Those the statue pushes start that much closer to it.
 	private static Vector2 PushStart(Vector2 land)
 	{
-		var at = Statue + (Vector2.Normalize(land - Statue) * (Vector2.Distance(land, Statue) - 13f));
+		var at = Statue + (Vector2.Normalize(land - Statue) * (Vector2.Distance(land, Statue) - StatuePush));
 		return Vector2.Distance(at, Center) > 18f ? Center + (Vector2.Normalize(at - Center) * 18f) : at;
 	}
 
@@ -203,8 +205,8 @@ internal static partial class DmuStrats
 	// The first trap: supports west and DPS east, with the trap outside of the group.
 	private static Vector2 FirstTrapSpot(PartyPosition p, bool trap) => new(100f + ((IsSupport(p) ? -1f : 1f) * (trap ? 9f : 6f)), 100f);
 
-	// Where the trap throws those next to whoever has it.
-	private static Vector2 TrapThrow(Vector2 holder, Vector2 group) => Push(holder, group, 14f);
+	// How far the trap throws those next to whoever has it, away from them.
+	private const float TrapPush = 14f;
 
 	private static string TrapWords(bool trap) => trap ? "Trap on you: outside" : "Get knocked by the trap";
 
@@ -223,7 +225,7 @@ internal static partial class DmuStrats
 		var fire = stack ? "Stacks" : "Spread";
 		var push = new StratStep("Tethers from the statue", p => Tethered(p) ? Start(p) : Land(p));
 		push.Hold(p => Tethered(p) ? "Knockback tether" : "No tether").Guide("Knockback", p => Tethered(p) ? "Knockback from here" : stack ? "Stack" : "Spread")
-			.Throw(p => Tethered(p) ? Push(Statue, Start(p), 13f) : null);
+			.Throw(p => Tethered(p) ? PushFrom(Statue, StatuePush) : null);
 		push.Draw(Marker(StratTone.Boss, Center, $"Ice {(iceLie ? "lie" : "true")}, fire {(fireLie ? "lie" : "true")}"));
 		(iceLie ? ice.Lie(true, false) : ice).Draw(push, shown: true);
 		foreach (var p in Everyone)
@@ -317,12 +319,12 @@ internal static partial class DmuStrats
 	{
 		var step = new StratStep("Double-trouble Trap", p => holders.Contains(p) ? holder(p) : group(p));
 		step.Hold(p => holders.Contains(p) ? "Trap on you" : "No trap").Guide("Trap", p => TrapWords(holders.Contains(p)))
-			.Throw(p => holders.Contains(p) ? null : TrapThrow(holder(p), group(p)));
+			.Throw(p => holders.Contains(p) ? null : PushFrom(holder(p), TrapPush));
 		foreach (var p in holders)
 		{
 			step.Give(p, TrapStatus, 4);
 			step.AddOn(StratTone.Stack, p, 6f);
-			step.Draw(Arrow(StratTone.Stack, group(p), TrapThrow(holder(p), group(p))));
+			step.Draw(Arrow(StratTone.Stack, group(p), Push(holder(p), group(p), TrapPush)));
 		}
 
 		return step.Layout(GeneralCasts, (me, m) =>
@@ -357,9 +359,10 @@ internal static partial class DmuStrats
 
 	// --- Graven Image 2
 
-	// North for the first shared puddles, on the side without ice, and south for the second. NA drops them further out.
-	private static Vector2 GravitasSpot(bool na, bool second, bool? iceNorthEast) => second ? new(100f, na ? 112f : 110f)
-		: new(iceNorthEast switch { true => 99f, false => 101f, _ => 100f }, na ? 88f : 90f);
+	// North for the first shared puddles, on the side without ice, and south for the second. EU's are where melee still reaches Kefka (9.5 yalms from the middle) and where its parties stand. NA drops
+	// them further out.
+	private static Vector2 GravitasSpot(bool na, bool second, bool? iceNorthEast) => second ? new(100f, na ? 112f : 109f)
+		: new(iceNorthEast switch { true => 99f, false => 101f, _ => 100f }, na ? 88f : 91f);
 
 	// Where the puddles lie after that.
 	private static Vector2 PuddleAt(bool na, bool south) => Center + new Vector2(0f, (na ? 12f : 11f) * (south ? 1f : -1f));

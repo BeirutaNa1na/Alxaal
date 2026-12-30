@@ -332,7 +332,7 @@ internal static partial class TopStrats
 			w.Objects.Find(static o => o.Id is OmegaM or OmegaF && Vector2.Distance(o.At, Center) is > 10f and < 16f) is { Id: not 0 } body ? Eighth(Bearing(Center, body.At)) : (float?)null);
 
 		StratCue? Pushed(StratWorld w, bool after) => Push(w) is var (left, swaps) && North(w) is { } north && Far(w) is { } far
-			? after ? new(PushEnd(left, far, north), "Stack") : new(PushStart(left, far, north), PushWords(swaps, left)) { Throw = PushThrow(left, far, north) } : null;
+			? after ? new(PushEnd(left, far, north), "Stack") : new(PushStart(left, far, north), PushWords(swaps, left)) { Throw = PushFrom(Center, 13f) } : null;
 
 		// The main tank's clone, the northern one of the two.
 		static float? Clone(StratWorld w) => w.Keep("blade", static w =>

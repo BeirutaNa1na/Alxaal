@@ -150,6 +150,8 @@ internal static partial class UwuStrats
 			new(Sisters, "Feathers", Phase, 102.05f, 106.2f, AfterSongs),
 			Rest(Sisters, "Feathers", Phase, 106.2f, 119.9f, Middle, "Behind Garuda"),
 			new(Tethers, "Take", Phase, 119.6f, 125.6f, Take),
+			// Back at once: a feather aimed at them on the way falls where the others dodge (AsuMech, 2026-12-29).
+			new(Tethers, "Back", Phase, 125.6f, 127.5f, static w => w.Position is OT or R2 && Middle(w) is { } back ? new(back, "Back behind Garuda") { Lead = 0.1f } : null),
 			Rest(Tethers, "Take", Phase, 119.4f, 127.6f, Middle, "Behind Garuda"),
 			new(Rain, "Move", Phase, 127.5f, 130.2f, static w => Feathers(w, "feathers 4", 127.5f, Off(0f, 1f))),
 			new("P2 Radiant Plume", "Opener", Phase, 134f, 140.3f, PlumeWall),

@@ -582,7 +582,7 @@ internal static partial class FruStrats
 
 	private static StratScene ZeroScene(bool na, Random _)
 	{
-		var push = new StratStep("Knockback", ZeroSpot).Guide("Knockback", "Knockback from here").Throw(static p => At(Crystal(p), 13.5f));
+		var push = new StratStep("Knockback", ZeroSpot).Guide("Knockback", "Knockback from here").Throw(static _ => PushFrom(Center, 10f));
 		foreach (var p in Everyone)
 			push.Draw(Arrow(StratTone.Ice, ZeroSpot(p), At(Crystal(p), 13.5f)));
 

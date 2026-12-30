@@ -119,17 +119,6 @@ internal sealed class TeamWindow : PluginWindow
 		DrawFooter(width);
 	}
 
-	private static void DrawText(string text, UiTextStyle style, float width)
-	{
-		ImGui.PushTextWrapPos(ImGui.GetCursorPosX() + width);
-		using (UiText.Push(style))
-		{
-			ImGui.TextWrapped(text);
-		}
-
-		ImGui.PopTextWrapPos();
-	}
-
 	private void DrawPlayers(float width)
 	{
 		var drawList = ImGui.GetWindowDrawList();

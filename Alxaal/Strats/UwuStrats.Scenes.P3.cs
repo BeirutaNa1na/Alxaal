@@ -42,7 +42,7 @@ internal static partial class UwuStrats
 				m.Add(Ring(0xFF0000, Facing(titan, jump + 180f, side, 4.6f), 0.25f) with { Thick = 5f, Fill = Filled });
 		});
 		run.Guide("Run", "Across from where Titan jumps");
-		aim.Guide("Aim", "In line with the gap between the bombs").Throw(p => p == MT ? null : landing);
+		aim.Guide("Aim", "In line with the gap between the bombs").Throw(p => p == MT ? null : PushFrom(titan, 24f));
 		land.Guide("Land", p => p == MT ? null : "Out of the gap: a bomb falls there");
 		return new StratScene("P3 Upheaval", [run, aim, land]).Case("Titan", Point(jump));
 	}

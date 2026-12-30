@@ -271,12 +271,15 @@ internal static partial class UwuStrats
 			return held ?? Tight(Off(2f, 2f), w.Position);
 		}
 
+		// After "Around the circles" they know where it goes: a second reaction is 0.3s too late for the song (AsuMech, 2026-12-29).
+		static float? OnFrom(StratWorld w) => w.Clock > 172.2f ? 0.1f : null;
+
 		static StratCue? Split(StratWorld w) => w.You.Tank ? null : Suppressed(w) switch
 		{
 			Duty.Song or Duty.Pillar when w.Clock < 173.4f && Around(w) is { } around =>
 				new(around, "Around the circles") { Flows = true },
-			Duty.Song => new(Tight(Off(-8f, 10f), w.Position), "Behind the tanks: they take the song") { Flows = true },
-			Duty.Pillar => new(Tight(Off(-8f, 10f), w.Position), "Light Pillar on you: behind the tanks") { Flows = true },
+			Duty.Song => new(Tight(Off(-8f, 10f), w.Position), "Behind the tanks: they take the song") { Flows = true, Lead = OnFrom(w) },
+			Duty.Pillar => new(Tight(Off(-8f, 10f), w.Position), "Light Pillar on you: behind the tanks") { Flows = true, Lead = OnFrom(w) },
 			Duty.Eruption when w.Clock > 174.9f => new(Tight(Off(12f, -2f), w.Position), "The last Eruption away from the gaol") { Flows = true },
 			Duty.Eruption or Duty.Gaol => new(Tight(Off(8f, 8f), w.Position), "Eruptions and gaol to the southeast") { Flows = true },
 			_ => null,
@@ -398,7 +401,7 @@ internal static partial class UwuStrats
 
 		return
 		[
-			At5(Boom, "Stand", 216f, 219.8f, w => new(On(w, 4f, w.You.Tank ? 3.7f : 4.3f), "Right beside Ultima: you get knocked outward") { Throw = On(w, 11f, 11f) }),
+			At5(Boom, "Stand", 216f, 219.8f, w => new(On(w, 4f, w.You.Tank ? 3.7f : 4.3f), "Right beside Ultima: you get knocked outward") { Throw = PushFrom(Center, 8f) }),
 			At5(Boom, "South", 219.9f, 224f, w => new(On(w, 9.5f, 6.5f), "Into the south orb")),
 			At5(Boom, "North", 224f, 227.1f, w => new(On(w, 9.5f, -6.5f), "Into the north orb") { Flows = true }),
 			At5(Wheel, "Ifrit", 227.1f, 243f, w => new(Tight(north, w.Position), "Together at the north wall")),
