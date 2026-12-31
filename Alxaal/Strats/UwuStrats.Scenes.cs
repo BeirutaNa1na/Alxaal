@@ -33,7 +33,7 @@ internal static partial class UwuStrats
 			At(1, "P1 Garuda's sisters", SistersScene),
 			At(1, "P1 Mesohigh", random => MesohighScene(picks.Region, random)),
 			At(2, "P2 Radiant Plume", PlumeScene),
-			At(2, "P2 Infernal Nails", NailScene),
+			At(2, "P2 Infernal Nails", random => NailScene(picks.Nails, random)),
 			At(2, "P2 Crimson Cyclone 1", CornerScene),
 			At(2, "P2 Crimson Cyclone 2", DashScene),
 			At(3, "P3 Upheaval", UpheavalScene) with { Arena = smaller },

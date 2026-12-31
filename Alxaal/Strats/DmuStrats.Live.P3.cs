@@ -129,15 +129,21 @@ internal static partial class DmuStrats
 		{
 			new("P3 Ultima Blaster", "Number", Phase, 138.2f, 150.2f, static w => CutSpot(w) is { } at ? new(at.At, $"Number {at.Number}: your spot") : null),
 			new(Decisive, "Lock again", Phase, 159.4f, 163.9f, Lock),
-			new(Slaps, "Slap", Phase, 188.3f, 196.7f, static w => Slap(w, 1)) { Danger = HolesToCome },
+			new(Slaps, "Slap", Phase, 188.3f, 196.7f, static w => Slap(w, 1)) { Danger = HolesToCome, By = 194f },
 			new(Slaps, "Edict", Phase, 217.3f, 221.9f, BehindEdict),
-			new(Slaps, "Slap", Phase, 221.9f, 227.2f, static w => Slap(w, 2)) { Danger = HolesToCome },
+			new(Slaps, "Slap", Phase, 221.9f, 227.2f, static w => Slap(w, 2)) { Danger = HolesToCome, By = 224.4f },
 			new(Slaps, "Edict", Phase, 244.8f, 251.9f, BesideLook),
 			new(Slaps, "Implosion", Phase, 285.3f, 291f, static w => SecondImplosion(w, false)),
 			new(Slaps, "Implosion", Phase, 291f, 292.8f, static w => SecondImplosion(w, true)),
-			new(Slaps, "Slap", Phase, 292.8f, 295.2f, static w => Slap(w, 3)) { Danger = HolesToCome },
+			new(Slaps, "Slap", Phase, 292.8f, 295.2f, static w => Slap(w, 3) is { } slap ? slap with { Lead = 0.3f } : null) { Danger = HolesToCome },
 			new(Holes, "Last look", Phase, 302.2f, 309.8f, LastHole),
-			new(Stomp, "Stomps", Phase, 309.8f, 330f, Stomps),
+
+			// One part for each place, as the time to walk there is measured for each (StratRoom).
+			new(Stomp, "Stomps", Phase, 309.8f, 318.8f, Stomps),
+			new(Stomp, "Stomps", Phase, 318.8f, 321.4f, Stomps),
+			new(Stomp, "Stomps", Phase, 321.4f, 323.9f, Stomps),
+			new(Stomp, "Stomps", Phase, 323.9f, 325.2f, Stomps),
+			new(Stomp, "Stomps", Phase, 325.2f, 330f, Stomps),
 		};
 		for (var i = 0; i < HoleTurns.Length; i++)
 		{
@@ -201,7 +207,8 @@ internal static partial class DmuStrats
 			var frontFirst = chaos.Action == 47869;
 			var last = w.Keep("late implosion 2", _ => (Vector2?)StratMap.Nearest(slap.At, at => Safe(at, !frontFirst) && OutOfSlaps(at))) ?? slap.At;
 			var first = w.Keep("late implosion 1", _ => (Vector2?)StratMap.Nearest(last, at => Safe(at, frontFirst))) ?? last;
-			return second ? new(last, "Now over here") : new(first, "Safe spot");
+			// All known from the casts seconds before: no reaction time for the second spot and the slaps right after it.
+			return second ? new(last, "Now over here") { Lead = 0.3f } : new(first, "Safe spot");
 		}
 
 		static Vector2 Behind(StratCast edict, Vector2 to)
@@ -228,17 +235,20 @@ internal static partial class DmuStrats
 	{
 		const string Phase = "P3";
 		const string Holes = "P3 Black hole";
-		static StratLive Wait(float from, float to) => new(Holes, "Middle", Phase, from, to, static w =>
+		// by: just before Thunder III hits a tank, in kills.
+		static StratLive Wait(float from, float to, float? by = null) => new(Holes, "Middle", Phase, from, to, static w =>
 			ThunderIn(w) && w.Object(ExdeathP3) is { } exdeath && Vector2.Distance(exdeath.At, Center) < 9f ? LeavesExdeath(w) : MiddleWait(w))
 		{
 			Walk = static w => ThunderIn(w) ? AwayFromExdeath(w) : null,
 			Danger = HolesToCome,
+			By = by,
 		};
 
 		return
 		[
-			new("P3 Decisive Battle", "Thunder", Phase, 150.2f, 159.4f, LeavesExdeath) { Walk = AwayFromExdeath },
-			Wait(163.9f, 188.3f), Wait(196.7f, 217.3f), Wait(227.2f, 244.8f), Wait(251.9f, 285.3f), Wait(295.2f, 304.4f),
+			new("P3 Decisive Battle", "Thunder", Phase, 150.2f, 159.4f, LeavesExdeath) { Walk = AwayFromExdeath, By = 155.3f },
+			Wait(163.9f, 167.9f), Wait(167.9f, 176.4f, 172.6f), Wait(176.4f, 188.3f), Wait(196.7f, 211.2f), Wait(211.2f, 217.3f, 214.2f), Wait(227.2f, 234.5f), Wait(234.5f, 244.8f),
+			Wait(251.9f, 259.3f, 255.4f), Wait(259.3f, 268.8f), Wait(268.8f, 285.3f), Wait(295.2f, 304.4f),
 		];
 	}
 
@@ -246,7 +256,24 @@ internal static partial class DmuStrats
 	private static StratCue MiddleWait(StratWorld w)
 	{
 		_ = HoleNumber(w);
-		return new(Center, "Wait in the middle") { Avoid = OnFloor(w) };
+		return new(BesideThunder(w) ?? Center, "Wait in the middle") { Avoid = OnFloor(w) };
+	}
+
+	// AsuMech's tanks sometimes take Thunder III (5y around them) right next to the middle.
+	private static Vector2? BesideThunder(StratWorld w)
+	{
+		const float Clear = 6f;
+		if (!w.Practice || !ThunderIn(w) || IsTank(w.Position) || w.Object(ExdeathP3) is not { } exdeath)
+			return null;
+
+		Vector2? hit = null;
+		foreach (var p in w.Party)
+		{
+			if (p is { Tank: true, Dead: false } && (hit is not { } other || Vector2.Distance(p.At, exdeath.At) < Vector2.Distance(other, exdeath.At)))
+				hit = p.At;
+		}
+
+		return hit is { } tank && Vector2.Distance(tank, Center) < Clear ? StratMap.Nearest(Center, at => Vector2.Distance(at, tank) >= Clear) : null;
 	}
 
 	private static bool ThunderIn(StratWorld w) => w.Clock is (>= 150.6f and < 159.2f) or (>= 167.9f and < 176.4f) or (>= 211.2f and < 217.3f) or (>= 251.9f and < 259.3f);

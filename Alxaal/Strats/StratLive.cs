@@ -28,6 +28,9 @@ internal sealed record StratLive(string Mechanic, string Key, string Phase, floa
 	// When this step counts at all. Null: always.
 	public Func<StratWorld, bool>? If { get; init; }
 
+	// The clock when you have to be there, where that is known: goes before StratRoom's measured time. Null: the step's end, or the measured time if that is later.
+	public float? By { get; init; }
+
 	// A place to wait at (Idle).
 	public bool Waits { get; init; }
 
@@ -41,7 +44,7 @@ internal sealed record StratLive(string Mechanic, string Key, string Phase, floa
 	// Back to a place between mechanics. In AsuMech, where the walk goes there, it is marked until you stand on it; in a real pull it isn't, as everyone picks their own place to attack from.
 	public static StratLive Idle(string mechanic, string key, string phase, float from, float to, Func<StratWorld, Vector2?> spot, string text) =>
 		new(mechanic, key, phase, from, to, w => w.Practice && spot(w) is { } at && Vector2.Distance(at, w.You.At) > 1f
-			? new(at, w.You.Tank ? "Your place at the boss" : text) : null) { Walk = spot, Waits = true };
+			? new(at, w.You.Tank ? "Your place at the boss" : text) { Free = true } : null) { Walk = spot, Waits = true };
 
 	// Longer steps hold several mechanics: their end says nothing about the next one.
 	private const float OneMechanic = 9f;
@@ -74,12 +77,15 @@ internal sealed record StratLive(string Mechanic, string Key, string Phase, floa
 		if (To - From > OneMechanic || AtOnce.Contains(Mechanic))
 			return 0f;
 
-		var left = To - world.Clock;
+		var left = (By ?? To) - world.Clock;
 		foreach (var cast in world.Casts)
 			left = MathF.Min(left, cast.Left);
 
 		return left;
 	}
+
+	// Seconds until this step is over at the latest: a melee never stays at the boss longer.
+	public float Ends(StratWorld world) => (By ?? To) - world.Clock;
 
 	public bool IsNow(StratWorld world) => Phase == world.Phase && world.Clock >= From && world.Clock < To && If?.Invoke(world) != false;
 }

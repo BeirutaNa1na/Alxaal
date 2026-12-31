@@ -24,6 +24,11 @@ internal static partial class DmuStrats
 
 	// An arrow of Tele-trouncing after it dropped.
 	private const uint ArrowOnFloor = 2015267;
+	private const uint GravityPuddle = 2015266;
+
+	// How far to stay from the middle of a gravity puddle, and how far a rock may land from it. They count from 5 and 10.
+	private const float PuddleReach = 5.7f;
+	private const float RockReach = 10.8f;
 
 	// Where the statue's tethers start.
 	private static readonly Vector2 KnockbackTether = new(100f, 56f);
@@ -205,24 +210,24 @@ internal static partial class DmuStrats
 		// Where the party waits with nothing to do, so in about 150 recorded pulls. Not for who holds Kefka.
 		static StratCue? OwnSide(StratWorld w) => Holds(w) ? null : new(new(IsSupport(w.Position) ? 95f : 105f, 101f), "Wait on your side");
 
-		static StratCue? BehindKefka(StratWorld w) => Behind(w) is { } at ? new(at, "Wait behind Kefka") : null;
+		static StratCue? BehindKefka(StratWorld w) => Behind(w) is { } at ? new(at, "Wait behind Kefka") { Free = true } : null;
 
 		static StratLive Idle(float from, float to, Func<StratWorld, StratCue?> cue) => new(Busters, "Wait", Phase, from, to, cue);
 
 		// The first cue on the way: north until the ice shows which side is safe.
-		static StratCue? Knockback(StratWorld w)
+		StratCue? Knockback(StratWorld w)
 		{
 			var knocked = Knocked(w) == true;
 			if (w.Keep("one ice", IceNorthEast) is not { } northEast)
 				return knocked ? new(new(IsSupport(w.Position) ? 96f : 104f, 87f), "Knockback: wait north") { Throw = PushFrom(Statue, StatuePush) } : OwnSide(w);
 
 			var stacks = w.Keep("one fire", FireStacks);
-			var land = FireSpot(w.Position, stacks ?? true, northEast);
+			var land = FireSpot(w.Position, stacks ?? true, northEast, na && w.Practice);
 			return knocked ? new(PushStart(land), "Knockback from here") { Throw = PushFrom(Statue, StatuePush) } : new(land, stacks switch { true => "Stack", false => "Spread", _ => "Safe side" });
 		}
 
-		static StratCue? Fire(StratWorld w) => w.Keep("one ice", IceNorthEast) is { } northEast && w.Keep("one fire", FireStacks) is { } stacks
-			? new(FireSpot(w.Position, stacks, northEast), stacks ? "Stack" : "Spread")
+		StratCue? Fire(StratWorld w) => w.Keep("one ice", IceNorthEast) is { } northEast && w.Keep("one fire", FireStacks) is { } stacks
+			? new(FireSpot(w.Position, stacks, northEast, na && w.Practice), stacks ? "Stack" : "Spread")
 			: null;
 
 		// The tethers are dropped in practice, but what they come from is there: one for each player, the supports' first, at the statue of their tether. The second ones come at 97.4, after the first
@@ -246,20 +251,47 @@ internal static partial class DmuStrats
 			w => w.TetheredTo(SpreadTether) ? true : w.Tethers.Count > 0 ? false
 				: w.Practice ? PracticeRocks(w, second) ?? (late ? PracticeSpreads(w) : null) : null);
 
+		Vector2 GravitasAt(StratWorld w, bool second)
+		{
+			var at = GravitasSpot(na, second, second ? null : w.Keep("two ice", IceNorthEast));
+
+			// AsuMech's tank keeps Kefka 4.5 yalms from a puddle dropped at 90, and its rocks set that off.
+			return w.Practice && !na && !second ? at with { Y = 88f } : at;
+		}
+
 		StratCue? Gravitas(StratWorld w, bool second)
 		{
 			_ = Spreads(w, second, false);
-			var at = GravitasSpot(na, second, second ? null : w.Keep("two ice", IceNorthEast));
-			if (w.Practice && !na && !second)
-			{
-				// AsuMech's tank keeps Kefka 4.5 yalms from a puddle dropped at 90, and its rocks set that off.
-				at.Y = 88f;
-			}
-
-			return new(at, second ? "Stack south" : "Stack north");
+			var cue = new StratCue(GravitasAt(w, second), second ? "Stack south" : "Stack north");
+			return second ? OffPuddles(w, cue, true, PuddleReach) : cue;
 		}
 
-		static StratCue? Vitrophyre(StratWorld w, bool second)
+		// Until 117.9 a puddle blows up the raid when anyone is in it 2.65s after it dropped, or when a rock lands within 10 yalms (48 wipes, 57 kills; AsuMech has neither rule). So: out at once, around
+		// them, and the spot itself clear of where they really lie. A new one only shows after 0.8s: until then it is where the party stacked.
+		StratCue OffPuddles(StratWorld w, StratCue cue, bool second, float away)
+		{
+			var puddles = w.Objects.FindAll(static o => o.Id == GravityPuddle).ConvertAll(static o => o.At);
+			if (w.Clock < 89f && puddles.Count == 0)
+				puddles.Add(GravitasAt(w, false));
+
+			if (second && w.Clock is > 105.4f and < 107.5f && !puddles.Exists(static p => p.Y > 100f))
+				puddles.Add(GravitasAt(w, true));
+
+			var at = cue.At;
+			for (var i = 0; i < 4; i++)
+			{
+				foreach (var puddle in puddles)
+				{
+					var off = at - puddle;
+					if (off.Length() < away && off.Length() > 0.1f)
+						at = puddle + (Vector2.Normalize(off) * away);
+				}
+			}
+
+			return cue with { At = at, Pools = puddles.ConvertAll(static p => (p, PuddleReach)) };
+		}
+
+		StratCue? Vitrophyre(StratWorld w, bool second)
 		{
 			if (Spreads(w, second, true) is not { } spreads)
 			{
@@ -269,7 +301,7 @@ internal static partial class DmuStrats
 				spreads = false;
 			}
 
-			return new(VitrophyreSpot(w.Position, second, spreads), spreads ? "Spread" : "Wait in the middle");
+			return OffPuddles(w, new(VitrophyreSpot(w.Position, second, spreads), spreads ? "Spread" : "Wait in the middle"), second, spreads ? RockReach : PuddleReach);
 		}
 
 		// Which half the statue's hands hit; the trap after it goes on the other half too.
@@ -277,7 +309,7 @@ internal static partial class DmuStrats
 			w.Keep<bool>(second ? "two hand again" : "two hand", static w => w.IsLit(EastHand) ? true : w.IsLit(WestHand) ? false : null);
 
 		StratCue? Cleave(StratWorld w, bool second) => EastHit(w, second) is { } east
-			? new(second ? SecondCleaveSpot(na, w.Position, east) : CleaveSpot(east, StratRoles.IsTank(w.Position) && w.Holds(KefkaP1)), "Safe half")
+			? OffPuddles(w, new(second ? SecondCleaveSpot(na, w.Position, east) : CleaveSpot(east, StratRoles.IsTank(w.Position) && w.Holds(KefkaP1)), "Safe half"), second, PuddleReach)
 			: null;
 
 		// The lightning takes every other one of four lanes: which way they go, and which two of them.
@@ -447,10 +479,10 @@ internal static partial class DmuStrats
 			Idle(19.4f, 28.6f, OwnSide),
 
 			// The statue pushes at 34.9.
-			new(One, "Knockback", Phase, 28.6f, 35.1f, Knockback),
+			new(One, "Knockback", Phase, 28.6f, 35.1f, Knockback) { By = 34.7f },
 
-			// The fire counts at 38.05. A mark shows up to half a second before the hit it waits for: nobody reacts faster than that.
-			new(One, "Fire", Phase, 35.1f, 37.8f, Fire),
+			// The ice hits at 37.2 and the fire counts at 38.05. A mark shows up to half a second before the hit it waits for: nobody reacts faster than that.
+			new(One, "Fire", Phase, 35.1f, 37.8f, Fire) { By = 37.1f },
 			new(One, "Cannon", Phase, 37.8f, 43f, Cannon),
 			// They go off at 46.0 at the latest.
 			new(One, "Towers", Phase, 43f, 46.1f, Tower) { Danger = TowerDanger },
@@ -463,16 +495,16 @@ internal static partial class DmuStrats
 
 			Idle(66.4f, 75.7f, BehindKefka),
 
-			// The puddles drop at 87.4 and 105.9, the spreads hit at 91.4 and 109.9, the half room at 101.3 and 114.4.
-			new(Two, "Gravitas", Phase, 75.7f, 86.9f, w => Gravitas(w, false)),
-			new(Two, "Vitrophyre", Phase, 86.9f, 91.7f, static w => Vitrophyre(w, false)),
-			new(Two, "Cleave", Phase, 94f, 101.5f, w => Cleave(w, false)),
-			new(Two, "Ruin", Phase, 91.7f, 101f, static w => Buster(w, static (_, holds) => SecondRuinSpot(holds))) { Walk = static w => Holds(w) ? null : SecondRuinSpot(false) },
-			new(Two, "Gravitas", Phase, 101.5f, 105.4f, w => Gravitas(w, true)),
-			new(Two, "Vitrophyre", Phase, 105.4f, 110f, static w => Vitrophyre(w, true)),
-			new(Two, "Cleave", Phase, 110f, 116.2f, w => Cleave(w, true)),
-			new(Two, "Trap", Phase, 116.2f, 119f, w => Trapped(w, "two trap", (p, trap) => SecondTrapSpot(na, p, EastHit(w, true) == true, trap))),
-			new(Two, "Soak", Phase, 119f, 124.6f, w => new(SoakSpot(na, w.Position, Trap(w, "two trap")), "Soak the puddles")),
+			// The puddles drop at 87.4 and 105.9, the spreads hit at 91.4 and 109.9, the half room at 101.3 and 114.4. Puddles nobody soaked blow up from 121.5.
+			new(Two, "Gravitas", Phase, 75.7f, 86.9f, w => Gravitas(w, false)) { By = 87.2f },
+			new(Two, "Vitrophyre", Phase, 86.9f, 91.7f, w => Vitrophyre(w, false)) { By = 91.4f },
+			new(Two, "Cleave", Phase, 94f, 101.5f, w => Cleave(w, false)) { By = 101.1f },
+			new(Two, "Ruin", Phase, 91.7f, 101f, w => Buster(w, static (_, holds) => SecondRuinSpot(holds)) is { } cue ? OffPuddles(w, cue, false, PuddleReach) : null) { Walk = static w => Holds(w) ? null : SecondRuinSpot(false) },
+			new(Two, "Gravitas", Phase, 101.5f, 105.4f, w => Gravitas(w, true)) { By = 105.7f },
+			new(Two, "Vitrophyre", Phase, 105.4f, 110f, w => Vitrophyre(w, true)) { By = 109.9f },
+			new(Two, "Cleave", Phase, 110f, 116.2f, w => Cleave(w, true)) { By = 114.2f },
+			new(Two, "Trap", Phase, 116.2f, 119f, w => Trapped(w, "two trap", (p, trap) => SecondTrapSpot(na, p, EastHit(w, true) == true, trap)) is { } cue ? OffPuddles(w, cue, true, PuddleReach) : null) { By = 117.9f },
+			new(Two, "Soak", Phase, 119f, 124.6f, w => new(SoakSpot(na, w.Position, Trap(w, "two trap")), "Soak the puddles")) { By = 121.4f },
 			Idle(124.6f, 131.5f, BehindKefka),
 			new(Busters, "Hyperdrive", Phase, 131.5f, 136.2f, static w => Buster(w, BusterSpot)) { Walk = Behind },
 
@@ -482,7 +514,7 @@ internal static partial class DmuStrats
 			Idle(136.2f, 153.5f, BehindKefka),
 
 			// From the moment the second arrow is off to the trap, which goes off at 167.8.
-			new(Arrow, "Trap", Phase, 162.5f, 168f, static w => Trapped(w, "arrow trap", ArrowTrapSpot) is { } cue ? cue with { Avoid = Dropped(w) } : null) { WrongInPractice = FirstLanes },
+			new(Arrow, "Trap", Phase, 162.5f, 168f, static w => Trapped(w, "arrow trap", ArrowTrapSpot) is { } cue ? cue with { Avoid = Dropped(w) } : null) { WrongInPractice = FirstLanes, By = 167.5f },
 			new(Three, "Box", Phase, 168f, 181.2f, Box) { WrongInPractice = FirstLanes },
 			new(Three, "End", Phase, 181.2f, 188.3f, Wake) { WrongInPractice = FirstLanes, Script = Scripts + "P1_Graven3_FinalSpread", Far = 5f },
 		];
@@ -553,6 +585,35 @@ internal static partial class DmuStrats
 		return new TowerDebuffs(debuffs);
 	})?.All;
 
+	// A melee's spread in the tower, in reach of Kefka (9.25y from the middle; kills stand at 9.2 to 9.5). The cone goes to whoever is closest to the one who has it: shortly before the hit you only stay
+	// in while the one who baits it really is closer than you, and else take the usual spot further out.
+	private static Vector2 CloseSpread(StratWorld w, int set, Vector2 usual, int tower, StratPlayer? cone)
+	{
+		const float Decide = 2.5f;
+		var way = (tower * 45f) + 180f;
+		var close = Turn(new(Turn(usual, -way).X > Center.X ? 103.4f : 96.6f, 108.6f), way);
+		if (w.Clock < TowerHits[set - 1] - Decide)
+			return close;
+
+		var name = $"close spread {set}";
+		var spare = w.Recall<bool?>(name) == false ? 0.5f : 0.2f;
+		var baiter = float.MaxValue;
+		var free = true;
+		foreach (var p in w.Party)
+		{
+			if (p.You || p.Dead)
+				continue;
+
+			free &= Vector2.Distance(p.At, close) > 5f + spare;
+			if (cone != null && p.Id != cone.Id)
+				baiter = MathF.Min(baiter, Vector2.Distance(p.At, cone.At));
+		}
+
+		var stays = free && (cone == null || Vector2.Distance(close, cone.At) > baiter + spare);
+		w.Remember(name, stays);
+		return stays ? close : usual;
+	}
+
 	private static StratCue? Tower(StratWorld w, DmuStratPicks picks, int set)
 	{
 		var (na, odd, me) = (picks.Region == StratRegion.NA, set % 2 == 1, w.Position);
@@ -589,7 +650,12 @@ internal static partial class DmuStrats
 			}
 		}
 
-		return DebuffsFor(w, set)![me] is { Length: > 0 } mine ? new(lastSpot[me], TowerWords(odd, me, mine, lastLeft[me])) : null;
+		var all = DebuffsFor(w, set)!;
+		var spot = lastSpot[me];
+		if (w.You.Melee && all[me] == Spread)
+			spot = CloseSpread(w, set, spot, lastLeft[me] ? ways.Left : ways.Right, Array.Find(takers, p => all[p] == Cone && lastLeft[p] == lastLeft[me]) is var p && all.GetValueOrDefault(p) == Cone ? w.Who(p) : null);
+
+		return all[me] is { Length: > 0 } mine ? new(spot, TowerWords(odd, me, mine, lastLeft[me])) : null;
 	}
 
 	// Kefka's cast says which end it is; his clones do the same one.
@@ -692,7 +758,7 @@ internal static partial class DmuStrats
 			new(Towers, "Wait", Phase, 135.2f, 158.3f, static w => IsTank(w.Position) ? null : new(new(100f, 105f), "Wait behind Kefka")),
 			new(Wings, "Wings", Phase, 158.3f, 162.6f, Wing),
 			new(Wings, "Middle", Phase, 162.6f, 167.9f, Middle),
-			new(Wings, "Run", Phase, 167.9f, 173.6f, Run),
+			new(Wings, "Run", Phase, 167.9f, 173.6f, Run) { By = 171.5f },
 			new(Embraces, "Embrace again", Phase, 173.6f, 180.4f, static w => Embrace(w, true)) { Walk = static w => EmbraceAt(w, true) },
 
 			// P3's first hit: AsuMech has it at the end of its P2 run, so the phase doesn't change before it.
@@ -787,12 +853,17 @@ internal static partial class DmuStrats
 			: null;
 
 		// Front and back first, or his sides, and then the other two quarters.
+		// Both spots are known from the cast, so nobody has to react to the second one.
 		StratCue? Implosion(StratWorld w, bool second)
 		{
 			var cast = w.Keep("implosion", static w => w.Cast(47869, 47870));
-			return cast is { } chaos && w.Keep("second element", NextIsFire) is { } fire && Element(w, fire, false) is { } from
-				? new(w.Keep($"implosion {second}", _ => (Vector2?)ImplosionSpot(from, chaos.At, chaos.Bearing, (chaos.Action == 47869) != second)) ?? from, second ? "Now over here" : "Safe spot")
-				: null;
+			if (cast is not { } chaos || w.Keep("second element", NextIsFire) is not { } fire || Element(w, fire, false) is not { } from)
+				return null;
+
+			// The second one near your crystal and the first one next to it: picked on its own, the first left up to 12y to run in 2s.
+			Vector2 Out(Vector2 near, bool late) => ImplosionSpot(near, chaos.At, chaos.Bearing, (chaos.Action == 47869) != late);
+			var last = w.Keep("implosion last", _ => (Vector2?)Out(from, true)) ?? from;
+			return second ? new(last, "Now over here") { Lead = 0.3f } : new(w.Keep("implosion first", _ => (Vector2?)Out(last, false)) ?? from, "Safe spot");
 		}
 
 		// Everyone but the tanks goes on to the next crystal while Exdeath hits them in the middle.
@@ -850,7 +921,13 @@ internal static partial class DmuStrats
 		{
 			// Kefka keeps facing the way he did for the stomps: any of eight. The last ones still need everyone on them until 330.
 			var facing = w.Keep("stomp facing", static w => w.Cast(47855)?.Bearing);
-			return facing is { } way && w.Clock > 330.3f ? new(BangSpot(w.Position, StompsLeft(picks.Stomps, w.Position), MathF.Round(way / 45f) * 45f), "Out of the middle") : null;
+			if (facing is not { } way || w.Clock <= 330.3f)
+				return null;
+
+			// Blizzard III freezes whoever stands still at 333.0, before Big Bang goes off where the stacks were (334.2). Along the edge of it, not in and out.
+			var at = BangSpot(w.Position, StompsLeft(picks.Stomps, w.Position), MathF.Round(way / 45f) * 45f);
+			var side = Vector2.Normalize(at - Center) * 1.4f;
+			return new(at, "Out of the middle, keep moving") { Pace = new(-side.Y, side.X) };
 		}
 
 		return
@@ -1051,13 +1128,14 @@ internal static partial class DmuStrats
 		StratCue? Spread(StratWorld w) => new(OrchestraSpot(na, w.Position), "Spread");
 
 		// Alone: twice only one of the tanks takes it, first Kefka's own, later the other one.
-		static StratLive Fell(float from, float to, bool? holderAlone = null) => new("P5 Fell Forces", "Fell", Phase, from, to, w =>
+		// by: just before the first hit in kills (AsuMech has none of them).
+		static StratLive Fell(float from, float to, float by, bool? holderAlone = null) => new("P5 Fell Forces", "Fell", Phase, from, to, w =>
 		{
 			var spot = new StratCue(FellSpot(w.Position), FellWords(w.Position));
 			return !StratRoles.IsTank(w.Position) || holderAlone is not { } holder ? spot
 				: w.Holds(KefkaP5) == holder ? spot with { Text = "Tank hit: you alone" }
 				: new(new(106f, 93f), "Out of the tank hit");
-		});
+		}) { By = by };
 
 		StratCue? Closest(StratWorld w, float from)
 		{
@@ -1121,24 +1199,24 @@ internal static partial class DmuStrats
 
 		return
 		[
-			Fell(28f, 49.9f),
+			Fell(28f, 49.9f, 44.4f),
 			new("P5 Chaotic Flood", "Waves", Phase, 49.9f, 59.5f, Flood),
 			new("P5 Chaotic Flood", "Spread", Phase, 59.5f, 63.8f, Spread),
-			new(Orchestra, "First", Phase, 63.8f, 70.5f, Spread),
+			new(Orchestra, "First", Phase, 63.8f, 70.5f, Spread) { By = 70.1f },
 			new(Orchestra, "Second", Phase, 70.5f, 73.7f, w => Closest(w, 70.5f)),
-			new(Orchestra, "Surprise", Phase, 73.7f, 77.3f, Surprise),
-			Fell(77.3f, 83.7f, true),
+			new(Orchestra, "Surprise", Phase, 73.7f, 77.3f, Surprise) { By = 76.2f },
+			Fell(77.3f, 83.7f, 80.8f, true),
 			new("P5 Celestriad", "Towers", Phase, 93.4f, 112f, Triad),
 			new("P5 Celestriad", "Wait", Phase, 85.5f, 94.5f, static _ => new(Center, "Wait in the middle")),
-			Fell(112f, 129.7f),
+			Fell(112f, 129.7f, 126.3f),
 			new(Stray, "Exaflares", Phase, 130.6f, 149.7f, Exaflares),
 			new(Stray, "Wait", Phase, 129.7f, 134f, static _ => new(Center, "Wait in the middle")),
 			new(Stray, "Entropy", Phase, 149.7f, 153.5f, Spread),
-			new(Orchestra, "First", Phase, 153.5f, 162.6f, Spread),
+			new(Orchestra, "First", Phase, 153.5f, 162.6f, Spread) { By = 162.2f },
 			new(Orchestra, "Second", Phase, 162.6f, 165.8f, w => Closest(w, 162.6f)),
-			new(Orchestra, "Surprise", Phase, 165.8f, 168.7f, Surprise),
-			Fell(168.7f, 175.7f, false),
-			Fell(175.7f, 178.9f),
+			new(Orchestra, "Surprise", Phase, 165.8f, 168.7f, Surprise) { By = 168.2f },
+			Fell(168.7f, 175.7f, 172.9f, false),
+			Fell(175.7f, 178.9f, 176f),
 			new("P5 Forsaken", "Forsaken", Phase, 178.9f, 226f, Forsaken),
 		];
 	}

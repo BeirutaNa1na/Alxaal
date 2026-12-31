@@ -6,24 +6,24 @@ namespace Alxaal.UI;
 internal sealed class NewsWindow : PluginWindow
 {
 	/// <summary>The version the notes below are for. Only a new number here opens the window again, so an update without notes stays quiet.</summary>
-	public const string Notes = "0.3.0.0";
+	public const string Notes = "0.4.0.0";
 
 	private static readonly (string Title, string[] Lines)[] _news =
 	[
-		("Knockbacks",
+		("Melee in Dancing Mad",
 		[
-			"The arrow now starts at you and ends in a ring where you will land. It follows you as you move.",
-			"It doesn't know about Arm's Length or Surecast.",
+			"\"Stay 3\" next to a mark: you can keep hitting the boss that long before you have to move. Then it says \"Go\".",
+			"P2 towers: your spread spot stays in reach of Kefka when that is safe.",
 		]),
 		("Dancing Mad",
 		[
-			"P2 Forsaken: the tower and bait marks are much smaller, so you can tell if you are inside the tower. They turn green only when you are right on the spot.",
-			"P5 Forsaken: the path runs down the middle between the holes, and the mark no longer covers them.",
-			"EU: the Graven Image 2 stacks and the last P2 bait are closer to the boss, in melee range.",
+			"Checked against real pulls and kills.",
+			"P1 Graven Image 2: the marks lead you out of the gravity puddles and keep rocks away from them.",
+			"P3: the two implosion spots are closer together, and after the last stomps the mark tells you to keep moving.",
 		]),
 		("The Weapon's Refrain",
 		[
-			"The moves back after Garuda's tethers and behind the tanks in P5 are marked earlier.",
+			"P2 Nails: pick which side R1 takes for the Eruptions. The other ranged's side shows as a blue ring.",
 		]),
 	];
 

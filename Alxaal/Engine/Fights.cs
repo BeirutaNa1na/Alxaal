@@ -295,6 +295,11 @@ internal static class Fights
 			Follow = UwuStrats.Live,
 			Options =
 			[
+				new("P2 Nails",
+				[
+					new("R1 left", Tooltip: "Stand at the two close nails and look across the middle: R1 baits Eruptions along the left wall, R2 along the right."),
+					new("R1 right", Tooltip: "Stand at the two close nails and look across the middle: R1 baits Eruptions along the right wall, R2 along the left. AsuMech's bots always go R1 left, so practice runs do too."),
+				], static p => (int)p.Nails, static (p, i) => p.Nails = (UwuNails)i),
 				new("P5 Orbs",
 				[
 					new("2-2-1-1", Tooltip: "Both tanks for the first two, one tank alone for the last two. Usual in NA."),

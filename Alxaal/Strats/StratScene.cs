@@ -224,11 +224,17 @@ internal readonly record struct StratCue(Vector2 At, string Text)
 	// On ice: one step takes you all the way, so there is no small correction after it.
 	public bool Slides { get; init; }
 
+	// A place to wait at between mechanics: a melee may stand on the side of the boss it needs instead.
+	public bool Free { get; init; }
+
 	// Stand still wherever you are.
 	public bool Still { get; init; }
 
 	// Where the knockback takes you from where you stand (StratMap.PushFrom).
 	public Func<Vector2, Vector2>? Throw { get; init; }
+
+	// A teammate's spot at the same moment, in case they took yours: drawn smaller and in blue, with whose it is.
+	public (Vector2 At, string Text)? Other { get; init; }
 
 	// How large the mark is in the fight, and how close to the spot counts as there, in yalms. Smaller where a yalm decides between in and out.
 	public float Size { get; init; } = 1f;

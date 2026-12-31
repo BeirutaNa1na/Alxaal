@@ -37,8 +37,10 @@ internal static partial class UwuStrats
 
 	private static Vector2 Nail(float bearing) => At(bearing, bearing % 90f == 0f ? 10f : 9.9f);
 
-	private static StratScene NailScene(Random random)
+	private static StratScene NailScene(UwuNails side, Random random)
 	{
+		var (left, right) = side == UwuNails.Left ? (R1, R2) : (R2, R1);
+
 		// The pattern always looks the same, turned to one of four sides.
 		var pattern = random.Next(4) * 90f;
 		var nails = Nails(pattern);
@@ -49,9 +51,9 @@ internal static partial class UwuStrats
 		var ifrit = Local(-6f, -3f);
 		Vector2 Party(PartyPosition p) => Near(Local(1.5f, -1.5f), p);
 		var first = new StratStep("Ifrit between the two close nails, R1 and R2 drop Eruptions on the nails",
-			p => p == MT ? Local(-9.5f, -3.5f) : p == R1 ? Rim(60f) : p == R2 ? Rim(160f) : Party(p));
+			p => p == MT ? Local(-9.5f, -3.5f) : p == left ? Rim(60f) : p == right ? Rim(160f) : Party(p));
 		var last = new StratStep("Eruptions on along the wall, Searing Wind healer to the wall opposite",
-			p => p == MT ? Local(-9.5f, -3.5f) : p == R1 ? Rim(-40.5f) : p == R2 ? Rim(260.5f) : p == healer ? Rim(112.5f) : Party(p));
+			p => p == MT ? Local(-9.5f, -3.5f) : p == left ? Rim(-40.5f) : p == right ? Rim(260.5f) : p == healer ? Rim(112.5f) : Party(p));
 		first.Hold(p => p is R1 or R2 ? "Eruption" : null);
 		last.Hold(p => p is R1 or R2 ? "Eruption" : null);
 		foreach (var step in (StratStep[])[first, last])

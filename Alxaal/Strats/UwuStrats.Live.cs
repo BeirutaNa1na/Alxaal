@@ -27,7 +27,7 @@ internal static partial class UwuStrats
 	// The steps Alxaal marks in the fight, in the order they're asked: the first one with a spot is shown.
 	public static List<StratLive> Live(UwuStratPicks picks)
 	{
-		List<StratLive> all = [.. LiveGaruda(picks), .. LiveIfrit(), .. LiveTitan(), .. LiveBits(), .. LivePredation(), .. LiveAnnihilation(picks), .. LiveSuppression(), .. LiveRoulette(picks)];
+		List<StratLive> all = [.. LiveGaruda(picks), .. LiveIfrit(picks), .. LiveTitan(), .. LiveBits(), .. LivePredation(), .. LiveAnnihilation(picks), .. LiveSuppression(), .. LiveRoulette(picks)];
 		return StratLive.InOrder(all);
 	}
 

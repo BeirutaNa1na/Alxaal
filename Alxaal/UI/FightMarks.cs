@@ -9,6 +9,7 @@ namespace Alxaal.UI;
 internal sealed class FightMarks
 {
 	private StratCue? _cue;
+	private StratLive? _live;
 	private double _cueSince;
 	private List<Vector2[]> _danger = [];
 	private List<Vector2[]> _touch = [];
@@ -35,7 +36,7 @@ internal sealed class FightMarks
 			if (StratReader.Read(phase, position))
 			{
 				var world = StratReader.World;
-				Follow(NextCue(fight, world));
+				Follow(NextCue(fight, world, out _live));
 				_danger = Areas(fight, world, static live => live.Danger);
 				_touch = Areas(fight, world, static live => live.Touch);
 			}
@@ -98,16 +99,18 @@ internal sealed class FightMarks
 	}
 
 	// The first step of the moment with a known spot.
-	private static StratCue? NextCue(Fight fight, StratWorld world)
+	private static StratCue? NextCue(Fight fight, StratWorld world, out StratLive? step)
 	{
 		foreach (var live in fight.Live)
 		{
 			if (live.IsNow(world) && live.Cue(world) is { } cue)
 			{
+				step = live;
 				return cue;
 			}
 		}
 
+		step = null;
 		return null;
 	}
 
@@ -155,7 +158,33 @@ internal sealed class FightMarks
 		using var font = ImRaii.PushFont(Ui.TitleMedium);
 		var state = cue.State(here, cue.Size, facing, Player.IsMoving);
 		StratCueArt.DrawSpot(dl, cue, state, here, screen, cue.Size, age, alpha);
-		StratCueArt.DrawWords(dl, WithTurn(cue, facing), state, here, screen, cue.Size, view.Pos + edge, view.Pos + view.Size - edge, alpha);
+		StratCueArt.DrawWords(dl, WithStay(WithTurn(cue, facing), here, age), state, here, screen, cue.Size, view.Pos + edge, view.Pos + view.Size - edge, alpha);
+	}
+
+	// The mark the countdown was up for.
+	private double _stayedFor = double.MinValue;
+
+	// For a melee at the boss: how long to stay there before going to the mark, then "Go" until you're there. As in XIVA. No countdown under a second.
+	private StratCue WithStay(StratCue cue, Vector2 here, float age)
+	{
+		var world = StratReader.World;
+		if (!world.You.Melee || cue.Free || _live is not { } live || Vector2.Distance(here, cue.At) <= MathF.Max(1f, cue.Size)
+			|| Player.Object is not { } me || Svc.Targets.Target is not Dalamud.Game.ClientState.Objects.Types.IBattleNpc { IsDead: false, IsTargetable: true, BattleNpcKind: Dalamud.Game.ClientState.Objects.Enums.BattleNpcSubKind.Combatant } boss)
+		{
+			return cue;
+		}
+
+		var until = StratMelee.Until(Svc.ClientState.TerritoryType, world.Phase, world.Clock);
+		var hits = new WalkHits(StratReader.Flat(boss.Position), boss.HitboxRadius + me.HitboxRadius + 3f, until > 0f);
+		var left = StratStay.StaysFor(cue, here, hits, StratMelee.HintOf(live) - age, live.Ends(world), until);
+		var shown = _stayedFor == _cueSince;
+		if (left > (shown ? 0f : 1f))
+		{
+			_stayedFor = _cueSince;
+			return cue with { Text = $"Stay {MathF.Ceiling(left):0}: {cue.Text}" };
+		}
+
+		return shown ? cue with { Text = $"Go: {cue.Text}" } : cue;
 	}
 
 	// Where the facing must be exact: how far to turn, as you can't see a few degrees.

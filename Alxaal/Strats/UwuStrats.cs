@@ -23,9 +23,18 @@ public enum UwuBoom : byte
 	Left,
 }
 
+// Which way R1 takes the P2 Eruptions, looking from the two close nails across the middle. R2 takes the other way.
+public enum UwuNails : byte
+{
+	Left,
+	Right,
+}
+
 // The strats an Ultima Weapon party runs, as picked in the Strats window. Saved with the settings.
 public sealed class UwuStratPicks : StratPicks
 {
+	public UwuNails Nails { get; set; } = UwuNails.Left;
+
 	public UwuOrbs Orbs { get; set; } = UwuOrbs.ThreeThreeOneOne;
 
 	public UwuBoom Boom { get; set; } = UwuBoom.Right;
@@ -36,7 +45,7 @@ public sealed class UwuStratPicks : StratPicks
 		: new() { Region = region };
 
 	public override bool Same(StratPicks other) => other is UwuStratPicks uwu
-		&& Region == uwu.Region && Orbs == uwu.Orbs && Boom == uwu.Boom;
+		&& Region == uwu.Region && Nails == uwu.Nails && Orbs == uwu.Orbs && Boom == uwu.Boom;
 }
 
 // The Weapon's Refrain (Ultimate) strats per region and Party Finder text. Both regions run the same ones, from NAUR's guide (naurffxiv.com/ultimate/uwu), except for who shares the Annihilation orbs:
@@ -71,6 +80,12 @@ internal static partial class UwuStrats
 	[GeneratedRegex(@"party\s*(?:goes\s*)?left|left\s*party|tanks?\s*right|boom\s*left", RegexOptions.IgnoreCase)]
 	private static partial Regex LeftText();
 
+	[GeneratedRegex(@"\br1\s*(?:goes\s*)?left\b|\br2\s*(?:goes\s*)?right\b", RegexOptions.IgnoreCase)]
+	private static partial Regex NailsLeftText();
+
+	[GeneratedRegex(@"\br1\s*(?:goes\s*)?right\b|\br2\s*(?:goes\s*)?left\b", RegexOptions.IgnoreCase)]
+	private static partial Regex NailsRightText();
+
 	// The strats a Party Finder text names. What it leaves out is what its region usually runs. home: The region to go by when the text doesn't tell. found: The words it went by, for the player to
 	// check; empty when it names no strat.
 	public static UwuStratPicks Read(string text, StratRegion home, out List<string> found)
@@ -81,6 +96,17 @@ internal static partial class UwuStrats
 		var picks = UwuStratPicks.For(naur ? StratRegion.NA : lpdu ? StratRegion.EU : home);
 		if (naur || lpdu)
 			found.Add(naur ? "NAUR (NA)" : "LPDU (EU)");
+
+		if (NailsRightText().IsMatch(text))
+		{
+			picks.Nails = UwuNails.Right;
+			found.Add("R1 right at the nails");
+		}
+		else if (NailsLeftText().IsMatch(text))
+		{
+			picks.Nails = UwuNails.Left;
+			found.Add("R1 left at the nails");
+		}
 
 		UwuOrbs? orbs = TwoTwoOneOneText().IsMatch(text) ? UwuOrbs.TwoTwoOneOne
 			: ThreeThreeOneOneText().IsMatch(text) ? UwuOrbs.ThreeThreeOneOne
@@ -117,7 +143,7 @@ internal static partial class UwuStrats
 	public static string Lineups(UwuStratPicks picks) =>
 		"P1 Thermal Low: off tank first, then the two melee" +
 		"\nP1 sisters: main tank the first one clockwise from north, off tank the first one counterclockwise" +
-		"\nP2 Eruptions: R1 and R2" +
+		$"\nP2 nail Eruptions, from the two close nails: R1 {(picks.Nails == UwuNails.Left ? "left, R2 right" : "right, R2 left")}" +
 		"\nP4 limit breaks: caster, healer, melee, tank" +
 		$"\nP5 Annihilation orbs: {OrbNames(picks.Orbs)}" +
 		$"\nP5 Aetheric Boom: party {(picks.Boom == UwuBoom.Right ? "right" : "left")}, tanks {(picks.Boom == UwuBoom.Right ? "left" : "right")}";

@@ -153,10 +153,12 @@ internal static partial class DmuStrats
 	// --- Graven Image 1
 
 	// Northeast and southwest are safe or the other two: the same spots, mirrored. Supports west, DPS east.
-	private static Vector2 FireSpot(PartyPosition p, bool stack, bool iceNorthEast)
+	// bots: AsuMech's NA bots spread in another pattern than the kills, 2 to 3y from four of these spots (5y circles). Those four go clear of them.
+	private static Vector2 FireSpot(PartyPosition p, bool stack, bool iceNorthEast, bool bots = false)
 	{
 		var at = stack
 			? IsSupport(p) ? new Vector2(95f, 103f) : new Vector2(106f, 99f)
+			: bots && p is (OT or H1 or H2 or M2) ? Of(p, 0, 0, 92, 106, 87, 108.5f, 81.7f, 101.5f, 0, 0, 108, 94, 0, 0, 0, 0)
 			: Of(p, 99, 106, 92, 101, 90, 108, 85, 102, 101, 92, 107, 98, 111, 86, 118, 99);
 		return iceNorthEast ? at with { Y = 200f - at.Y } : at;
 	}

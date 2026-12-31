@@ -5,7 +5,7 @@ using Dalamud.Interface.Utility;
 namespace Alxaal.UI;
 
 // Alxaal's own mark for a spot, the same in the fight and in the strats preview, so it can't be taken for one of Splatoon's: a turning reticle, the one of the Gold Saucer's Air Force One, a dashed line
-// that runs to it, and the words on a dark plate that starts with Alxaal's name. Gold on the way, green once you are there, red while you look the wrong way or move when you mustn't. A knockback is a row
+// that runs to it, and the words on a dark plate that starts with Alxaal's name. Gold on the way, green once you are there, blue for a teammate's spot, red while you look the wrong way or move when you mustn't. A knockback is a row
 // of the game's own arrows that run from where you stand now to where it would take you, with a ring where you land.
 internal static class StratCueArt
 {
@@ -16,6 +16,7 @@ internal static class StratCueArt
 	private static readonly Vector4 Dark = new(0.09f, 0.06f, 0.02f, 1f);
 
 	private static readonly Vector4 Green = new(0.3f, 1f, 0.45f, 1f);
+	private static readonly Vector4 Blue = new(0.35f, 0.65f, 1f, 1f);
 	private static readonly Vector4 Red = new(1f, 0.16f, 0.12f, 1f);
 
 	public static Vector4 Color => Gold;
@@ -68,6 +69,9 @@ internal static class StratCueArt
 
 		var scale = ImGuiHelpers.GlobalScale;
 		var main = ColorOf(state);
+
+		if (cue.Other is { } other)
+			DrawOther(dl, other.At, other.Text, me, screen, radius, scale, alpha);
 
 		// No way there while you must stand still.
 		if (!cue.Still && Vector2.Distance(me, cue.At) > radius)
@@ -124,6 +128,38 @@ internal static class StratCueArt
 				Stroke(dl, screen(tip), screen(Around(tip, look - 150f, wide * 0.7f)), color, thick);
 			}
 		}
+	}
+
+	// A teammate's spot: a plain ring without a way there, green too once you stand in it.
+	private static void DrawOther(ImDrawListPtr dl, Vector2 at, string text, Vector2 me, Func<Vector2, Vector2?> screen, float radius, float scale, float alpha)
+	{
+		var main = Vector2.Distance(me, at) <= radius ? Green : Blue;
+		var ring = new Vector2?[Sides];
+		for (var i = 0; i < Sides; i++)
+			ring[i] = screen(Around(at, 360f * i / Sides, radius));
+
+		if (Array.TrueForAll(ring, static p => p != null))
+		{
+			foreach (var point in ring)
+				dl.PathLineTo(point!.Value);
+
+			dl.PathFillConvex(Ui.U32(main, 0.2f * alpha));
+		}
+
+		foreach (var (color, thick) in Strokes(scale, main, alpha))
+		{
+			for (var i = 0; i < Sides; i++)
+				Stroke(dl, ring[i], ring[(i + 1) % Sides], color, thick);
+		}
+
+		if (Lowest(at, screen, radius) is not { } under)
+			return;
+
+		var size = ImGui.CalcTextSize(text);
+		var pad = new Vector2(6f, 3f) * scale;
+		var from = under + new Vector2(size.X * -0.5f, pad.Y * 3f);
+		dl.AddRectFilled(from - pad, from + size + pad, Ui.U32(Dark, 0.8f * alpha), 4f * scale);
+		dl.AddText(from, Ui.U32(main, alpha), text);
 	}
 
 	// The reticle is a bit larger than the spot, and doesn't fill its picture to the edge.

@@ -50,7 +50,10 @@ In the fight, your spot is marked on the floor:
 | --- | --- |
 | Gold | Go there |
 | Green | You're there |
+| Blue | A teammate's spot at the same moment, in case they took yours |
 | Red | You look the wrong way, or move when you must stand still |
+
+In Dancing Mad, a melee also gets a countdown: "Stay 3" means you can keep hitting the boss that long, then it says "Go".
 
 ### Party roles
 

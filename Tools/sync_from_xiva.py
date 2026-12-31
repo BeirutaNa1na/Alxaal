@@ -71,6 +71,35 @@ def way():
             "internal static class StratWalk\n{\n" + touch[0] + "\n" + text[start:])
 
 
+def stay():
+    """How long a melee can stay at the boss before going to a mark: StratWalk's numbers and rule, with only what the countdown needs of the boss."""
+    text = read(FIGHT / "StratWalk.cs")
+    parts = []
+    for pattern in (r"\tprivate const float Pace = [^\n]+\n", r"\tprivate const float Early = [^\n]+\n", r"\tprivate const float HintSpare = [^\n]+\n",
+                    r"\tpublic static float StaysFor\(.*?;\n"):
+        found = re.search(pattern, text, re.S)
+        if not found:
+            sys.exit(f"StratWalk.cs: not where it was: {pattern}")
+        parts.append(found[0])
+    return ("namespace XIVA.Engine.Helpers;\n\n"
+            "// The boss a melee hits. Reach: how far from its middle a GCD still lands. AtBoss: real melee are in reach now (StratMelee).\n"
+            "internal readonly record struct WalkHits(Vector2 Boss, float Reach, bool AtBoss)\n{\n"
+            "\tpublic bool Lands(Vector2 from) => Vector2.Distance(from, Boss) <= Reach;\n}\n\n"
+            "internal static class StratStay\n{\n" + "".join(parts[:3]) + "\n" + parts[3] + "}\n")
+
+
+def melee():
+    """The countdown's half of StratMelee: when real melee are at the boss, and the measured time per step."""
+    text = read(FIGHT / "StratMelee.cs")
+    text, n = re.subn(r"\t// As StratRoom, but for a melee staying at the boss:.*?\n\t\};\n\n", "", text, flags=re.S)
+    text, m = re.subn(r"\tpublic static float RoomOf\(StratLive live\)[^\n]+\n\n", "", text)
+    room = re.search(r"\tpublic static string Id\(StratLive live\)[^\n]+\n", read(FIGHT / "StratRoom.cs"))
+    if n != 1 or m != 1 or not room:
+        sys.exit("StratMelee.cs or StratRoom.cs: no longer looks as expected.")
+    text = once(text, "StratRoom.Id(live)", "Id(live)")
+    return once(text, "\tpublic static float HintOf(", room[0].replace("public", "private") + "\n\tpublic static float HintOf(")
+
+
 def asumech():
     """Only what the marks read from AsuMech: its enemies' looks, and its strat and role for the warning."""
     text = read(XIVA / "XIVA/Integrations/AsuMechLink.cs")
@@ -115,6 +144,8 @@ def main():
     for name in ("StratLive.cs", "StratScene.cs", "StratPicks.cs", "StratRoles.cs", "StratReader.cs", "StratPath.cs", "PracticeStrat.cs"):
         files[name] = read(FIGHT / name)
     files["StratWay.cs"] = way()
+    files["StratStay.cs"] = stay()
+    files["StratMelee.cs"] = melee()
     files["AsuMechLink.cs"] = asumech()
     files["PluginReflection.cs"] = read(XIVA / "XIVA/Integrations/PluginReflection.cs")
     for name in ("StratCueArt.cs", "StratCueTextures.cs"):

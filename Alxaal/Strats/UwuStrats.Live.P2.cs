@@ -52,7 +52,7 @@ internal static partial class UwuStrats
 	private static readonly float[] Clockwise = [160f, 193.5f, 227f, 260.5f];
 	private static readonly float[] ToParty = [100f, 66.5f, 33f, -0.5f];
 
-	private static List<StratLive> LiveIfrit()
+	private static List<StratLive> LiveIfrit(UwuStratPicks picks)
 	{
 		const string Phase = "P2";
 		const string Plumes = "P2 Radiant Plume";
@@ -67,7 +67,7 @@ internal static partial class UwuStrats
 		static Vector2 Spot(float way, float x, float z) => Turn(Off(x, z), way - 180f);
 
 		// Four Eruptions two seconds apart, always where the two stand who are the furthest away.
-		static StratCue? Eruptions(StratWorld w, float first, float[] rim, string text)
+		static StratCue? Eruptions(StratWorld w, float first, float[] rim, string text, float[]? otherRim = null)
 		{
 			if (NailsWay(w) is not { } way)
 				return null;
@@ -76,10 +76,15 @@ internal static partial class UwuStrats
 				return (first < 60f ? AtNails(w) : InCorner(w)) is { } party ? new(party, "Back to the party") { Flows = true } : null;
 
 			var gone = w.Clock < first ? 0 : (int)MathF.Min(3f, 1f + ((w.Clock - first) / 2f));
-			return new(Rim(way, rim[gone], 16.8f), gone == 0 ? text : "On along the wall") { Flows = gone > 0 };
+			return new(Rim(way, rim[gone], 16.8f), gone == 0 ? text : "On along the wall")
+			{
+				Flows = gone > 0,
+				Other = otherRim == null ? null : (Rim(way, otherRim[gone], 16.8f), w.Position == R1 ? "R2's side" : "R1's side"),
+			};
 		}
 
-		static StratCue? Nailed(StratWorld w)
+		// AsuMech's R1 always goes left.
+		StratCue? Nailed(StratWorld w)
 		{
 			if (NailsWay(w) is not { } way)
 				return null;
@@ -90,12 +95,12 @@ internal static partial class UwuStrats
 			if (HasBoss(w, Ifrit))
 				return new(Spot(way, -9.5f, -3.5f), "Pull Ifrit between the two close nails");
 
-			return w.Position switch
-			{
-				R1 when w.Clock is > 32f and < 48f => Eruptions(w, 38.95f, Counterclockwise, "Bait Eruptions here"),
-				R2 when w.Clock is > 32f and < 48f => Eruptions(w, 38.95f, Clockwise, "Bait Eruptions here"),
-				_ => null,
-			};
+			if (w.Position is not (R1 or R2) || w.Clock is not (> 32f and < 48f))
+				return null;
+
+			var left = w.Practice || picks.Nails == UwuNails.Left ? R1 : R2;
+			var (mine, others) = w.Position == left ? (Counterclockwise, Clockwise) : (Clockwise, Counterclockwise);
+			return Eruptions(w, 38.95f, mine, "Bait Eruptions here", others);
 		}
 
 		static Vector2? AtNails(StratWorld w) => NailsWay(w) is not { } way ? null : HasBoss(w, Ifrit) ? Spot(way, -9.5f, -3.5f) : Near(Spot(way, 1.5f, -1.5f), w.Position);

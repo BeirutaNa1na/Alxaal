@@ -109,6 +109,8 @@ internal static partial class DmuStrats
 		return p switch
 		{
 			R1 when na => fire ? From(fireWay, -8f, -3f) : From(waterWay, 2f, -5f),
+			// Water first only comes in AsuMech; Exdeath hits the inner side of the crystal then.
+			R2 when na && first && !fire => From(waterWay, -2f, -5f),
 			R2 when na => fire ? From(fireWay, 8f, -3f) : From(waterWay, 2f, 5f),
 			R1 or R2 => From(fireWay, 0f, -4f),
 			H1 or H2 when !na && first => At(EastOf(waterWay) == (p == H1) ? waterWay + 22.5f : waterWay - 22.5f, 18f),
