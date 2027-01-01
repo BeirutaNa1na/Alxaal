@@ -128,7 +128,7 @@ internal sealed class MainWindow : PluginWindow
 	{
 		UiWidgets.SectionLabel("Strats");
 		var regions = new[] { "NA", "EU" };
-		var region = Row("Region", "region", [.. Array.ConvertAll(regions, r => _fight.Regions[Array.IndexOf(regions, r)] with { Label = r })], (int)_fight.Picks.Region);
+		var region = Row("Region", "region", [.. Array.ConvertAll(regions, r => _fight.Regions[Array.IndexOf(regions, r)]).Select((s, i) => s with { Label = $"{regions[i]} ({s.Label})" })], (int)_fight.Picks.Region);
 		if (region >= 0)
 		{
 			_fight.SetRegion((StratRegion)region);

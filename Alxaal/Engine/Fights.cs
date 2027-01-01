@@ -168,7 +168,7 @@ internal static class Fights
 		{
 			Name = "Dancing Mad",
 			Territory = DmuStrats.Territory,
-			Regions = [new("Kefkabin", Tooltip: "Kefkabin: what the North American Party Finder runs."),
+			Regions = [new("NAUR", Tooltip: "Kefkabin: the strats NAUR lists and the North American Party Finder runs."),
 				new("LPDU", Tooltip: "Full LPDU, or buddy towers with G1 / G2 stomps. The Party Finder text says which.")],
 			ByTeam = true,
 			Get = static c => c.Dmu,
@@ -181,24 +181,24 @@ internal static class Fights
 			[
 				new("P2 towers",
 				[
-					new("Fixed", Tooltip: "Kroxy / Rinon: support stack left, DPS stack right. What Kefkabin uses."),
+					new("Fixed (NAUR)", Tooltip: "Kroxy / Rinon: support stack left, DPS stack right. What Kefkabin uses, NAUR's strats."),
 					new("South adjust", Tooltip: "Only when the text says so: the south players swap sides."),
 				], static p => Array.IndexOf(TowersNA, p.Towers), static (p, i) => p.Towers = TowersNA[i]) { If = static p => p.Region == StratRegion.NA },
 				new("P2 towers",
 				[
-					new("LPDU", Tooltip: "First tower: support stack left, DPS stack right."),
+					new("Fixed (LPDU)", Tooltip: "First tower: support stack left, DPS stack right."),
 					new("Buddy", Tooltip: "First tower: with the stack you go where your partner goes."),
 				], static p => Array.IndexOf(TowersEU, p.Towers), static (p, i) => p.Towers = TowersEU[i]) { If = static p => p.Region == StratRegion.EU },
 
 				// NA stomps are always by light party.
 				new("P3 stomps",
 				[
-					new("G1 / G2", Tooltip: "Light party 1 left, light party 2 right, looking at Kefka."),
+					new("G1 / G2 (NAUR)", Tooltip: "Light party 1 left, light party 2 right, looking at Kefka. What NAUR runs, and EU groups with buddy towers."),
 					new("By role (LPDU)", Tooltip: "Tanks and melee left, healers and ranged right, looking at Kefka."),
 				], static p => (int)p.Stomps, static (p, i) => p.Stomps = (DmuStomps)i) { If = static p => p.Region == StratRegion.EU },
 				new("P3 black hole",
 				[
-					new("Old BH", Tooltip: "D > S > A: what both regions run."),
+					new("Old BH (NAUR + LPDU)", Tooltip: "D > S > A: what both regions run."),
 					new("Double tether", Tooltip: "D > S > A with double tethers. Only when the text says so."),
 					new("S > D > A", Tooltip: "Supports first. Only when the text says so."),
 				], static p => (int)p.BlackHole, static (p, i) => p.BlackHole = (DmuBlackHole)i),
@@ -220,12 +220,12 @@ internal static class Fights
 			[
 				new("P3 Apocalypse",
 				[
-					new("By role", Tooltip: "Aurelia: supports northwest, DPS southeast."),
-					new("Healer anchor", Tooltip: "Only when the text says so: light party 1 northwest, light party 2 southeast."),
+					new("By role (LPDU)", Tooltip: "Aurelia: supports northwest, DPS southeast."),
+					new("Healer anchor (LPDU alt)", Tooltip: "LPDU's alternative. Only when the text says so: light party 1 northwest, light party 2 southeast."),
 				], static p => (int)p.Apocalypse, static (p, i) => p.Apocalypse = (FruApocalypse)i) { If = static p => p.Region == StratRegion.EU },
 				new("P4 dragon",
 				[
-					new("Fast", Tooltip: "The winds take their dragon heads early (\"early pop\"). What both regions run."),
+					new("Fast (NAUR + LPDU)", Tooltip: "The winds take their dragon heads early (\"early pop\"). What both regions run."),
 					new("Slow", Tooltip: "Only when the text says so: the winds take them after they crossed in the south."),
 				], static p => (int)p.Dragon, static (p, i) => p.Dragon = (FruDragon)i),
 			],
@@ -246,8 +246,8 @@ internal static class Fights
 			[
 				new("Phys. ranged",
 				[
-					new("R1", Tooltip: "Bard, Machinist and Dancer take the strat's R1 spots, the caster R2. Usual with LPDU."),
-					new("R2", Tooltip: "Bard, Machinist and Dancer take the strat's R2 spots, the caster R1. Usual with NAUR."),
+					new("R1 (LPDU)", Tooltip: "Bard, Machinist and Dancer take the strat's R1 spots, the caster R2. Usual with LPDU."),
+					new("R2 (NAUR)", Tooltip: "Bard, Machinist and Dancer take the strat's R2 spots, the caster R1. Usual with NAUR."),
 				], static p => p.RangedIsR2 ? 1 : 0, static (p, i) => p.RangedIsR2 = i == 1),
 			],
 		},
@@ -266,13 +266,13 @@ internal static class Fights
 			[
 				new("P3 arrows",
 				[
-					new("Westhogg", Tooltip: "Everyone with an arrow looks west: up arrow in the east, down arrow in the west. Usual in NA."),
-					new("Easthogg", Tooltip: "Everyone with an arrow looks east: up arrow in the west, down arrow in the east. Usual in EU."),
+					new("Westhogg (NAUR)", Tooltip: "Everyone with an arrow looks west: up arrow in the east, down arrow in the west. Usual in NA."),
+					new("Easthogg (LPDU)", Tooltip: "Everyone with an arrow looks east: up arrow in the west, down arrow in the east. Usual in EU."),
 				], static p => (int)p.Hogg, static (p, i) => p.Hogg = (DsrHogg)i),
 				new("P7 Akh Morn",
 				[
-					new("6/1/1", Tooltip: "3/3/2 for the first one. After it, six in one tower and a tank in each of the others. Usual in NA."),
-					new("3/3/2", Tooltip: "Light parties left and right and the tanks behind Thordan, every time. Usual in EU."),
+					new("6/1/1 (NAUR)", Tooltip: "3/3/2 for the first one. After it, six in one tower and a tank in each of the others. Usual in NA."),
+					new("3/3/2 (LPDU)", Tooltip: "Light parties left and right and the tanks behind Thordan, every time. Usual in EU; NAUR's page lists it as an option too."),
 				], static p => (int)p.AkhMorn, static (p, i) => p.AkhMorn = (DsrAkhMorn)i),
 			],
 		},
@@ -291,23 +291,23 @@ internal static class Fights
 			[
 				new("P1 Dolls: H2",
 				[
-					new("Southeast", Tooltip: "With the side without a tornado as north, H2 waits southeast during the Jagd Dolls. NAUR's board and AsuMech."),
+					new("Southeast (NAUR)", Tooltip: "With the side without a tornado as north, H2 waits southeast during the Jagd Dolls. NAUR's board and AsuMech."),
 					new("With bosses", Tooltip: "With the side without a tornado as north, H2 waits southwest with both bosses. Most kills on FFLogs."),
 				], static p => p.DollHealerWithBosses ? 1 : 0, static (p, i) => p.DollHealerWithBosses = i == 1),
 				new("P3 Christmas",
 				[
 					new("Left", Tooltip: "House Arrest at the left boss, no debuff at the right one. Only when the text says so."),
-					new("Right", Tooltip: "House Arrest at the right boss, no debuff at the left one. Usual in both regions."),
+					new("Right (NAUR + LPDU)", Tooltip: "House Arrest at the right boss, no debuff at the left one. Usual in both regions."),
 				], static p => (int)p.Christmas, static (p, i) => p.Christmas = (TeaSide)i),
 				new("P3 First flame",
 				[
-					new("MT", Tooltip: "The main tank takes the first Flarethrower, the off tank the second. Usual in NA."),
-					new("OT", Tooltip: "The off tank takes the first Flarethrower, the main tank the second. Usual in EU."),
+					new("MT (NAUR)", Tooltip: "The main tank takes the first Flarethrower, the off tank the second. Usual in NA."),
+					new("OT (LPDU)", Tooltip: "The off tank takes the first Flarethrower, the main tank the second. Usual in EU."),
 				], static p => p.OffTankFirst ? 1 : 0, static (p, i) => p.OffTankFirst = i == 1),
 				new("P3 Tanks",
 				[
-					new("Left", Tooltip: "Looking at the True Heart: tanks and Shared Sentence left, everyone else right. Usual in NA."),
-					new("Right", Tooltip: "Looking at the True Heart: tanks and Shared Sentence right, everyone else left. Usual in EU."),
+					new("Left (NAUR)", Tooltip: "Looking at the True Heart: tanks and Shared Sentence left, everyone else right. Usual in NA."),
+					new("Right (LPDU)", Tooltip: "Looking at the True Heart: tanks and Shared Sentence right, everyone else left. Usual in EU."),
 				], static p => (int)p.Tanks, static (p, i) => p.Tanks = (TeaSide)i),
 			],
 		},
@@ -315,7 +315,7 @@ internal static class Fights
 		{
 			Name = "The Weapon's Refrain",
 			Territory = UwuStrats.Territory,
-			Regions = [NaurNA, new("as NAUR", Tooltip: "The same strats as NA, except for the P5 orbs.")],
+			Regions = [NaurNA, new("as NAUR", Tooltip: "NAUR's spots with LPDU's P5 orbs. LPDU's own Garuda, Ifrit and Titan are different and not in here.")],
 			ByTeam = true,
 			Get = static c => c.Uwu,
 			Save = static (c, p) => c.Uwu = p,
@@ -331,13 +331,13 @@ internal static class Fights
 				], static p => (int)p.Nails, static (p, i) => p.Nails = (UwuNails)i),
 				new("P5 Orbs",
 				[
-					new("2-2-1-1", Tooltip: "Both tanks for the first two, one tank alone for the last two. Usual in NA."),
-					new("3-3-1-1", Tooltip: "Both tanks and a melee for the first two, one tank alone for the last two. Usual in EU."),
+					new("2-2-1-1 (NAUR)", Tooltip: "Both tanks for the first two, one tank alone for the last two. Usual in NA."),
+					new("3-3-1-1 (LPDU)", Tooltip: "Both tanks and a melee for the first two, one tank alone for the last two. Usual in EU."),
 					new("2-2-2-2", Tooltip: "Both tanks for all four."),
 				], static p => (int)p.Orbs, static (p, i) => p.Orbs = (UwuOrbs)i),
 				new("P5 Party",
 				[
-					new("Right", Tooltip: "The party goes right and the tanks left, looking at the map. Usual in both regions."),
+					new("Right (NAUR + LPDU)", Tooltip: "The party goes right and the tanks left, looking at the map. Usual in both regions."),
 					new("Left", Tooltip: "The party goes left and the tanks right, looking at the map. Only when the text says so."),
 				], static p => (int)p.Boom, static (p, i) => p.Boom = (UwuBoom)i),
 			],
