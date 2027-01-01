@@ -30,6 +30,9 @@ internal static partial class DmuStrats
 	private const float PuddleReach = 5.7f;
 	private const float RockReach = 10.8f;
 
+	// How far to be from an arrow on the floor before standing still again.
+	private const float ArrowReach = 3f;
+
 	// Where the statue's tethers start.
 	private static readonly Vector2 KnockbackTether = new(100f, 56f);
 	private static readonly Vector2 SpreadTether = new(126f, 41.5f);
@@ -103,9 +106,9 @@ internal static partial class DmuStrats
 	{
 		var na = picks.Region == StratRegion.NA;
 
-		// From P2 on they're drawn next to Splatoon's spots too.
-		List<StratLive> later = [.. LiveP2(picks), .. LiveP3(na, picks), .. LiveP4(), .. LiveP5(na)];
-		return [.. LiveP1(na), .. later.ConvertAll(static live => live with { Cue = w => live.Cue(w) is { } cue ? cue with { Always = true } : null })];
+		// Drawn next to Splatoon's spots too: its circles near a spot, or its setting for one, hid marks that were needed (P1's middle and arrows, 2026-12-31).
+		List<StratLive> all = [.. LiveP1(na), .. LiveP2(picks), .. LiveP3(na, picks), .. LiveP4(), .. LiveP5(na)];
+		return all.ConvertAll(static live => live.Shown());
 	}
 
 	// --- P1
@@ -385,8 +388,12 @@ internal static partial class DmuStrats
 			foreach (var id in (uint[])[.. SideArrows, .. CornerArrows])
 				left += !w.You.Statuses.ContainsKey(id) ? 0 : w.You.Twice.Contains(id) ? 2 : 1;
 
-			return left != (second ? 1 : 2) ? null : new(ArrowSpot(pair, second), ArrowWords(pair, second)) { Avoid = Dropped(w) };
+			return left != (second ? 1 : 2) ? null : new(ArrowSpot(pair, second), ArrowWords(pair, second)) { Avoid = Dropped(w), Pools = second ? OwnArrows(w, false) : null };
 		}
+
+		// Where your own arrows dropped: no stop for a cast on them, also before the game shows them there.
+		static List<(Vector2 At, float Radius)>? OwnArrows(StratWorld w, bool both) => w.Keep("arrows", Arrows) is not { } pair ? null
+			: both ? [(ArrowSpot(pair, false), ArrowReach), (ArrowSpot(pair, true), ArrowReach)] : [(ArrowSpot(pair, false), ArrowReach)];
 
 		// The arrows on the floor: only the confused ones may touch them.
 		static List<Vector2> Dropped(StratWorld w) => w.Objects.FindAll(static o => o.Id == ArrowOnFloor).ConvertAll(static o => o.At);
@@ -509,16 +516,41 @@ internal static partial class DmuStrats
 			new(Busters, "Hyperdrive", Phase, 131.5f, 136.2f, static w => Buster(w, BusterSpot)) { Walk = Behind },
 
 			// The debuffs come at 152.3, the arrows drop at 159.4 and 162.4.
+
 			new(Arrow, "First arrow", Phase, 151.5f, 162f, static w => DropArrow(w, false)) { WrongInPractice = FirstLanes },
-			new(Arrow, "Second arrow", Phase, 155f, 164f, static w => DropArrow(w, true)) { WrongInPractice = FirstLanes },
+			new(Arrow, "Second arrow", Phase, 155f, 164f, static w => DropArrow(w, true)) { WrongInPractice = FirstLanes, By = 162.1f },
 			Idle(136.2f, 153.5f, BehindKefka),
 
 			// From the moment the second arrow is off to the trap, which goes off at 167.8.
-			new(Arrow, "Trap", Phase, 162.5f, 168f, static w => Trapped(w, "arrow trap", ArrowTrapSpot) is { } cue ? cue with { Avoid = Dropped(w) } : null) { WrongInPractice = FirstLanes, By = 167.5f },
+			new(Arrow, "Trap", Phase, 162.5f, 168f, static w => Trapped(w, "arrow trap", ArrowTrapSpot) is { } cue ? cue with { Avoid = Dropped(w), Pools = OwnArrows(w, true) } : null) { WrongInPractice = FirstLanes, By = 167.5f },
+
 			new(Three, "Box", Phase, 168f, 181.2f, Box) { WrongInPractice = FirstLanes },
-			new(Three, "End", Phase, 181.2f, 188.3f, Wake) { WrongInPractice = FirstLanes, Script = Scripts + "P1_Graven3_FinalSpread", Far = 5f },
+			// Healing spot: healers reach all 8 from here, then go to their place (user, 2026-12-31; 60 kills).
+			HealFirst(Three, Phase, 181.2f, 182.6f, Wake) with { By = 182.4f },
+			new(Three, "End", Phase, 181.2f, 188.3f, Wake) { By = 186f, WrongInPractice = FirstLanes, Script = Scripts + "P1_Graven3_FinalSpread", Far = 5f },
 		];
 	}
+
+	// Where a party heal reaches everyone before the party spreads: the place nearest to your next spot that does, on the line to the middle. None when that spot reaches them itself.
+	private const float HealReach = 18.5f; // of 20y: people move
+
+	private static StratLive HealFirst(string name, string phase, float from, float to, Func<StratWorld, StratCue?> next) => new(name, "Heal", phase, from, to, w =>
+	{
+		if (!StratRoles.IsHealer(w.Position) || next(w) is not { } goal || Reaches(w, goal.At))
+			return null;
+
+		var steps = MathF.Ceiling(Vector2.Distance(goal.At, Center));
+		for (var i = 1; i <= steps; i++)
+		{
+			var at = Vector2.Lerp(goal.At, Center, i / steps);
+			if (Reaches(w, at))
+				return new(at, "Heal, then go to your spot") { Avoid = goal.Avoid, Pools = goal.Pools };
+		}
+
+		return null;
+	});
+
+	private static bool Reaches(StratWorld w, Vector2 at) => w.Party.TrueForAll(p => p.You || p.Dead || Vector2.Distance(p.At, at) <= HealReach);
 
 	// The safe spot for ice and lightning, chosen once.
 	private static StratCue? Kept(StratWorld w, string name, Vector2 from) =>
@@ -540,6 +572,9 @@ internal static partial class DmuStrats
 
 	// When the towers go off, from the first to the eighth.
 	private static readonly float[] TowerHits = [51f, 61f, 72.1f, 82.1f, 93.1f, 103.1f, 114.2f, 124.2f];
+
+	// Kefka and his clones turn to their baits 5.5s after the second towers of a pair (66.6, 87.6, 108.6 and 129.7 in 5 recordings). In place shortly before.
+	private const float CloneBait = 5.2f;
 
 	// The ways of a set's two towers, in eighths from north, the left one first. Null: not there yet.
 	private static (int Left, int Right)? TowerWays(StratWorld w, int set)
@@ -684,11 +719,12 @@ internal static partial class DmuStrats
 		return all;
 	}
 
-	private static bool KnockedToExdeath(StratWorld w, bool na) => !StratRoles.IsTank(w.Position) || (!w.Holds(ExdeathP3) && !w.Holds(ChaosP3)) ? AtExdeath(na, w.Position) : w.Holds(ExdeathP3);
+	// AsuMech's healers never swap, and each boss only locks the closest four.
+	private static bool KnockedToExdeath(StratWorld w, DmuStratPicks picks) => !StratRoles.IsTank(w.Position) || (!w.Holds(ExdeathP3) && !w.Holds(ChaosP3)) ? AtExdeath(picks, w.Position, w.Practice) : w.Holds(ExdeathP3);
 
-	private static StratCue? Aero(StratWorld w, bool na)
+	private static StratCue? Aero(StratWorld w, DmuStratPicks picks)
 	{
-		var exdeath = KnockedToExdeath(w, na);
+		var exdeath = KnockedToExdeath(w, picks);
 		return new(AeroSpot(exdeath), exdeath ? "Knocked to Exdeath" : "Knocked to Chaos") { Throw = PushFrom(Center, AeroPush) };
 	}
 
@@ -736,8 +772,8 @@ internal static partial class DmuStrats
 		static StratCue? Small(StratCue? cue) => cue is { } mark ? mark with { Size = TowerMark } : null;
 
 		// Splatoon's script tells the debuffs by statuses of which AsuMech only gives the stack's, so its spots are wrong there.
-		StratLive Take(int set, float from, float to) => new(Towers, $"Tower {set}", Phase, from, to, w => Small(Tower(w, picks, set))) { WrongInPractice = FixedPartner };
-		static StratLive End(int set, float from, float to) => new(Towers, $"Bait {set}", Phase, from, to, w => Small(EndBait(w, set))) { WrongInPractice = FixedPartner };
+		StratLive Take(int set, float from, float to) => new(Towers, $"Tower {set}", Phase, from, to, w => Small(Tower(w, picks, set))) { WrongInPractice = FixedPartner, By = set is 3 or 5 or 7 ? TowerHits[set - 1] - 0.3f : null };
+		static StratLive End(int set, float from, float to) => new(Towers, $"Bait {set}", Phase, from, to, w => Small(EndBait(w, set))) { WrongInPractice = FixedPartner, By = TowerHits[set - 2] + CloneBait };
 		return
 		[
 			new(Embraces, "Embrace", Phase, 15f, 22.9f, static w => Embrace(w, false)) { Walk = static w => EmbraceAt(w, false) },
@@ -753,7 +789,7 @@ internal static partial class DmuStrats
 			End(7, 104f, 109.2f),
 			Take(7, 109.2f, 115f),
 			Take(8, 115f, 125.1f),
-			new(Towers, "Last bait", Phase, 125.1f, 129.7f, w => Bait(w) is { } bait ? new(bait, Between(w) ? "Bait between the towers" : "Bait north") : null) { WrongInPractice = FixedPartner },
+			new(Towers, "Last bait", Phase, 125.1f, 129.7f, w => Bait(w) is { } bait ? new(bait, Between(w) ? "Bait between the towers" : "Bait north") : null) { WrongInPractice = FixedPartner, By = TowerHits[7] + CloneBait },
 			new(Towers, "Last dodge", Phase, 129.7f, 135.2f, Last) { WrongInPractice = FixedPartner },
 			new(Towers, "Wait", Phase, 135.2f, 158.3f, static w => IsTank(w.Position) ? null : new(new(100f, 105f), "Wait behind Kefka")),
 			new(Wings, "Wings", Phase, 158.3f, 162.6f, Wing),
@@ -762,7 +798,7 @@ internal static partial class DmuStrats
 			new(Embraces, "Embrace again", Phase, 173.6f, 180.4f, static w => Embrace(w, true)) { Walk = static w => EmbraceAt(w, true) },
 
 			// P3's first hit: AsuMech has it at the end of its P2 run, so the phase doesn't change before it.
-			new(Embraces, "Aero", Phase, 180.4f, 189.8f, w => Aero(w, na)) { If = static w => w.Practice },
+			new(Embraces, "Aero", Phase, 180.4f, 189.8f, w => Aero(w, picks)) { If = static w => w.Practice },
 		];
 	}
 
@@ -822,7 +858,7 @@ internal static partial class DmuStrats
 			w.Party.Exists(p => !p.You && !p.Dead && !p.Tank && !p.Healer && !p.Melee && Vector2.Distance(p.At, at) < within);
 
 		// Which tank has which boss is up to them, so it goes by who they fight.
-		bool ToExdeath(StratWorld w) => KnockedToExdeath(w, na);
+		bool ToExdeath(StratWorld w) => KnockedToExdeath(w, picks);
 
 		// The physical ranged baits it in all EU kills, either one in NA: whoever is on their way there.
 		StratCue? Umbra(StratWorld w, float wind)
@@ -932,7 +968,7 @@ internal static partial class DmuStrats
 
 		return
 		[
-			new(Decisive, "Aero", Phase, 0.2f, 6f, w => Aero(w, na)),
+			new(Decisive, "Aero", Phase, 0.2f, 6f, w => Aero(w, picks)),
 			new(Decisive, "Lock", Phase, 41f, 49.4f, w => new(LockSpot(w.Position, ToExdeath(w)), ToExdeath(w) ? "Closest to Exdeath" : "Closest to Chaos")),
 			new(Decisive, "Boss", Phase, 49.4f, 69.5f, WithBoss),
 			new(Bowels, "Element", Phase, 69.5f, 88.4f, w => AtElement(w, true)),
@@ -1201,6 +1237,8 @@ internal static partial class DmuStrats
 		[
 			Fell(28f, 49.9f, 44.4f),
 			new("P5 Chaotic Flood", "Waves", Phase, 49.9f, 59.5f, Flood),
+			// Healing spot: healers reach all 8 from here, then go to their place (user, 2026-12-31; 60 kills).
+			HealFirst(Orchestra, Phase, 59.5f, 64.5f, Spread),
 			new("P5 Chaotic Flood", "Spread", Phase, 59.5f, 63.8f, Spread),
 			new(Orchestra, "First", Phase, 63.8f, 70.5f, Spread) { By = 70.1f },
 			new(Orchestra, "Second", Phase, 70.5f, 73.7f, w => Closest(w, 70.5f)),
@@ -1212,6 +1250,8 @@ internal static partial class DmuStrats
 			new(Stray, "Exaflares", Phase, 130.6f, 149.7f, Exaflares),
 			new(Stray, "Wait", Phase, 129.7f, 134f, static _ => new(Center, "Wait in the middle")),
 			new(Stray, "Entropy", Phase, 149.7f, 153.5f, Spread),
+			// Healing spot: healers reach all 8 from here, then go to their place (user, 2026-12-31; 60 kills).
+			HealFirst(Orchestra, Phase, 153.5f, 158f, Spread),
 			new(Orchestra, "First", Phase, 153.5f, 162.6f, Spread) { By = 162.2f },
 			new(Orchestra, "Second", Phase, 162.6f, 165.8f, w => Closest(w, 162.6f)),
 			new(Orchestra, "Surprise", Phase, 165.8f, 168.7f, Surprise) { By = 168.2f },

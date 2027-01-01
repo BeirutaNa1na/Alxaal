@@ -21,7 +21,7 @@ internal static partial class DmuStrats
 			At(2, "P2 Ultimate Embrace", EmbraceScene),
 			At(2, "P2 towers", random => TowerScene(picks, random)) with { Also = "P2 Forsaken" },
 			At(2, "P2 Trines and wings", TrineScene),
-			At(3, "P3 Decisive Battle", random => DecisiveScene(na, random)),
+			At(3, "P3 Decisive Battle", random => DecisiveScene(picks, random)),
 			At(3, "P3 Bowels of Agony", random => BowelsScene(na, random)),
 			At(3, "P3 Ultima Blaster", CutScene),
 			At(3, "P3 Slap Happy", SlapScene),

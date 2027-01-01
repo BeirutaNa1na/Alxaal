@@ -42,6 +42,14 @@ internal static class PracticeRows
 	// the same one.
 	public static bool GoesOn(uint boss, string phase) => boss == 0x221E && phase == "P5";
 
+	// The row the clock counts as set by at this time: the last cast before it, or the phase's own start. The boss leaving in between is still to come for the normal sync, so that it doesn't take a
+	// boss that is there for one that came back. -1: the timeline doesn't have this phase.
+	public static int Before(List<Sync> sync, string phase, float time)
+	{
+		var before = sync.FindLastIndex(r => r.Phase == phase && r.Time < time && r.Actions.Count > 0 && (r.Watch is "CastStart" or FightClock.AbilityWatch));
+		return before >= 0 ? before : sync.FindIndex(r => r.Phase == phase);
+	}
+
 	// sync: All sync rows, in fight order.
 	public static List<PracticeClock.Row> From(List<Sync> sync)
 	{

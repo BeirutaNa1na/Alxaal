@@ -317,26 +317,26 @@ internal static partial class TopStrats
 	}
 
 	// Flares go to the walls, clockwise in the order of the lineup; the others stack where the physical ranged is stuck in the limit break.
-	private static Vector2 MeteorEnd(bool na, PartyPosition p, PartyPosition[] flares)
+	private static Vector2 MeteorEnd(bool na, PartyPosition ranged, PartyPosition p, PartyPosition[] flares)
 	{
-		var north = !flares.Contains(R1);
+		var north = !flares.Contains(ranged);
 		if (!flares.Contains(p))
 			return north ? Off(0f, -15f) : Off(0f, 14.5f);
 
-		var order = MeteorOrder(na);
+		var order = MeteorOrder(na, ranged);
 		var place = Array.FindAll(flares, f => Array.IndexOf(order, f) < Array.IndexOf(order, p)).Length;
 		return At((north ? (float[])[90f, 180f, 270f] : [0f, 90f, 270f])[place], 18.5f);
 	}
 
-	private static StratScene MeteorScene(bool na, Random random)
+	private static StratScene MeteorScene(bool na, PartyPosition ranged, Random random)
 	{
-		var order = MeteorOrder(na);
+		var order = MeteorOrder(na, ranged);
 		int Place(PartyPosition p) => Array.IndexOf(order, p);
 		var flares = random.Shuffled(Everyone)[..3];
 		Array.Sort(flares, (a, b) => Place(a).CompareTo(Place(b)));
 
 		// The physical ranged is stuck in its limit break: the party goes there, or south when that one has a flare.
-		var north = !flares.Contains(R1);
+		var north = !flares.Contains(ranged);
 		float[] cardinals = north ? [90f, 180f, 270f] : [0f, 90f, 270f];
 		float Cardinal(PartyPosition p) => cardinals[Array.IndexOf(flares, p)];
 		var healer = random.Flip() ? H1 : H2;
@@ -344,7 +344,7 @@ internal static partial class TopStrats
 		var bait = new StratStep("Everyone in the middle for the puddles", _ => Center).Guide("Bait", "Bait the puddles");
 		var spread = new StratStep("To your spot: caster limit break, two hits on everyone", p => MeteorSpots[Place(p)]).Guide("Spread", "Spread here");
 		var again = new StratStep("Physical ranged limit break from the north, a healer in the middle", p => p == healer ? Center : MeteorSpots[Place(p)]).Guide("Again", p => p == healer ? null : "Stay spread");
-		var split = new StratStep($"Flares to the wall, the others stack {(north ? "north" : "south")}", p => MeteorEnd(na, p, flares)).Guide("Flares", p => flares.Contains(p) ? "Flare: to the wall" : "Stack");
+		var split = new StratStep($"Flares to the wall, the others stack {(north ? "north" : "south")}", p => MeteorEnd(na, ranged, p, flares)).Guide("Flares", p => flares.Contains(p) ? "Flare: to the wall" : "Stack");
 		foreach (var step in (StratStep[])[spread, again])
 		{
 			step.Draw(Marker(StratTone.Object, At(90f, 18f), "Meteor"), Marker(StratTone.Object, At(270f, 18f), "Meteor"));

@@ -30,7 +30,7 @@ internal static partial class TopStrats
 	{
 		var na = picks.Region == StratRegion.NA;
 		List<StratLive> steps = [.. LiveP1(na), .. LiveP2(na), .. LiveTransition(na), .. LiveP3(na), .. LiveP4(na), .. LiveDelta(na), .. LiveOmega(),
-			.. LiveP6(true).ConvertAll(l => l with { If = w => PlaysNa(w, na) }), .. LiveP6(false).ConvertAll(l => l with { If = w => !PlaysNa(w, na) })];
+			.. LiveP6(true, picks.Ranged).ConvertAll(l => l with { If = w => PlaysNa(w, na) }), .. LiveP6(false, picks.Ranged).ConvertAll(l => l with { If = w => !PlaysNa(w, na) })];
 		if (na)
 			steps.AddRange(LiveSigma(true));
 		else

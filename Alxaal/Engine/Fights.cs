@@ -1,4 +1,5 @@
 using ECommons.DalamudServices;
+using ECommons.GameHelpers;
 using Alxaal.UI;
 
 namespace Alxaal.Engine;
@@ -27,6 +28,9 @@ internal abstract class Fight
 	public Func<StratRegion, string?>? Note { get; init; }
 
 	public abstract StratPicks Picks { get; }
+
+	/// <summary>Whose spots you take with the picks. Null: your job has no position.</summary>
+	public PartyPosition? MySeat => TeamRoles.Mine() is { } listed ? Picks.Seat(listed, (uint)Player.Job, TeamRoles.JobAt(StratRoles.Partner(listed))) : null;
 
 	public string Summary => $"{Picks.Region} {Regions[(int)Picks.Region].Label}";
 
@@ -215,12 +219,20 @@ internal static class Fights
 			Territory = TopStrats.Territory,
 			Regions = [NaurNA, LpduEU],
 			ByTeam = true,
-			Note = static region => region == StratRegion.NA ? "NAUR calls the caster R1. Here that is R2, and R1 is the physical ranged." : null,
+			Note = static _ => "In the party roles the physical ranged is R1 and the caster R2, whichever they play here. Pick that under Strats.",
 			Get = static c => c.Top,
 			Save = static (c, p) => c.Top = p,
 			Usual = TopStratPicks.For,
 			Play = TopStrats.Mechanics,
 			Follow = TopStrats.Live,
+			Options =
+			[
+				new("Phys. ranged",
+				[
+					new("R1", Tooltip: "Bard, Machinist and Dancer take the strat's R1 spots, the caster R2. Usual with LPDU."),
+					new("R2", Tooltip: "Bard, Machinist and Dancer take the strat's R2 spots, the caster R1. Usual with NAUR."),
+				], static p => p.RangedIsR2 ? 1 : 0, static (p, i) => p.RangedIsR2 = i == 1),
+			],
 		},
 		new Fight<DsrStratPicks>
 		{

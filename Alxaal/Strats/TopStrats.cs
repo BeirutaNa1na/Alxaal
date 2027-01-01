@@ -13,11 +13,46 @@ public sealed class TopStratPicks : StratPicks
 	// What PF runs in a region: NAUR in NA, LPDU in EU.
 	public static TopStratPicks For(StratRegion region) => new() { Region = region };
 
-	public override bool Same(StratPicks other) => other is TopStratPicks top && Region == top.Region;
+	// The physical ranged and the caster have each other's spots. Off is what every checked kill did (7 EU, 7 NA): LPDU's R1 spots for the physical ranged, NAUR's R2 spots.
+	public bool RangedSwapped { get; set; }
+
+	// Which of the two the physical ranged is, in the strat's own words: NAUR's R1 is the caster, LPDU's the physical ranged.
+	[Newtonsoft.Json.JsonIgnore]
+	public bool RangedIsR2
+	{
+		get => RangedSwapped != (Region == StratRegion.NA);
+		set => RangedSwapped = value != (Region == StratRegion.NA);
+	}
+
+	// The seat of the physical ranged, for what goes by the job: the limit break in the north.
+	[Newtonsoft.Json.JsonIgnore]
+	public PartyPosition Ranged => Swap(R1);
+
+	public PartyPosition Swap(PartyPosition p) => RangedSwapped && p is (R1 or R2) ? Partner(p) : p;
+
+	// The job says which of the two someone is, whichever of R1 and R2 they are on the list. Two of a kind go by the list.
+	public override PartyPosition Seat(PartyPosition listed, uint job, uint? partner)
+	{
+		if (listed is (R1 or R2) && partner is { } other && IsPhysicalRanged(job) != IsPhysicalRanged(other))
+			listed = IsPhysicalRanged(job) ? R1 : R2;
+
+		return Swap(listed);
+	}
+
+	public override PartyPosition NameOf(PartyPosition seat) => Region == StratRegion.NA && seat is (R1 or R2) ? Partner(seat) : seat;
+
+	public override bool Same(StratPicks other) => other is TopStratPicks top && Region == top.Region && RangedSwapped == top.RangedSwapped;
+
+	public override void KeepUnsaid(StratPicks old)
+	{
+		if (old is TopStratPicks top && top.Region == Region)
+			RangedSwapped = top.RangedSwapped;
+	}
 }
 
 // The Omega Protocol (Ultimate) strats per region and Party Finder text, as settings for Splatoon's scripts: NA from NAUR's slides (naurffxiv.com/ultimate/top), EU from LPDU's strats on Thaliak and
-// Splatoon's own LPDU configurations, December 2026. NAUR calls the caster R1; here R1 is always the physical ranged and R2 the caster.
+// Splatoon's own LPDU configurations, December 2026. In the lineups here R1 has the spots the physical ranged usually takes and R2 the caster's; NAUR
+// calls them the other way round (NameOf).
 internal static partial class TopStrats
 {
 	public const uint Territory = 1122;
@@ -58,6 +93,7 @@ internal static partial class TopStrats
 	{
 		var na = picks.Region == StratRegion.NA;
 		var screen = ScreenOrder(na);
+		string Names(params PartyPosition[] order) => NamesIn(picks, order);
 		return $"P1 Program Loop, north clockwise: {Names(LoopOrder(na))}\nP2 Party Synergy, west to east: {Names(SynergyOrder(na))}" +
 			$"\nP3 transition, west to east: {Names(TransitionOrder(na))}\nP3 monitors, north to south: {Names(MonitorOrder(na))}" +
 			$"\nP4 stacks, north to south: west {Names(screen[..4])}, east {Names(screen[7], screen[6], screen[5], screen[4])}" +
@@ -65,6 +101,11 @@ internal static partial class TopStrats
 	}
 
 	// --- Splatoon
+
+	private static string NamesIn(TopStratPicks picks, params PartyPosition[] order) => Names(Array.ConvertAll(order, picks.NameOf));
+
+	// Splatoon's R1 is the physical ranged in both regions.
+	private static JObject PriorityIn(TopStratPicks picks, params PartyPosition[] order) => Priority(Array.ConvertAll(order, picks.Swap));
 
 	private static ScriptValuesWant Want(string title, string script, string shown, JObject values, string? note = null) =>
 		new(title, Scripts + script, values, shown, note);
@@ -91,46 +132,47 @@ internal static partial class TopStrats
 	private static PartyPosition[] ProteanOrder(bool na) => na ? [MT, R1, H2, M2, OT, M1, H1, R2] : [MT, R2, OT, M2, H2, M1, H1, R1];
 
 	// P6 Cosmo Meteor: the physical ranged takes the north for the limit break.
-	private static PartyPosition[] MeteorOrder(bool na) => na ? [R1, MT, H2, M2, OT, M1, H1, R2] : [R1, R2, H2, M2, OT, M1, H1, MT];
+	private static PartyPosition[] MeteorOrder(bool na, PartyPosition ranged) =>
+		na ? [ranged, MT, H2, M2, OT, M1, H1, Partner(ranged)] : [ranged, Partner(ranged), H2, M2, OT, M1, H1, MT];
 
-	// The Splatoon settings for these strats on this position.
+	// The Splatoon settings for these strats. position: the seat (StratPicks.Seat).
 	public static List<SplatoonWant> Wants(TopStratPicks picks, PartyPosition position)
 	{
 		var na = picks.Region == StratRegion.NA;
-		var wants = new List<SplatoonWant> { ProgramLoop(na) };
+		var wants = new List<SplatoonWant> { ProgramLoop(picks) };
 
 		// Its beams are LPDU's: NAUR has two of them the other way round. In Pantokrator Alxaal takes its spot down.
 		if (!na)
-			wants.Add(WaveCannon(position));
+			wants.Add(WaveCannon(picks, position));
 
-		wants.Add(PartySynergy(na));
-		wants.Add(Transition(na));
-		wants.Add(Monitors(na));
-		wants.Add(BlueScreen(na));
+		wants.Add(PartySynergy(picks));
+		wants.Add(Transition(picks));
+		wants.Add(Monitors(picks));
+		wants.Add(BlueScreen(picks));
 		wants.Add(Sigma(na));
 		wants.Add(SigmaWorld());
 		wants.Add(OmegaDodges());
 		wants.Add(OmegaWorld());
-		wants.Add(Alpha(na, position));
-		wants.Add(CosmoMeteor(na));
+		wants.Add(Alpha(picks, position));
+		wants.Add(CosmoMeteor(picks));
 		return wants;
 	}
 
-	private static ScriptValuesWant ProgramLoop(bool na) =>
-		Want("P1 Program Loop", "Program_Loop_Priority", $"North clockwise: {Names(LoopOrder(na))}", new JObject
+	private static ScriptValuesWant ProgramLoop(TopStratPicks picks) =>
+		Want("P1 Program Loop", "Program_Loop_Priority", $"North clockwise: {NamesIn(picks, LoopOrder(picks.Region == StratRegion.NA))}", new JObject
 		{
-			["PriorityData"] = Priority(LoopOrder(na)),
+			["PriorityData"] = PriorityIn(picks, LoopOrder(picks.Region == StratRegion.NA)),
 
 			// Northwest, so the northern spots count first.
 			["Towers"] = 4,
 		});
 
 	// The script's own numbers: north, then the five spreads in the south from the east to the west.
-	private static ScriptValuesWant WaveCannon(PartyPosition p) =>
+	private static ScriptValuesWant WaveCannon(TopStratPicks picks, PartyPosition p) =>
 		Want("P1 Wave Cannon", "P1_Pantokrator_Priority",
 			$"{(IsTank(p) ? "Tanks north" : "Beams west to east H1 M1 R1 R2 M2 H2")}", new JObject
 			{
-				["PriorityData"] = Priority(PantokratorOrder),
+				["PriorityData"] = PriorityIn(picks, PantokratorOrder),
 				["WaveCannonSpreadIsTank"] = IsTank(p),
 				["WaveCannonSpreadDirection"] = p switch { H2 => 1, M2 => 2, R2 => 3, R1 => 4, M1 => 5, H1 => 6, _ => 0 },
 			});
@@ -159,8 +201,9 @@ internal static partial class TopStrats
 		return (left ? wide : -wide, 30f + (row * 10f));
 	}
 
-	private static ScriptValuesWant PartySynergy(bool na)
+	private static ScriptValuesWant PartySynergy(TopStratPicks picks)
 	{
+		var na = picks.Region == StratRegion.NA;
 		var moves = new List<SplatoonMove>();
 		foreach (var far in (bool[])[false, true])
 		{
@@ -175,9 +218,9 @@ internal static partial class TopStrats
 		}
 
 		return Want("P2 Party Synergy", "Party_Synergy",
-			$"West to east: {Names(SynergyOrder(na))}; {(na ? "north" : "south")}most pair swaps", new JObject
+			$"West to east: {NamesIn(picks, SynergyOrder(na))}; {(na ? "north" : "south")}most pair swaps", new JObject
 			{
-				["PriorityData"] = Priority(SynergyOrder(na)),
+				["PriorityData"] = PriorityIn(picks, SynergyOrder(na)),
 				["DecideLeftRight"] = true,
 				["ExplicitTether"] = true,
 
@@ -196,16 +239,17 @@ internal static partial class TopStrats
 		("Stack1", 3, 5), ("Stack2", 2, 0), ("Spread1", 4, 4), ("Spread2", 5, 3), ("Spread3", 0, 2), ("Spread4", 1, 1),
 	];
 
-	private static ScriptValuesWant Transition(bool na)
+	private static ScriptValuesWant Transition(TopStratPicks picks)
 	{
+		var na = picks.Region == StratRegion.NA;
 		var spots = new JObject();
 		foreach (var (name, naur, lpdu) in TransitionSpots)
 			spots[name] = na ? naur : lpdu;
 
 		return Want("P3 Transition", "P3_Transition",
-			$"Stacks {(na ? "southwest / southeast" : "northwest / northeast")}, west to east: {Names(TransitionOrder(na))}", new JObject
+			$"Stacks {(na ? "southwest / southeast" : "northwest / northeast")}, west to east: {NamesIn(picks, TransitionOrder(na))}", new JObject
 			{
-				["PriorityData"] = Priority(TransitionOrder(na)),
+				["PriorityData"] = PriorityIn(picks, TransitionOrder(na)),
 				["GroupDirection"] = spots,
 			});
 	}
@@ -261,8 +305,9 @@ internal static partial class TopStrats
 		_ => new(101.5f, 118.1f),
 	};
 
-	private static ScriptValuesWant Monitors(bool na)
+	private static ScriptValuesWant Monitors(TopStratPicks picks)
 	{
+		var na = picks.Region == StratRegion.NA;
 		var moves = new List<SplatoonMove>();
 		foreach (var east in (bool[])[true, false])
 		{
@@ -281,19 +326,19 @@ internal static partial class TopStrats
 			}
 		}
 
-		return Want("P3 Oversampled Wave Cannon", "Oversampled_Wave_Cannon", $"North to south: {Names(MonitorOrder(na))}",
-			new JObject { ["PriorityData"] = Priority(MonitorOrder(na)) }) with
+		return Want("P3 Oversampled Wave Cannon", "Oversampled_Wave_Cannon", $"North to south: {NamesIn(picks, MonitorOrder(na))}",
+			new JObject { ["PriorityData"] = PriorityIn(picks, MonitorOrder(na)) }) with
 		{ Moves = [.. moves] };
 
 		// As the file has it: the number itself, not the closest float written out.
 		static double Exact(float value) => Math.Round(value, 2);
 	}
 
-	private static ScriptValuesWant BlueScreen(bool na)
+	private static ScriptValuesWant BlueScreen(TopStratPicks picks)
 	{
-		var order = ScreenOrder(na);
-		return Want("P4 Blue Screen", "BSOD_Adjuster", $"North to south: west {Names(order[..4])}, east {Names(order[7], order[6], order[5], order[4])}",
-			new JObject { ["PriorityData"] = Priority(order) });
+		var order = ScreenOrder(picks.Region == StratRegion.NA);
+		return Want("P4 Blue Screen", "BSOD_Adjuster", $"North to south: west {NamesIn(picks, order[..4])}, east {NamesIn(picks, order[7], order[6], order[5], order[4])}",
+			new JObject { ["PriorityData"] = PriorityIn(picks, order) });
 	}
 
 	// NAUR's Sigma is the script's own default: two columns, the first single north to south goes northwest / southeast.
@@ -329,10 +374,11 @@ internal static partial class TopStrats
 	private static readonly string[] Around = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"];
 
 	// The script's numbers: 0 for no spot, 1 for north, then clockwise. Its "Cosmo Dive" spot is the one for Cosmo Meteor.
-	private static ScriptValuesWant Alpha(bool na, PartyPosition p)
+	private static ScriptValuesWant Alpha(TopStratPicks picks, PartyPosition p)
 	{
+		var na = picks.Region == StratRegion.NA;
 		var cannon = Array.IndexOf(ProteanOrder(na), p);
-		var meteor = Array.IndexOf(MeteorOrder(na), p);
+		var meteor = Array.IndexOf(MeteorOrder(na, picks.Ranged), p);
 		return Want("P6 Wave Cannon", "P6_MultiScript",
 			cannon == meteor ? $"Spread {Around[cannon]}" : $"Spread {Around[cannon]}, for Cosmo Meteor {Around[meteor]}", new JObject
 			{
@@ -341,7 +387,7 @@ internal static partial class TopStrats
 			});
 	}
 
-	private static ScriptValuesWant CosmoMeteor(bool na) =>
-		Want("P6 Cosmo Meteor", "Cosmo_Meteor_Adjuster", $"North clockwise: {Names(MeteorOrder(na))}",
-			new JObject { ["PriorityData"] = Priority(MeteorOrder(na)) });
+	private static ScriptValuesWant CosmoMeteor(TopStratPicks picks) =>
+		Want("P6 Cosmo Meteor", "Cosmo_Meteor_Adjuster", $"North clockwise: {NamesIn(picks, MeteorOrder(picks.Region == StratRegion.NA, picks.Ranged))}",
+			new JObject { ["PriorityData"] = PriorityIn(picks, MeteorOrder(picks.Region == StratRegion.NA, picks.Ranged)) });
 }

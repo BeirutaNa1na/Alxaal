@@ -437,8 +437,11 @@ internal static partial class TopStrats
 		static bool Together(StratWorld w, bool na) => w.Party.FindAll(p => !p.You && Vector2.Distance(p.At, BotCorner(na)) < 3.5f).Count >= 4;
 	}
 
-	private static List<StratLive> LiveP6(bool na)
+	private static List<StratLive> LiveP6(bool na, PartyPosition picked)
 	{
+		// The physical ranged, who is in the north for the limit break. In AsuMech always R1.
+		PartyPosition Ranged(StratWorld w) => w.Practice ? R1 : picked;
+
 		const string Phase = "P6";
 		const string Arrow = "P6 Cosmo Arrow";
 		const string Dive = "P6 Cosmo Dive";
@@ -535,7 +538,7 @@ internal static partial class TopStrats
 		// The party goes on to where the third of the flares was.
 		steps.Add(new(Dive, "Second", Phase, 152.4f, 158.6f, w => Flare(w, 131.7f) is var (free, way) ? new(DiveAgain(w.Position, free + (way * 135f)), DiveWords(w.Position)) : null));
 		steps.Add(new(Meteor, "Bait", Phase, 172.6f, 178f, static _ => new(Center, "Bait the puddles")));
-		steps.Add(new(Meteor, "Spread", Phase, 178f, 184.1f, w => new(MeteorSpots[Array.IndexOf(MeteorOrder(na), w.Position)], "Spread here")));
+		steps.Add(new(Meteor, "Spread", Phase, 178f, 184.1f, w => new(MeteorSpots[Array.IndexOf(MeteorOrder(na, Ranged(w)), w.Position)], "Spread here")));
 		steps.Add(new(Meteor, "Flares", Phase, 190.1f, 201.2f, w =>
 		{
 			var marked = w.MarkedOnes(FlareMark, 184f);
@@ -549,12 +552,12 @@ internal static partial class TopStrats
 				return w.Share("flare walls", marked, -1, At(walls[0], 18.5f), At(walls[1], 18.5f), At(walls[2], 18.5f)) is { } wall ? new(At(walls[wall], 18.5f), "Flare: to the wall") : null;
 			}
 
-			var at = w.Whoever<Vector2>(by => MeteorEnd(na, w.Position, Array.FindAll(Everyone, p => marked.Exists(m => m.Id == by(p).Id))));
+			var at = w.Whoever<Vector2>(by => MeteorEnd(na, Ranged(w), w.Position, Array.FindAll(Everyone, p => marked.Exists(m => m.Id == by(p).Id))));
 			return at is { } spot ? new(spot, marked.Exists(static p => p.You) ? "Flare: to the wall" : "Stack") : null;
 		}));
 
 		// Until someone has a flare. One of the healers goes to the middle, and nothing tells which.
-		steps.Add(new(Meteor, "Again", Phase, 184.1f, 194.5f, w => IsHealer(w.Position) ? null : new(MeteorSpots[Array.IndexOf(MeteorOrder(na), w.Position)], "Stay spread")));
+		steps.Add(new(Meteor, "Again", Phase, 184.1f, 194.5f, w => IsHealer(w.Position) ? null : new(MeteorSpots[Array.IndexOf(MeteorOrder(na, Ranged(w)), w.Position)], "Stay spread")));
 
 		// The autos go to the closest and the farthest one.
 		Vector2 Autos(PartyPosition p) => p switch

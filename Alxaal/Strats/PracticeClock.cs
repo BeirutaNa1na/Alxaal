@@ -101,6 +101,18 @@ internal sealed class PracticeClock
 		return null;
 	}
 
+	// The row this action has right about now, if the phase began at start: it shows that a place known beforehand is right.
+	public Row? Near(Seen seen, string phase, double start)
+	{
+		foreach (var row in _rows)
+		{
+			if (row.Phase == phase && Matches(row, seen) && Math.Abs(seen.At - start - row.Time) < Close)
+				return row;
+		}
+
+		return null;
+	}
+
 	// How many of the actions seen have a row at their time, if the phase began then.
 	private int Fit(string phase, double start)
 	{

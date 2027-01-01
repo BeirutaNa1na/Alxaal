@@ -39,6 +39,16 @@ public enum DmuBlackHole : byte
 	SupportsFirst,
 }
 
+// Which healer fights which boss in P3. The ranged are always at Exdeath, the melee at Chaos.
+public enum DmuHealers : byte
+{
+	// H1 Chaos, H2 Exdeath: what PF runs.
+	Usual,
+
+	// H1 Exdeath, H2 Chaos: a Scholar's Chain Stratagem gains more with the melee.
+	Swapped,
+}
+
 // The strats a Dancing Mad party runs, as picked in the Strats window. Saved with the settings.
 public sealed class DmuStratPicks : StratPicks
 {
@@ -48,6 +58,8 @@ public sealed class DmuStratPicks : StratPicks
 
 	public DmuBlackHole BlackHole { get; set; }
 
+	public DmuHealers Healers { get; set; }
+
 	// What PF runs in a region when it says nothing else: Kefkabin in NA, full LPDU in EU.
 	public static DmuStratPicks For(StratRegion region) => new()
 	{
@@ -55,6 +67,10 @@ public sealed class DmuStratPicks : StratPicks
 		Stomps = region == StratRegion.NA ? DmuStomps.ByGroup : DmuStomps.ByRole,
 	};
 
+	// The healers settle it between them.
+	public override void KeepUnsaid(StratPicks old) => Healers = ((DmuStratPicks)old).Healers;
+
+	// Without the healers, which no text names.
 	public override bool Same(StratPicks other) => other is DmuStratPicks dmu
 		&& Region == dmu.Region && Towers == dmu.Towers && Stomps == dmu.Stomps && BlackHole == dmu.BlackHole;
 }

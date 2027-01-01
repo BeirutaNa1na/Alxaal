@@ -19,5 +19,17 @@ public abstract class StratPicks
 	// Whether the other picks (of the same fight) are the same strats.
 	public abstract bool Same(StratPicks other);
 
+	// Takes over what a Party Finder text never says from the picks before.
+	public virtual void KeepUnsaid(StratPicks old)
+	{
+	}
+
+	// Whose spots a player on the party's list takes in these strats: one of the eight positions the spots are written for. job and partner: the rows of their job and of the one on the other half of
+	// the pair (null: not known).
+	public virtual PartyPosition Seat(PartyPosition listed, uint job, uint? partner) => listed;
+
+	// What the strats themselves call those spots.
+	public virtual PartyPosition NameOf(PartyPosition seat) => seat;
+
 	public StratPicks Copy() => (StratPicks)MemberwiseClone();
 }

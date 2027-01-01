@@ -16,7 +16,11 @@ internal static partial class DmuStrats
 	private const uint Tailwind = 1603;
 
 	// Who fights Exdeath, the others Chaos. The main tank mostly has Exdeath in EU and Chaos in NA.
-	private static bool AtExdeath(bool na, PartyPosition p) => p is H2 or R1 or R2 || p == (na ? OT : MT);
+	private static bool AtExdeath(DmuStratPicks picks, PartyPosition p, bool practice = false) =>
+		(practice ? p : BossSeat(picks, p)) is H2 or R1 or R2 || p == (picks.Region == StratRegion.NA ? OT : MT);
+
+	// Whose usual place at the bosses a position has: the healers may have swapped.
+	private static PartyPosition BossSeat(DmuStratPicks picks, PartyPosition p) => picks.Healers == DmuHealers.Swapped && IsHealer(p) ? StratRoles.Partner(p) : p;
 
 	private static Vector2 AeroSpot(bool exdeath) => exdeath ? new(101.5f, 100f) : new(98.5f, 100.2f);
 
@@ -33,9 +37,10 @@ internal static partial class DmuStrats
 		return exdeath + ((off.Length() < 3f ? new Vector2(0f, -1f) : Vector2.Normalize(off)) * 2.5f);
 	}
 
-	private static StratScene DecisiveScene(bool na, Random _)
+	private static StratScene DecisiveScene(DmuStratPicks picks, Random _)
 	{
-		bool Ex(PartyPosition p) => AtExdeath(na, p);
+		var na = picks.Region == StratRegion.NA;
+		bool Ex(PartyPosition p) => AtExdeath(picks, p);
 		var exdeath = Marker(StratTone.Boss, new(112f, 100f), "Exdeath");
 		var chaos = Marker(StratTone.Boss, new(88f, 100f), "Chaos");
 		var push = new StratStep("Aero III Assault", p => AeroSpot(Ex(p))).Guide("Aero", p => Ex(p) ? "Knocked to Exdeath" : "Knocked to Chaos").Throw(static _ => PushFrom(Center, AeroPush));
@@ -57,12 +62,12 @@ internal static partial class DmuStrats
 		var first = Locked("Decisive Battle", p => LockSpot(p, Ex(p)), Marker(StratTone.Boss, new(103f, 100f), "Exdeath"), Marker(StratTone.Boss, new(98f, 100f), "Chaos"))
 			.Guide("Lock", p => Ex(p) ? "Closest to Exdeath" : "Closest to Chaos");
 		var second = Locked("Bosses in the middle",
-			static p => Of(p, 95, 100, 106, 100, 99, 101, 101, 102, 96, 101, 95, 102, 105, 100, 107, 100),
+			p => Of(BossSeat(picks, p), 95, 100, 106, 100, 99, 101, 101, 102, 96, 101, 95, 102, 105, 100, 107, 100),
 			Marker(StratTone.Boss, new(102f, 100f), "Exdeath"), Marker(StratTone.Boss, new(99f, 100f), "Chaos"));
 		var ex = new Vector2(108f, 93f);
 		var holder = na ? OT : MT;
 		var buster = Locked("Thunder III",
-			p => p == holder ? BusterSide(ex) : IsTank(p) ? new(104f, 100f) : Of(p, 0, 0, 0, 0, 99, 104, 101, 106, 96, 101, 95, 102, 104, 104, 106, 104),
+			p => p == holder ? BusterSide(ex) : IsTank(p) ? new(104f, 100f) : Of(BossSeat(picks, p), 0, 0, 0, 0, 99, 104, 101, 106, 96, 101, 95, 102, 104, 104, 106, 104),
 			Marker(StratTone.Boss, ex, "Exdeath"), Marker(StratTone.Boss, new(99f, 100f), "Chaos"))
 			.Guide("Buster", p => p == holder ? "Tankbuster out here" : null);
 		buster.Has[holder] = "Tankbuster";

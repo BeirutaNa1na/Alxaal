@@ -37,7 +37,7 @@ internal static partial class DmuStrats
 
 		StratCue? Lock(StratWorld w)
 		{
-			var exdeath = KnockedToExdeath(w, na);
+			var exdeath = KnockedToExdeath(w, picks);
 			if (w.Object(ExdeathP3) is not { } ex || w.Object(ChaosP3) is not { } chaos)
 				return null;
 

@@ -33,7 +33,7 @@ internal sealed class FightMarks
 
 		try
 		{
-			if (StratReader.Read(phase, position))
+			if (StratReader.Read(phase, position, fight.Picks))
 			{
 				var world = StratReader.World;
 				Follow(NextCue(fight, world, out _live));

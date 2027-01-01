@@ -84,7 +84,9 @@ internal sealed class PreviewWindow : PluginWindow
 	}
 
 	// Yours, unless another one is picked to look at.
-	private PartyPosition Me => _as ?? TeamRoles.Mine() ?? PartyPosition.MT;
+	private PartyPosition Me => _as ?? Fight.MySeat ?? PartyPosition.MT;
+
+	private string NameOf(PartyPosition seat) => Fight.Picks.NameOf(seat).ToString();
 
 	public override void OnClose() => _as = null;
 
@@ -93,7 +95,7 @@ internal sealed class PreviewWindow : PluginWindow
 		DrawFrame();
 		var me = Me;
 		Update(me);
-		DrawHeader(Fight.Name, $"{Fight.Summary}, as {me}");
+		DrawHeader(Fight.Name, $"{Fight.Summary}, as {NameOf(me)}");
 
 		// Scrolls inside the frame, as in the main window.
 		using var body = ImRaii.Child("##preview_body", new Vector2(0f, -Ui.Space1));
@@ -123,7 +125,9 @@ internal sealed class PreviewWindow : PluginWindow
 	{
 		var segments = Array.ConvertAll(StratMap.Everyone, static p => new UiSegment(p.ToString()));
 		var room = ImGui.GetContentRegionAvail().X;
-		var picked = (int)me;
+		// In the strat's own names, which are their own way back.
+		var before = (int)Fight.Picks.NameOf(me);
+		var picked = before;
 		if (UiWidgets.SegmentedWidth(segments) > room)
 		{
 			_ = UiWidgets.Combo("##preview_as", ref picked, Array.ConvertAll(segments, static s => s.Label), room);
@@ -133,9 +137,10 @@ internal sealed class PreviewWindow : PluginWindow
 			picked = now;
 		}
 
-		if (picked >= 0 && picked != (int)me)
+		if (picked >= 0 && picked != before)
 		{
-			_as = (PartyPosition)picked == TeamRoles.Mine() ? null : (PartyPosition)picked;
+			var seat = Fight.Picks.NameOf((PartyPosition)picked);
+			_as = seat == Fight.MySeat ? null : seat;
 		}
 	}
 
@@ -470,7 +475,7 @@ internal sealed class PreviewWindow : PluginWindow
 		dl.AddRect(min, max, Ui.U32(Ui.Scheme.OutlineVariant), 4f * ImGuiHelpers.GlobalScale);
 		if (hovered && over is { } p1)
 		{
-			var text = step.Has.TryGetValue(p1, out var has) ? $"{p1}: {has}" : p1.ToString();
+			var text = step.Has.TryGetValue(p1, out var has) ? $"{NameOf(p1)}: {has}" : NameOf(p1);
 			foreach (var status in step.Statuses.GetValueOrDefault(p1) ?? [])
 			{
 				text += $"\n{StatusLook(status.Id).Name}{(status.Seconds > 0 ? $", {status.Seconds}s left" : "")}";
@@ -488,7 +493,7 @@ internal sealed class PreviewWindow : PluginWindow
 				dl.AddLine(at + (way * token), at + (way * token * 1.6f), Ui.U32(new Vector4(0.1f, 0.1f, 0.1f, 0.9f)), 3f * ImGuiHelpers.GlobalScale);
 			}
 
-			DrawToken(dl, at, token, p, p == me, p == me && p == TeamRoles.Mine());
+			DrawToken(dl, at, token, p, p == me, p == me && p == Fight.MySeat);
 			if (step.Statuses.TryGetValue(p, out var statuses))
 			{
 				var x = 0f;
@@ -669,7 +674,7 @@ internal sealed class PreviewWindow : PluginWindow
 		Outlined(dl, middle - (ImGui.CalcTextSize(text) * 0.5f), text, ink, new Vector4(1f, 0.98f, 0.9f, 0.8f));
 	}
 
-	private static void DrawToken(ImDrawListPtr dl, Vector2 at, float radius, PartyPosition p, bool mine, bool you)
+	private void DrawToken(ImDrawListPtr dl, Vector2 at, float radius, PartyPosition p, bool mine, bool you)
 	{
 		var color = p switch
 		{
@@ -687,7 +692,7 @@ internal sealed class PreviewWindow : PluginWindow
 			return;
 		}
 
-		var text = p.ToString();
+		var text = NameOf(p);
 		dl.AddText(at - (ImGui.CalcTextSize(text) * 0.5f), Ui.U32(Vector4.One), text);
 	}
 

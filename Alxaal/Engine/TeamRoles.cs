@@ -109,6 +109,9 @@ internal static class TeamRoles
 	/// <summary>Someone's position by name and world. Null while the list isn't complete.</summary>
 	public static PartyPosition? Of(string key) => _slots is { } slots && Array.IndexOf(slots, key) is >= 0 and var i ? (PartyPosition)i : null;
 
+	/// <summary>The job on a position, as its row in the game's list. Null while the list isn't complete.</summary>
+	public static uint? JobAt(PartyPosition position) => _slots is { } slots && Members.Find(m => m.Key == slots[(int)position]) is { Key: not null } member ? (uint)member.Job : null;
+
 	/// <summary>Your own position was picked somewhere else: you swap with whoever has it on the list.</summary>
 	public static void Moved(PartyPosition position)
 	{

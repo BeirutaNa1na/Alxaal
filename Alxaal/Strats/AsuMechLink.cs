@@ -50,6 +50,30 @@ internal static class AsuMechLink
 	private static object? Game() => PluginReflection.IsLoaded("AsuMech") && DalamudReflector.TryGetDalamudPlugin("AsuMech", out var plugin, true, true)
 		? PluginReflection.Read(plugin.GetType(), null, "Game") : null;
 
+	private static bool _startFailed;
+
+	// The part that is being played, and whether it goes straight on from the one before.
+	public static (bool GoesOn, string Part)? RunStart()
+	{
+		if (_startFailed)
+			return null;
+
+		try
+		{
+			if (Game() is not { } game || PluginReflection.Get(game, "ActiveScenario") is not { } scenario)
+				return null;
+
+			var goesOn = PluginReflection.Get(PluginReflection.Get<object>(game, "World"), "Continued") is true;
+			return (goesOn, $"{scenario.GetType().FullName} {scenario.GetType().GetProperty("SelectedSection")?.GetValue(scenario)}");
+		}
+		catch (Exception ex)
+		{
+			_startFailed = true;
+			PluginLog.Warning($"[AsuMechLink] AsuMech's part can't be read, so each one starts with a real pull's cooldowns only once its place is known: {ex.Message}");
+			return null;
+		}
+	}
+
 	private static PracticeRun? _run;
 	private static long _runReadAt;
 	private static bool _runFailed;

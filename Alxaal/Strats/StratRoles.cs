@@ -20,6 +20,9 @@ internal static class StratRoles
 	// The same role in the other light party.
 	public static PartyPosition Partner(PartyPosition p) => (PartyPosition)((int)p ^ 1);
 
+	// Bard, Machinist and Dancer, by the row of the job in the game's list.
+	public static bool IsPhysicalRanged(uint job) => job is 23 or 31 or 38;
+
 	public static string Names(params PartyPosition[] order) => string.Join(" ", order);
 
 	// A Splatoon priority list by role, in this order.

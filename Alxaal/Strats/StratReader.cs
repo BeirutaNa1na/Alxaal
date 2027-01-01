@@ -57,7 +57,7 @@ internal static unsafe class StratReader
 	}
 
 	// Whether this look is a new one; between them the world stays as it was.
-	public static bool Read(string phase, PartyPosition position)
+	public static bool Read(string phase, PartyPosition position, StratPicks picks)
 	{
 		_on = true;
 		var now = Environment.TickCount64;
@@ -73,8 +73,8 @@ internal static unsafe class StratReader
 			_waiting = now;
 
 		World.Tick(phase, phase.Length > 0 ? FightClock.Time : (now - _waiting) / 1000f);
-		World.Position = position;
 		World.Practice = FightClock.InPractice;
+		World.Position = SeatOf(position, Player.Object?.ClassJob.RowId ?? 0, picks);
 		World.Party.Clear();
 		World.Casts.Clear();
 		World.Objects.Clear();
@@ -94,7 +94,7 @@ internal static unsafe class StratReader
 			switch (thing)
 			{
 				case IPlayerCharacter player:
-					AddPlayer(player, player.GameObjectId == me?.GameObjectId);
+					AddPlayer(player, player.GameObjectId == me?.GameObjectId, picks);
 					break;
 				case IBattleNpc npc when npc.BattleNpcKind != BattleNpcSubKind.Pet:
 					try
@@ -172,6 +172,10 @@ internal static unsafe class StratReader
 		AddTethers(npc, npc.Position, me);
 	}
 
+	// AsuMech's bots always have the same spots, so practice goes by the list alone.
+	private static PartyPosition SeatOf(PartyPosition listed, uint job, StratPicks picks) =>
+		World.Practice ? listed : picks.Seat(listed, job, TeamRoles.JobAt(StratRoles.Partner(listed)));
+
 	private static bool IsShown(IBattleNpc npc)
 	{
 		var model = ((Character*)npc.Address)->GameObject.DrawObject;
@@ -206,7 +210,7 @@ internal static unsafe class StratReader
 		_ => null,
 	};
 
-	private static void AddPlayer(IPlayerCharacter player, bool you)
+	private static void AddPlayer(IPlayerCharacter player, bool you, StratPicks picks)
 	{
 		var statuses = new Dictionary<uint, float>();
 		var stacks = new Dictionary<uint, int>();
@@ -231,7 +235,7 @@ internal static unsafe class StratReader
 			Melee = role == 2,
 			Job = player.ClassJob.RowId,
 			Sign = Array.IndexOf(_signs, (long)player.EntityId),
-			Position = IsBot(player) ? null : TeamRoles.Of(TeamRoles.KeyOf(player)),
+			Position = IsBot(player) || TeamRoles.Of(TeamRoles.KeyOf(player)) is not { } listed ? null : SeatOf(listed, player.ClassJob.RowId, picks),
 			Stacks = stacks,
 			Twice = twice,
 		};

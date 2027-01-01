@@ -38,7 +38,7 @@ internal static partial class TopStrats
 			At(6, "P6 Cosmo Dive", random => DiveScene(na, random)),
 			At(6, "P6 Unlimited Wave Cannon", random => FlareScene(na, random)),
 			At(6, "P6 Wave Cannon", random => CannonScene(na, random)),
-			At(6, "P6 Cosmo Meteor", random => MeteorScene(na, random)),
+			At(6, "P6 Cosmo Meteor", random => MeteorScene(na, picks.Ranged, random)),
 			At(6, "P6 Magic Number", NumberScene),
 		];
 
