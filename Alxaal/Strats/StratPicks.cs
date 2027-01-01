@@ -31,5 +31,8 @@ public abstract class StratPicks
 	// What the strats themselves call those spots.
 	public virtual PartyPosition NameOf(PartyPosition seat) => seat;
 
+	// The same strats with the ranged and the caster the other way round. Null: no such choice in this fight.
+	public virtual StratPicks? OtherRanged() => null;
+
 	public StratPicks Copy() => (StratPicks)MemberwiseClone();
 }

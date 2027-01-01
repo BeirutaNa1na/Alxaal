@@ -32,6 +32,15 @@ internal abstract class Fight
 	/// <summary>Whose spots you take with the picks. Null: your job has no position.</summary>
 	public PartyPosition? MySeat => TeamRoles.Mine() is { } listed ? Picks.Seat(listed, (uint)Player.Job, TeamRoles.JobAt(StratRoles.Partner(listed))) : null;
 
+	/// <summary>What the strats call someone with this position on the party's list.</summary>
+	public PartyPosition NameFor(PartyPosition listed, uint job, uint? partner) => Picks.NameOf(Picks.Seat(listed, job, partner));
+
+	/// <summary>Whether the strats say which of R1 and R2 the physical ranged is, not the party's list.</summary>
+	public bool PicksRanged => Picks.OtherRanged() != null;
+
+	/// <summary>Has the physical ranged and the caster trade R1 and R2.</summary>
+	public abstract void TurnRanged();
+
 	public string Summary => $"{Picks.Region} {Regions[(int)Picks.Region].Label}";
 
 	/// <summary>Every mechanic in fight order, played with the picks.</summary>
@@ -115,6 +124,14 @@ internal sealed class Fight<T> : Fight where T : StratPicks
 		picks.Home = before.Home;
 		Keep?.Invoke(before, picks);
 		Store(picks);
+	}
+
+	public override void TurnRanged()
+	{
+		if (Mine.OtherRanged() is T picks)
+		{
+			Store(picks);
+		}
 	}
 
 	public override void StartFrom(StratRegion home)
@@ -219,7 +236,7 @@ internal static class Fights
 			Territory = TopStrats.Territory,
 			Regions = [NaurNA, LpduEU],
 			ByTeam = true,
-			Note = static _ => "In the party roles the physical ranged is R1 and the caster R2, whichever they play here. Pick that under Strats.",
+			Note = static _ => "Whoever plays R1, the other one plays R2. NAUR: the physical ranged is R2. LPDU: R1.",
 			Get = static c => c.Top,
 			Save = static (c, p) => c.Top = p,
 			Usual = TopStratPicks.For,

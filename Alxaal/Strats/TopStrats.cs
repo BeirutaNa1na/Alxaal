@@ -41,6 +41,13 @@ public sealed class TopStratPicks : StratPicks
 
 	public override PartyPosition NameOf(PartyPosition seat) => Region == StratRegion.NA && seat is (R1 or R2) ? Partner(seat) : seat;
 
+	public override StratPicks OtherRanged()
+	{
+		var picks = (TopStratPicks)Copy();
+		picks.RangedSwapped = !RangedSwapped;
+		return picks;
+	}
+
 	public override bool Same(StratPicks other) => other is TopStratPicks top && Region == top.Region && RangedSwapped == top.RangedSwapped;
 
 	public override void KeepUnsaid(StratPicks old)

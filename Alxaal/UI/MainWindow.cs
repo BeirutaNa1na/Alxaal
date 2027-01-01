@@ -75,14 +75,32 @@ internal sealed class MainWindow : PluginWindow
 		}
 
 		var mine = TeamRoles.Mine();
-		var slots = Array.ConvertAll(options, o => new UiSegment(PartyPositions.IsFakeMelee(job, o) ? $"{o} (melee spot)" : o.ToString()));
-		var slot = Row(job.ToString(), "position", slots, mine is { } p ? Array.IndexOf(options, p) : -1);
-		if (slot >= 0)
+		PartyPosition Name(PartyPosition listed) => _fight.NameFor(listed, (uint)job, TeamRoles.JobAt(StratRoles.Partner(listed)));
+
+		// Where the strats say which of R1 and R2 you are, both can be picked and your place on the party's list stays.
+		var ranged = _fight.PicksRanged && options[0] >= PartyPosition.R1;
+		PartyPosition[] names = ranged ? [PartyPosition.R1, PartyPosition.R2, .. options[1..]] : options;
+		var slots = Array.ConvertAll(names, o => new UiSegment(PartyPositions.IsFakeMelee(job, o) ? $"{o} (melee spot)" : o.ToString()));
+		var slot = Row(job.ToString(), "position", slots, mine is { } p ? Array.IndexOf(names, Name(p)) : -1);
+		if (slot >= 0 && ranged && names[slot] >= PartyPosition.R1)
 		{
-			PartyPositions.Set(job, options[slot]);
+			var listed = mine is { } now && now >= PartyPosition.R1 ? now : options[0];
+			if (listed != mine)
+			{
+				PartyPositions.Set(job, listed);
+			}
+
+			if (Name(listed) != names[slot])
+			{
+				_fight.TurnRanged();
+			}
+		}
+		else if (slot >= 0)
+		{
+			PartyPositions.Set(job, names[slot]);
 		}
 
-		if (mine is { } other && Array.IndexOf(options, other) < 0)
+		if (!ranged && mine is { } other && Array.IndexOf(options, other) < 0)
 		{
 			UiText.Draw($"You are {other} in the party's list.", UiTextStyle.Muted, wrap: true);
 		}

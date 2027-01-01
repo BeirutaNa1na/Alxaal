@@ -28,8 +28,9 @@ internal static class PositionChip
 		(PadX * 2f) + IconSize(height) + Ui.Space1 + ImGui.CalcTextSize(position.ToString()).X;
 
 	/// <summary>Draws the chip; returns its right edge.</summary>
+	/// <param name="called">What the strats call the position, when that is another name.</param>
 	public static float Paint(ImDrawListPtr drawList, Vector2 min, float height, PartyPosition position, bool fakeMelee = false,
-		bool hovered = false)
+		bool hovered = false, PartyPosition? called = null)
 	{
 		var (icon, color) = Role(position, fakeMelee);
 		var max = min + new Vector2(Width(position, height), height);
@@ -43,7 +44,7 @@ internal static class PositionChip
 			drawList.AddImage(texture.Handle, iconMin, iconMin + new Vector2(size, size));
 		}
 
-		var text = position.ToString();
+		var text = (called ?? position).ToString();
 		drawList.AddText(new Vector2(iconMin.X + size + Ui.Space1, min.Y + ((height - ImGui.CalcTextSize(text).Y) * 0.5f)),
 			Ui.U32(UiWidgets.ToggleInk(true, color, true)), text);
 		return max.X;
