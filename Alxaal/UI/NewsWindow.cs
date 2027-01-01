@@ -6,21 +6,26 @@ namespace Alxaal.UI;
 internal sealed class NewsWindow : PluginWindow
 {
 	/// <summary>The version the notes below are for. Only a new number here opens the window again, so an update without notes stays quiet.</summary>
-	public const string Notes = "0.5.0.0";
+	public const string Notes = "0.5.1.0";
 
 	private static readonly (string Title, string[] Lines)[] _news =
 	[
 		("The Omega Protocol",
 		[
-			"Ranged and casters can now pick R1 or R2. The marks, flexes and previews follow it.",
-			"NA (NAUR): Bard, Machinist and Dancer are R2 and flex with H2. They were called R1 here before.",
-			"EU (LPDU): they start as R1. Pick R2 if your group plays it that way.",
-			"Check that Region is the strat your party runs: it starts from your data centre.",
+			"Fixed: in P5 Delta, blue and green tethers could be sent to the wrong sides, in NA and EU.",
 		]),
 		("Dancing Mad",
 		[
-			"Healers: before some spreads in P1 and P5, a mark shows where your heal reaches everyone. Then it sends you to your spot.",
-			"P1 arrows: the way to your spot keeps clear of your own arrows.",
+			"Statue gazes: the mark turns green as soon as your facing is safe. Before, it could stay red while you were fine.",
+		]),
+		("Strat choices",
+		[
+			"The choices now say which strat they belong to, NAUR or LPDU.",
+		]),
+		("If you skipped 0.5.0.0",
+		[
+			"The Omega Protocol: ranged and casters can pick R1 or R2. With NAUR, Bard, Machinist and Dancer are R2 and flex with H2. With LPDU they start as R1.",
+			"Dancing Mad healers: before some spreads in P1 and P5, a mark shows where your heal reaches everyone.",
 		]),
 	];
 
