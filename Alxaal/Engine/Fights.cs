@@ -236,7 +236,7 @@ internal static class Fights
 			Territory = TopStrats.Territory,
 			Regions = [NaurNA, LpduEU],
 			ByTeam = true,
-			Note = static _ => "Whoever plays R1, the other one plays R2. NAUR: the physical ranged is R2. LPDU: R1.",
+			Note = static _ => "NAUR: the physical ranged is R2 and the caster R1. LPDU: the other way round.",
 			Get = static c => c.Top,
 			Save = static (c, p) => c.Top = p,
 			Usual = TopStratPicks.For,

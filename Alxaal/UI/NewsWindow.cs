@@ -6,24 +6,21 @@ namespace Alxaal.UI;
 internal sealed class NewsWindow : PluginWindow
 {
 	/// <summary>The version the notes below are for. Only a new number here opens the window again, so an update without notes stays quiet.</summary>
-	public const string Notes = "0.4.0.0";
+	public const string Notes = "0.5.0.0";
 
 	private static readonly (string Title, string[] Lines)[] _news =
 	[
-		("Melee in Dancing Mad",
+		("The Omega Protocol",
 		[
-			"\"Stay 3\" next to a mark: you can keep hitting the boss that long before you have to move. Then it says \"Go\".",
-			"P2 towers: your spread spot stays in reach of Kefka when that is safe.",
+			"Ranged and casters can now pick R1 or R2. The marks, flexes and previews follow it.",
+			"NA (NAUR): Bard, Machinist and Dancer are R2 and flex with H2. They were called R1 here before.",
+			"EU (LPDU): they start as R1. Pick R2 if your group plays it that way.",
+			"Check that Region is the strat your party runs: it starts from your data centre.",
 		]),
 		("Dancing Mad",
 		[
-			"Checked against real pulls and kills.",
-			"P1 Graven Image 2: the marks lead you out of the gravity puddles and keep rocks away from them.",
-			"P3: the two implosion spots are closer together, and after the last stomps the mark tells you to keep moving.",
-		]),
-		("The Weapon's Refrain",
-		[
-			"P2 Nails: pick which side R1 takes for the Eruptions. The other ranged's side shows as a blue ring.",
+			"Healers: before some spreads in P1 and P5, a mark shows where your heal reaches everyone. Then it sends you to your spot.",
+			"P1 arrows: the way to your spot keeps clear of your own arrows.",
 		]),
 	];
 
