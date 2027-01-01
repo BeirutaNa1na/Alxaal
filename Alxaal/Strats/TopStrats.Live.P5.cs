@@ -67,9 +67,9 @@ internal static partial class TopStrats
 		uint[] blues = [3504, 1673, 3441, 3530];
 		uint[] greens = [3440, 1672, 3503, 3529];
 
-		// Everything as with the eye in the north.
-		static float? Turned(StratWorld w) => w.Keep("delta eye", static w =>
-			w.Objects.Find(static o => o.Id == OpticalUnit && Vector2.Distance(o.At, Center) > 30f) is { Id: not 0 } eye ? Quarter(Bearing(Center, eye.At)) : (float?)null);
+		// Everything as with the eye in the north, so Beetle Omega in the west. Not from the Optical Unit: until the tethers come it is still in the north from the end of P2, wherever the eye will be.
+		float? Turned(StratWorld w) => w.Keep("delta turn", w =>
+			Blue(w, w.You) != null && w.Objects.Find(static o => o.Id == BeetleOmega && Vector2.Distance(o.At, Center) > 14f) is { Id: not 0 } beetle ? Quarter(Bearing(Center, beetle.At) + 90f) : (float?)null);
 
 		bool? Blue(StratWorld w, StratPlayer p) => w.Keep($"blue {p.Id}", _ =>
 			Array.Exists(blues, p.Statuses.ContainsKey) ? true : Array.Exists(greens, p.Statuses.ContainsKey) ? false : (bool?)null);

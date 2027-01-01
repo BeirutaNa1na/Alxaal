@@ -135,7 +135,7 @@ internal static partial class DmuStrats
 		if (picks.Region == StratRegion.NA)
 		{
 			if (kefkabin)
-				found.Add("Kefkabin (NA)");
+				found.Add("Kefkabin (NAUR, NA)");
 
 			if (SouthAdjustText().IsMatch(text))
 			{

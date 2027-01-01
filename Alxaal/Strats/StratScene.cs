@@ -240,7 +240,12 @@ internal readonly record struct StratCue(Vector2 At, string Text)
 	public float Size { get; init; } = 1f;
 
 	// Up to this many degrees off still counts as facing the right way.
-	public float LookWithin => Exact ? 8f : 30f;
+	public float LookWithin => Within ?? (Exact ? 8f : 30f);
+
+	// Its own LookWithin. A gaze sees 45 degrees to either side of your front: away from one is anything up to 135 off, at one up to 45. These keep a margin.
+	public float? Within { get; init; }
+	public const float AwayWithin = 120f;
+	public const float AtWithin = 40f;
 
 	// How the player does at this mark. reach: How close to the spot is there. facing: Clockwise from north in degrees. Null: not known, taken as right. moving: Null: not known, taken as right.
 	public StratCueState State(Vector2 me, float reach, float? facing = null, bool? moving = null)

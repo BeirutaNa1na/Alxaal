@@ -352,8 +352,8 @@ internal static partial class DmuStrats
 			var words = stacks ? "Stack" : "Spread";
 			return away switch
 			{
-				true => new(at, $"{words}, look away") { Look = (Bearing(at, PurpleHead) + 180f) % 360f },
-				false => new(at, $"{words}, look at the statue") { Look = Bearing(at, YellowHead) },
+				true => new(at, $"{words}, look away") { Look = (Bearing(at, PurpleHead) + 180f) % 360f, Within = StratCue.AwayWithin },
+				false => new(at, $"{words}, look at the statue") { Look = Bearing(at, YellowHead), Within = StratCue.AtWithin },
 				_ => new(at, words),
 			};
 		}
