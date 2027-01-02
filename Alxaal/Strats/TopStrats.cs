@@ -33,6 +33,12 @@ public sealed class TopStratPicks : StratPicks
 		return Swap(listed);
 	}
 
+	// For a ranged or caster who picked the swap in NA. NAUR's P1 slides: "in NA, the standard is for Caster to be R1", so a party there calls the physical ranged R2 without meaning a swap.
+	public string? SwapWarning(PartyPosition seat, uint job) => !RangedSwapped || Region != StratRegion.NA || seat is not (R1 or R2) ? null
+		: IsPhysicalRanged(job)
+			? "You're taking the caster's spots. NAUR's R2 is R1 here, so only pick R2 if your party really swaps."
+			: "You're taking the physical ranged's spots. NAUR's R1 is R2 here, so only pick R1 if your party really swaps.";
+
 	public override StratPicks OtherRanged()
 	{
 		var picks = (TopStratPicks)Copy();

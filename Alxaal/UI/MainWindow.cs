@@ -105,6 +105,11 @@ internal sealed class MainWindow : PluginWindow
 			UiText.Draw($"You are {other} in the party's list.", UiTextStyle.Muted, wrap: true);
 		}
 
+		if (mine is { } at && (_fight.Picks as TopStratPicks)?.SwapWarning(Name(at), (uint)job) is { } warning)
+		{
+			UiText.Draw(warning, UiTextStyle.Warning, wrap: true);
+		}
+
 		if (_fight.Note?.Invoke(_fight.Picks.Region) is { } note)
 		{
 			UiText.Draw(note, UiTextStyle.Muted, wrap: true);
