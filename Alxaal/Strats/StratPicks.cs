@@ -28,9 +28,6 @@ public abstract class StratPicks
 	// the pair (null: not known).
 	public virtual PartyPosition Seat(PartyPosition listed, uint job, uint? partner) => listed;
 
-	// What the strats themselves call those spots.
-	public virtual PartyPosition NameOf(PartyPosition seat) => seat;
-
 	// The same strats with the ranged and the caster the other way round. Null: no such choice in this fight.
 	public virtual StratPicks? OtherRanged() => null;
 

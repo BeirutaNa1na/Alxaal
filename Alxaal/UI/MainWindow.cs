@@ -75,7 +75,7 @@ internal sealed class MainWindow : PluginWindow
 		}
 
 		var mine = TeamRoles.Mine();
-		PartyPosition Name(PartyPosition listed) => _fight.NameFor(listed, (uint)job, TeamRoles.JobAt(StratRoles.Partner(listed)));
+		PartyPosition Name(PartyPosition listed) => _fight.SeatOf(listed, (uint)job, TeamRoles.JobAt(StratRoles.Partner(listed)));
 
 		// Where the strats say which of R1 and R2 you are, both can be picked and your place on the party's list stays.
 		var ranged = _fight.PicksRanged && options[0] >= PartyPosition.R1;

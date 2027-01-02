@@ -86,8 +86,6 @@ internal sealed class PreviewWindow : PluginWindow
 	// Yours, unless another one is picked to look at.
 	private PartyPosition Me => _as ?? Fight.MySeat ?? PartyPosition.MT;
 
-	private string NameOf(PartyPosition seat) => Fight.Picks.NameOf(seat).ToString();
-
 	public override void OnClose() => _as = null;
 
 	public override void Draw()
@@ -95,7 +93,7 @@ internal sealed class PreviewWindow : PluginWindow
 		DrawFrame();
 		var me = Me;
 		Update(me);
-		DrawHeader(Fight.Name, $"{Fight.Summary}, as {NameOf(me)}");
+		DrawHeader(Fight.Name, $"{Fight.Summary}, as {me}");
 
 		// Scrolls inside the frame, as in the main window.
 		using var body = ImRaii.Child("##preview_body", new Vector2(0f, -Ui.Space1));
@@ -125,8 +123,7 @@ internal sealed class PreviewWindow : PluginWindow
 	{
 		var segments = Array.ConvertAll(StratMap.Everyone, static p => new UiSegment(p.ToString()));
 		var room = ImGui.GetContentRegionAvail().X;
-		// In the strat's own names, which are their own way back.
-		var before = (int)Fight.Picks.NameOf(me);
+		var before = (int)me;
 		var picked = before;
 		if (UiWidgets.SegmentedWidth(segments) > room)
 		{
@@ -139,7 +136,7 @@ internal sealed class PreviewWindow : PluginWindow
 
 		if (picked >= 0 && picked != before)
 		{
-			var seat = Fight.Picks.NameOf((PartyPosition)picked);
+			var seat = (PartyPosition)picked;
 			_as = seat == Fight.MySeat ? null : seat;
 		}
 	}
@@ -475,7 +472,7 @@ internal sealed class PreviewWindow : PluginWindow
 		dl.AddRect(min, max, Ui.U32(Ui.Scheme.OutlineVariant), 4f * ImGuiHelpers.GlobalScale);
 		if (hovered && over is { } p1)
 		{
-			var text = step.Has.TryGetValue(p1, out var has) ? $"{NameOf(p1)}: {has}" : NameOf(p1);
+			var text = step.Has.TryGetValue(p1, out var has) ? $"{p1}: {has}" : $"{p1}";
 			foreach (var status in step.Statuses.GetValueOrDefault(p1) ?? [])
 			{
 				text += $"\n{StatusLook(status.Id).Name}{(status.Seconds > 0 ? $", {status.Seconds}s left" : "")}";
@@ -692,7 +689,7 @@ internal sealed class PreviewWindow : PluginWindow
 			return;
 		}
 
-		var text = NameOf(p);
+		var text = p.ToString();
 		dl.AddText(at - (ImGui.CalcTextSize(text) * 0.5f), Ui.U32(Vector4.One), text);
 	}
 

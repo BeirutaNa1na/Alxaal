@@ -13,16 +13,10 @@ public sealed class TopStratPicks : StratPicks
 	// What PF runs in a region: NAUR in NA, LPDU in EU.
 	public static TopStratPicks For(StratRegion region) => new() { Region = region };
 
-	// The physical ranged and the caster have each other's spots. Off is what every checked kill did (7 EU, 7 NA): LPDU's R1 spots for the physical ranged, NAUR's R2 spots.
+	// The physical ranged is R2 and the caster R1. Off is what every checked kill did (7 EU, 7 NA). R1 means the physical ranged's usual spots in both regions, though NAUR's slides call those R2.
+	// Saved under a new name: under the old one a ranged in NA who picked R1 was swapped (wiped a tester's party, 2027-01-02).
+	[Newtonsoft.Json.JsonProperty("RangedOnR2")]
 	public bool RangedSwapped { get; set; }
-
-	// Which of the two the physical ranged is, in the strat's own words: NAUR's R1 is the caster, LPDU's the physical ranged.
-	[Newtonsoft.Json.JsonIgnore]
-	public bool RangedIsR2
-	{
-		get => RangedSwapped != (Region == StratRegion.NA);
-		set => RangedSwapped = value != (Region == StratRegion.NA);
-	}
 
 	// The seat of the physical ranged, for what goes by the job: the limit break in the north.
 	[Newtonsoft.Json.JsonIgnore]
@@ -39,8 +33,6 @@ public sealed class TopStratPicks : StratPicks
 		return Swap(listed);
 	}
 
-	public override PartyPosition NameOf(PartyPosition seat) => Region == StratRegion.NA && seat is (R1 or R2) ? Partner(seat) : seat;
-
 	public override StratPicks OtherRanged()
 	{
 		var picks = (TopStratPicks)Copy();
@@ -52,14 +44,14 @@ public sealed class TopStratPicks : StratPicks
 
 	public override void KeepUnsaid(StratPicks old)
 	{
-		if (old is TopStratPicks top && top.Region == Region)
+		if (old is TopStratPicks top)
 			RangedSwapped = top.RangedSwapped;
 	}
 }
 
 // The Omega Protocol (Ultimate) strats per region and Party Finder text, as settings for Splatoon's scripts: NA from NAUR's slides (naurffxiv.com/ultimate/top), EU from LPDU's strats on Thaliak and
 // Splatoon's own LPDU configurations, December 2026. In the lineups here R1 has the spots the physical ranged usually takes and R2 the caster's; NAUR
-// calls them the other way round (NameOf).
+// calls them the other way round, Alxaal doesn't.
 internal static partial class TopStrats
 {
 	public const uint Territory = 1122;
@@ -100,7 +92,6 @@ internal static partial class TopStrats
 	{
 		var na = picks.Region == StratRegion.NA;
 		var screen = ScreenOrder(na);
-		string Names(params PartyPosition[] order) => NamesIn(picks, order);
 		return $"P1 Program Loop, north clockwise: {Names(LoopOrder(na))}\nP2 Party Synergy, west to east: {Names(SynergyOrder(na))}" +
 			$"\nP3 transition, west to east: {Names(TransitionOrder(na))}\nP3 monitors, north to south: {Names(MonitorOrder(na))}" +
 			$"\nP4 stacks, north to south: west {Names(screen[..4])}, east {Names(screen[7], screen[6], screen[5], screen[4])}" +
@@ -108,8 +99,6 @@ internal static partial class TopStrats
 	}
 
 	// --- Splatoon
-
-	private static string NamesIn(TopStratPicks picks, params PartyPosition[] order) => Names(Array.ConvertAll(order, picks.NameOf));
 
 	// Splatoon's R1 is the physical ranged in both regions.
 	private static JObject PriorityIn(TopStratPicks picks, params PartyPosition[] order) => Priority(Array.ConvertAll(order, picks.Swap));
@@ -166,7 +155,7 @@ internal static partial class TopStrats
 	}
 
 	private static ScriptValuesWant ProgramLoop(TopStratPicks picks) =>
-		Want("P1 Program Loop", "Program_Loop_Priority", $"North clockwise: {NamesIn(picks, LoopOrder(picks.Region == StratRegion.NA))}", new JObject
+		Want("P1 Program Loop", "Program_Loop_Priority", $"North clockwise: {Names(LoopOrder(picks.Region == StratRegion.NA))}", new JObject
 		{
 			["PriorityData"] = PriorityIn(picks, LoopOrder(picks.Region == StratRegion.NA)),
 
@@ -225,7 +214,7 @@ internal static partial class TopStrats
 		}
 
 		return Want("P2 Party Synergy", "Party_Synergy",
-			$"West to east: {NamesIn(picks, SynergyOrder(na))}; {(na ? "north" : "south")}most pair swaps", new JObject
+			$"West to east: {Names(SynergyOrder(na))}; {(na ? "north" : "south")}most pair swaps", new JObject
 			{
 				["PriorityData"] = PriorityIn(picks, SynergyOrder(na)),
 				["DecideLeftRight"] = true,
@@ -254,7 +243,7 @@ internal static partial class TopStrats
 			spots[name] = na ? naur : lpdu;
 
 		return Want("P3 Transition", "P3_Transition",
-			$"Stacks {(na ? "southwest / southeast" : "northwest / northeast")}, west to east: {NamesIn(picks, TransitionOrder(na))}", new JObject
+			$"Stacks {(na ? "southwest / southeast" : "northwest / northeast")}, west to east: {Names(TransitionOrder(na))}", new JObject
 			{
 				["PriorityData"] = PriorityIn(picks, TransitionOrder(na)),
 				["GroupDirection"] = spots,
@@ -333,7 +322,7 @@ internal static partial class TopStrats
 			}
 		}
 
-		return Want("P3 Oversampled Wave Cannon", "Oversampled_Wave_Cannon", $"North to south: {NamesIn(picks, MonitorOrder(na))}",
+		return Want("P3 Oversampled Wave Cannon", "Oversampled_Wave_Cannon", $"North to south: {Names(MonitorOrder(na))}",
 			new JObject { ["PriorityData"] = PriorityIn(picks, MonitorOrder(na)) }) with
 		{ Moves = [.. moves] };
 
@@ -344,7 +333,7 @@ internal static partial class TopStrats
 	private static ScriptValuesWant BlueScreen(TopStratPicks picks)
 	{
 		var order = ScreenOrder(picks.Region == StratRegion.NA);
-		return Want("P4 Blue Screen", "BSOD_Adjuster", $"North to south: west {NamesIn(picks, order[..4])}, east {NamesIn(picks, order[7], order[6], order[5], order[4])}",
+		return Want("P4 Blue Screen", "BSOD_Adjuster", $"North to south: west {Names(order[..4])}, east {Names(order[7], order[6], order[5], order[4])}",
 			new JObject { ["PriorityData"] = PriorityIn(picks, order) });
 	}
 
@@ -395,6 +384,6 @@ internal static partial class TopStrats
 	}
 
 	private static ScriptValuesWant CosmoMeteor(TopStratPicks picks) =>
-		Want("P6 Cosmo Meteor", "Cosmo_Meteor_Adjuster", $"North clockwise: {NamesIn(picks, MeteorOrder(picks.Region == StratRegion.NA, picks.Ranged))}",
+		Want("P6 Cosmo Meteor", "Cosmo_Meteor_Adjuster", $"North clockwise: {Names(MeteorOrder(picks.Region == StratRegion.NA, picks.Ranged))}",
 			new JObject { ["PriorityData"] = PriorityIn(picks, MeteorOrder(picks.Region == StratRegion.NA, picks.Ranged)) });
 }

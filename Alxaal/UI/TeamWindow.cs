@@ -157,7 +157,7 @@ internal sealed class TeamWindow : PluginWindow
 
 			var member = TeamRoles.Members.Find(m => m.Key == _slots[i]);
 			_ = PositionChip.Paint(drawList, min, height, position, member.Key != null && PartyPositions.IsFakeMelee(member.Job, position),
-				called: member.Key == null ? null : Fights.Here()?.NameFor(position, (uint)member.Job,
+				called: member.Key == null ? null : Fights.Here()?.SeatOf(position, (uint)member.Job,
 					TeamRoles.Members.Find(m => m.Key == _slots[(int)StratRoles.Partner(position)]) is { Key: not null } partner ? (uint)partner.Job : null));
 
 			var from = new Vector2(min.X + chip + Ui.Space1, min.Y);
