@@ -6,26 +6,20 @@ namespace Alxaal.UI;
 internal sealed class NewsWindow : PluginWindow
 {
 	/// <summary>The version the notes below are for. Only a new number here opens the window again, so an update without notes stays quiet.</summary>
-	public const string Notes = "0.5.1.0";
+	public const string Notes = "0.5.2.0";
 
 	private static readonly (string Title, string[] Lines)[] _news =
 	[
 		("The Omega Protocol",
 		[
-			"Fixed: in P5 Delta, blue and green tethers could be sent to the wrong sides, in NA and EU.",
+			"Physical ranged is now R1 and the caster R2 by default, with both NAUR and LPDU. NAUR's slides call them the other way round.",
+			"You only pick R1 or R2 as your position. The extra \"Phys. ranged\" choice is gone.",
+			"Your R1 / R2 choice was reset. If your party swaps the two, pick again.",
 		]),
-		("Dancing Mad",
+		("If you skipped 0.5.1.0",
 		[
-			"Statue gazes: the mark turns green as soon as your facing is safe. Before, it could stay red while you were fine.",
-		]),
-		("Strat choices",
-		[
-			"The choices now say which strat they belong to, NAUR or LPDU.",
-		]),
-		("If you skipped 0.5.0.0",
-		[
-			"The Omega Protocol: ranged and casters can pick R1 or R2. With NAUR, Bard, Machinist and Dancer are R2 and flex with H2. With LPDU they start as R1.",
-			"Dancing Mad healers: before some spreads in P1 and P5, a mark shows where your heal reaches everyone.",
+			"The Omega Protocol: in P5 Delta, blue and green tethers could be sent to the wrong sides. Fixed in NA and EU.",
+			"Dancing Mad: the mark for statue gazes turns green as soon as your facing is safe.",
 		]),
 	];
 
