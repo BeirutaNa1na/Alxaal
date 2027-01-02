@@ -6,20 +6,19 @@ namespace Alxaal.UI;
 internal sealed class NewsWindow : PluginWindow
 {
 	/// <summary>The version the notes below are for. Only a new number here opens the window again, so an update without notes stays quiet.</summary>
-	public const string Notes = "0.5.2.0";
+	public const string Notes = "0.5.3.0";
 
 	private static readonly (string Title, string[] Lines)[] _news =
 	[
 		("The Omega Protocol",
 		[
-			"Physical ranged is now R1 and the caster R2 by default, with both NAUR and LPDU. NAUR's slides call them the other way round.",
-			"You only pick R1 or R2 as your position. The extra \"Phys. ranged\" choice is gone.",
-			"Your R1 / R2 choice was reset. If your party swaps the two, pick again.",
+			"NA: physical ranged, stay on R1 even if your party calls you R2. Casters, stay on R2. NAUR's slides call the two the other way round.",
+			"A warning now shows if you pick the swapped spot in NA.",
 		]),
-		("If you skipped 0.5.1.0",
+		("If you skipped 0.5.2.0",
 		[
-			"The Omega Protocol: in P5 Delta, blue and green tethers could be sent to the wrong sides. Fixed in NA and EU.",
-			"Dancing Mad: the mark for statue gazes turns green as soon as your facing is safe.",
+			"The Omega Protocol: physical ranged is R1 and the caster R2 by default, with both NAUR and LPDU. The extra \"Phys. ranged\" choice is gone.",
+			"Your R1 / R2 choice was reset. If your party really swaps the two, pick again.",
 		]),
 	];
 
